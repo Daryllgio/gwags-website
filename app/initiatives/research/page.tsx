@@ -1,0 +1,206 @@
+'use client'
+import { useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import Nav from '@/components/Nav'
+import Footer from '@/components/Footer'
+import { useLang } from '@/lib/useLang'
+import { t } from '@/lib/translations'
+
+const NAVY = '#0A1128'
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="20" height="20" viewBox="0 0 24 24" fill="none"
+      stroke={NAVY} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      style={{ transition: 'transform 0.25s ease', transform: open ? 'rotate(180deg)' : 'rotate(0deg)', flexShrink: 0 }}
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  )
+}
+
+function Accordion({ title, children, defaultOpen }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(!!defaultOpen)
+  return (
+    <div className="rp-accordion">
+      <button
+        className="rp-accordion-trigger"
+        onClick={() => setOpen(o => !o)}
+        aria-expanded={open}
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          width: '100%', padding: '20px 0', border: 'none', background: 'none',
+          cursor: 'pointer', textAlign: 'left',
+        }}
+      >
+        <h3 className="ip-section-body" style={{ color: NAVY, fontWeight: 600, margin: 0, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          {title}
+        </h3>
+        <ChevronIcon open={open} />
+      </button>
+      {open && (
+        <div className="rp-accordion-body ip-section-body" style={{ paddingBottom: '28px', lineHeight: 1.8 }}>
+          {children}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ResearchProgramPage() {
+  const [lang, toggleLang] = useLang()
+  const p = t[lang].researchProgramPage
+
+  return (
+    <main style={{ background: '#ffffff', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
+      <Nav lang={lang} onToggleLang={toggleLang} />
+
+      {/* HERO — matches InitiativePage hero structure */}
+      <section className="ip-hero">
+        <div className="ip-hero-inner">
+          <div className="ip-hero-text">
+            <h1 className="ip-hero-name">{p.hero.name}</h1>
+            <span className="ip-hero-goal-label">{t[lang].common.goalLabel}</span>
+            <p className="ip-hero-goal">{p.hero.goal}</p>
+          </div>
+          <div className="ip-hero-img-wrap">
+            {/* Placeholder until a photo is selected */}
+            <div style={{ width: '100%', height: '100%', background: '#E6E3DC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ color: 'rgba(10,17,40,0.3)', fontSize: '12px', letterSpacing: '0.12em' }}>Photo</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TWO-COLUMN LAYOUT: HHMI-style */}
+      <div className="rp-layout">
+
+        {/* LEFT COLUMN: main content */}
+        <div className="rp-main">
+
+          {/* Intro text */}
+          <div className="rp-intro">
+            {p.intro.map((para: string, i: number) => (
+              <p key={i} className="ip-section-body" style={{ margin: i > 0 ? '16px 0 0' : 0 }}>{para}</p>
+            ))}
+          </div>
+
+          {/* Divider */}
+          <hr style={{ border: 'none', borderTop: '1px solid rgba(10,17,40,0.1)', margin: '36px 0' }} />
+
+          {/* Competition details heading */}
+          <h2 style={{ color: NAVY, fontSize: '22px', fontWeight: 600, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', margin: '0 0 8px' }}>
+            {p.detailsHeading}
+          </h2>
+
+          {/* Accordion sections */}
+          <div style={{ borderTop: '1px solid rgba(10,17,40,0.1)' }}>
+            <Accordion title={p.accordions.offers.title}>
+              <ul className="rp-detail-list">
+                {p.accordions.offers.items.map((item: string, i: number) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </Accordion>
+
+            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+              <Accordion title={p.accordions.funding.title}>
+                <ul className="rp-detail-list">
+                  {p.accordions.funding.items.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </Accordion>
+            </div>
+
+            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+              <Accordion title={p.accordions.eligibility.title}>
+                <ul className="rp-detail-list">
+                  {p.accordions.eligibility.items.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </Accordion>
+            </div>
+
+            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+              <Accordion title={p.accordions.moreInfo.title}>
+                {p.accordions.moreInfo.text.map((para: string, i: number) => (
+                  <p key={i} style={{ margin: i > 0 ? '12px 0 0' : 0 }}>{para}</p>
+                ))}
+                <p style={{ margin: '16px 0 0' }}>
+                  {p.contactPrefix}
+                  <a href="mailto:research@gwags.org" style={{ color: NAVY, fontWeight: 500 }}>research@gwags.org</a>
+                </p>
+              </Accordion>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: sticky sidebar */}
+        <aside className="rp-sidebar">
+          <div className="rp-sidebar-inner">
+
+            {/* Apply CTA */}
+            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+              <span
+                className="rp-apply-btn-disabled"
+                aria-disabled="true"
+                style={{
+                  display: 'inline-block', background: 'rgba(10,17,40,0.08)', color: 'rgba(10,17,40,0.4)',
+                  fontWeight: 600, fontSize: '16px', padding: '14px 36px', borderRadius: '6px',
+                  cursor: 'default',
+                }}
+              >
+                {p.sidebar.applyClosed}
+              </span>
+              <p style={{ color: 'rgba(10,17,40,0.5)', fontSize: '14px', margin: '10px 0 0' }}>
+                {p.sidebar.applyNote}
+              </p>
+            </div>
+
+            {/* Program Snapshot */}
+            <div className="rp-sidebar-block">
+              <h4 className="rp-sidebar-heading ip-section-body" style={{ margin: '0 0 12px' }}>{p.sidebar.snapshotHeading}</h4>
+              <ul className="rp-sidebar-list ip-section-body" style={{ margin: 0 }}>
+                {p.sidebar.snapshot.map((item: { label: string; value: string }, i: number) => (
+                  <li key={i}>
+                    <strong>{item.label}</strong> {item.value}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Key Dates */}
+            <div className="rp-sidebar-block">
+              <h4 className="rp-sidebar-heading ip-section-body" style={{ margin: '0 0 12px' }}>{p.sidebar.datesHeading}</h4>
+              <ul className="rp-sidebar-list ip-section-body" style={{ margin: 0 }}>
+                {p.sidebar.dates.map((item: { label: string; value: string }, i: number) => (
+                  <li key={i}>
+                    <strong>{item.label}</strong> {item.value}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Applicant Resources */}
+            <div className="rp-sidebar-block">
+              <h4 className="rp-sidebar-heading">{p.sidebar.resourcesHeading}</h4>
+              <ul className="rp-sidebar-list">
+                <li>
+                  <Link href="/initiatives/research/faq" style={{ color: NAVY, fontWeight: 500 }}>
+                    {p.sidebar.faqLink}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <Footer lang={lang} />
+    </main>
+  )
+}

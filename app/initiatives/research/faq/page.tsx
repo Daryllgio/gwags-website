@@ -1,0 +1,210 @@
+'use client'
+import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
+import Nav from '@/components/Nav'
+import Footer from '@/components/Footer'
+import { useLang } from '@/lib/useLang'
+import { t } from '@/lib/translations'
+
+const NAVY = '#0A1128'
+const SECTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ transform: open ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s', flexShrink: 0 }}>
+      <path d="M5 7.5L10 12.5L15 7.5" stroke={NAVY} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export default function ResearchFAQPage() {
+  const [lang, toggleLang] = useLang()
+  const p = t[lang].researchFAQPage
+  const [openItems, setOpenItems] = useState<Record<string, boolean>>({})
+  const [activeSection, setActiveSection] = useState(0)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const tocInnerRef = useRef<HTMLDivElement>(null)
+
+  // Pin the TOC labels under the nav while the Q&A scrolls (position: fixed = no lag)
+  useEffect(() => {
+    const NAV_OFFSET = 96
+    let mode = ''
+    const apply = () => {
+      const grid = gridRef.current
+      const inner = tocInnerRef.current
+      if (!grid || !inner) return
+      const set = (m: string, st: Partial<CSSStyleDeclaration>) => {
+        mode = m
+        inner.style.position = st.position || 'relative'
+        inner.style.top = st.top || ''
+        inner.style.bottom = st.bottom || ''
+        inner.style.left = st.left || ''
+      }
+      if (window.innerWidth <= 960) { set('mobile', { position: 'static' }); return }
+      const g = grid.getBoundingClientRect()
+      const h = inner.offsetHeight
+      if (g.top >= NAV_OFFSET) {
+        if (mode !== 'top') set('top', { position: 'relative' })
+      } else if (g.bottom - h <= NAV_OFFSET) {
+        if (mode !== 'bottom') set('bottom', { position: 'absolute', bottom: '0px', left: '0px' })
+      } else {
+        // fixed: left follows the grid's left edge, so update it every time
+        mode = 'fixed'
+        inner.style.position = 'fixed'
+        inner.style.top = NAV_OFFSET + 'px'
+        inner.style.bottom = ''
+        inner.style.left = g.left + 'px'
+      }
+    }
+    apply()
+    window.addEventListener('scroll', apply, { passive: true })
+    window.addEventListener('resize', apply)
+    return () => {
+      window.removeEventListener('scroll', apply)
+      window.removeEventListener('resize', apply)
+    }
+  }, [openItems])
+
+  const toggle = (key: string) => {
+    setOpenItems(prev => ({ ...prev, [key]: !prev[key] }))
+  }
+
+  // Track which section is in view
+  useEffect(() => {
+    const sectionIds = p.sections.map((_: unknown, i: number) => `section-${SECTION_LETTERS[i]}`)
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = sectionIds.indexOf(entry.target.id)
+            if (idx !== -1) setActiveSection(idx)
+          }
+        })
+      },
+      { rootMargin: '-20% 0px -60% 0px' }
+    )
+    sectionIds.forEach((id: string) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [p.sections])
+
+  return (
+    <main style={{ background: '#ffffff', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
+      <Nav lang={lang} onToggleLang={toggleLang} />
+
+      {/* HERO: same structure as the other initiative pages */}
+      <section className="ip-hero">
+        <div className="ip-hero-inner">
+          <div className="ip-hero-text">
+            <span className="ip-hero-goal-label">{p.programLabel}</span>
+            <h1 className="ip-hero-name">{p.heading}</h1>
+          </div>
+        </div>
+      </section>
+
+      {/* "Back to:" + "Frequently Asked Questions" heading */}
+      <section className="ip-section ip-section-white" style={{ paddingTop: 15, paddingBottom: 0 }}>
+        <div className="ip-content-inner">
+          <p className="ip-section-body faq-back" style={{ margin: '0 0 15px' }}>
+            <strong style={{ color: NAVY }}>{p.backLabel}</strong>{' '}
+            <Link href="/initiatives/research" style={{ color: NAVY, textDecoration: 'underline' }}>
+              {p.backLink}
+            </Link>
+          </p>
+          <hr style={{ border: 'none', borderTop: '1px solid rgba(10,17,40,0.15)', margin: '0 0 36px' }} />
+          <p className="ip-section-body faq-heading" style={{ color: NAVY, fontWeight: 700, margin: '0 0 16px' }}>
+            {p.tocHeading}
+          </p>
+          <hr style={{ border: 'none', borderTop: '2.5px solid ' + NAVY, margin: 0 }} />
+        </div>
+      </section>
+
+      {/* Two-column: TOC + accordion content */}
+      <section className="ip-section ip-section-white">
+        <div className="ip-content-inner faq-grid" ref={gridRef}>
+          {/* Left: sticky TOC with active tracking */}
+          <nav className="faq-toc">
+            <div className="faq-toc-inner" ref={tocInnerRef}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {p.sections.map((section: { title: string; items: { q: string; a: string }[] }, i: number) => (
+                <li key={i} style={{ marginBottom: '10px' }}>
+                  <a
+                    href={`#section-${SECTION_LETTERS[i]}`}
+                    onClick={() => setActiveSection(i)}
+                    className="ip-section-body"
+                    style={{
+                      color: NAVY,
+                      textDecoration: 'none',
+                      fontWeight: activeSection === i ? 700 : 400,
+                    }}
+                  >
+                    [{SECTION_LETTERS[i]}] {section.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            </div>
+          </nav>
+
+          {/* Right: FAQ accordion content */}
+          <div style={{ minWidth: 0 }}>
+            {p.sections.map((section: { title: string; items: { q: string; a: string }[] }, i: number) => (
+              <div key={i} id={`section-${SECTION_LETTERS[i]}`} style={{ marginBottom: '56px', scrollMarginTop: '96px' }}>
+                <h2 style={{ color: NAVY, fontSize: '28px', fontWeight: 700, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', margin: '0 0 12px' }}>
+                  [{SECTION_LETTERS[i]}] {section.title}
+                </h2>
+                {section.items.map((item: { q: string; a: string }, j: number) => {
+                  const key = `${SECTION_LETTERS[i]}${j + 1}`
+                  const isOpen = !!openItems[key]
+                  return (
+                    <div key={j} style={{ borderBottom: '1px solid rgba(10,17,40,0.1)' }}>
+                      <button
+                        onClick={() => toggle(key)}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: '16px',
+                          padding: '20px 0',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <span className="ip-section-body" style={{ color: NAVY, fontWeight: 600 }}>
+                          [{key}] {item.q}
+                        </span>
+                        <ChevronIcon open={isOpen} />
+                      </button>
+                      {isOpen && (
+                        <div style={{ paddingBottom: '20px' }}>
+                          <p className="ip-section-body" style={{ margin: 0, color: '#333' }}>
+                            {item.a}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Contact line: outside the grid so it starts at the TOC's left edge */}
+        <div className="ip-content-inner">
+          <p className="ip-section-body" style={{ margin: '8px 0 0' }}>
+            {p.contactText}
+            <a href="mailto:program@gwags.org" style={{ color: NAVY, textDecoration: 'underline' }}>program@gwags.org</a>.
+          </p>
+        </div>
+      </section>
+
+      <Footer lang={lang} />
+    </main>
+  )
+}

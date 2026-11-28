@@ -973,6 +973,141 @@ export const t = {
         ],
       },
     },
+    researchProgramPage: {
+      hero: {
+        name: '#### Research Program',
+        goal: 'To develop scientific talent in Cameroon by giving undergraduates structured, supervised research experience in biomedical and health sciences.',
+      },
+      intro: [
+        'The #### Research Program offers paid research placements to students enrolled at Cameroonian universities. Each cohort of ten students is placed in a vetted partner laboratory for eight weeks, working on a defined project under the supervision of a qualified scientist.',
+        'Participants receive practical training in research methods, scientific writing, data analysis, ethics, and presentation. Each placement concludes with a research forum where students present their work to peers, supervisors, and prospective partners.',
+        'The program is the first step in a broader institutional commitment to building research capacity in Cameroon. It is designed to introduce talented students to scientific careers and to strengthen the environments in which research takes place.',
+      ],
+      lastUpdated: 'Last updated: November 2026',
+      detailsHeading: 'Program Details',
+      accordions: {
+        offers: {
+          title: 'What the program offers',
+          items: [
+            'An eight-week, full-time paid research placement in a partner laboratory in Cameroon',
+            'A defined research project matched to the student\'s academic background and interests',
+            'A scientific supervisor responsible for the direction and quality of the research',
+            'A day-to-day mentor for ongoing guidance, training, and support',
+            'Structured skills development: literature review, research design, ethics, data management, scientific writing, and presentation',
+            'A concluding research forum or symposium where participants present their work',
+            'Career guidance, application support, and access to an alumni network',
+            'Potential for continued opportunities, including academic-year extensions, further placements, and support for presenting research',
+          ],
+        },
+        funding: {
+          title: 'Funding & Logistics',
+          items: [
+            'Monthly stipend of 100,000 FCFA for the duration of the placement',
+            'Placements take place in vetted partner laboratories across Cameroon',
+            'The institution coordinates placement logistics, supervisor matching, and participant support',
+            'Housing and travel arrangements vary by placement site and will be communicated to selected participants',
+          ],
+        },
+        eligibility: {
+          title: 'Who can apply',
+          items: [
+            'Undergraduate students currently enrolled at an accredited institution in Cameroon',
+            'Students in relevant fields, including biomedical sciences, biology, chemistry, public health, and related disciplines',
+            'Strong academic preparation and demonstrated scientific curiosity',
+            'No prior research experience required',
+            'Proficiency in English or French (the program operates in both languages)',
+            'Ability to commit to eight weeks of full-time research',
+          ],
+        },
+        moreInfo: {
+          title: 'More Information & Frequently Asked Questions',
+          text: [
+            'For detailed answers to common questions about the program, including the selection process, placement logistics, and what to expect during the placement, visit the Frequently Asked Questions page.',
+          ],
+        },
+      },
+      contactPrefix: 'For additional inquiries, contact us at ',
+      sidebar: {
+        applyClosed: 'Applications Opening Soon',
+        applyNote: 'The first cohort application timeline will be announced here.',
+        snapshotHeading: 'Program Snapshot',
+        snapshot: [
+          { label: 'Cohort Size:', value: '10 students per cycle' },
+          { label: 'Who\'s Eligible:', value: 'Undergraduates enrolled at accredited Cameroonian institutions' },
+          { label: 'What We Look For:', value: 'Academic preparation, scientific curiosity, and commitment to the full placement' },
+          { label: 'Support Includes:', value: 'Monthly stipend, structured mentorship, research skills training, and concluding symposium' },
+          { label: 'Duration:', value: '8 weeks' },
+        ],
+        datesHeading: 'Key Dates',
+        dates: [
+          { label: 'Applications Open:', value: 'To be announced' },
+          { label: 'Applications Close:', value: 'To be announced' },
+          { label: 'Selections Notified:', value: 'To be announced' },
+          { label: 'Program Dates:', value: 'To be announced' },
+        ],
+        resourcesHeading: 'Applicant Resources',
+        faqLink: 'Frequently Asked Questions',
+      },
+    },
+    researchFAQPage: {
+      programLabel: '#### Research Program',
+      heading: '2027 #### Research Program FAQ',
+      backLabel: 'Back to:',
+      backLink: '#### Research Program',
+      tocHeading: 'Frequently Asked Questions',
+      contactText: 'Have a question not covered here? Contact us at ',
+      sections: [
+        {
+          title: 'Eligibility',
+          items: [
+            { q: 'Who is eligible to apply?', a: 'The program is open to undergraduate students currently enrolled at an accredited institution in Cameroon. Applicants should be studying in a relevant field such as biomedical sciences, biology, chemistry, public health, or a related discipline.' },
+            { q: 'Do I need prior research experience?', a: 'No. The program is designed to introduce students to research. Selection is based on academic preparation, scientific curiosity, and commitment to completing the full placement.' },
+            { q: 'What academic fields are relevant?', a: 'Biomedical sciences, biology, chemistry, biochemistry, public health, pharmacy, and related disciplines. Students with quantitative backgrounds in fields such as mathematics or computer science may also be considered where their skills align with available projects.' },
+            { q: 'Can students from any university in Cameroon apply?', a: 'Yes. The program accepts applications from students enrolled at any accredited institution in Cameroon, regardless of location.' },
+            { q: 'Is there an age requirement?', a: 'Applicants must be at least 18 years old at the time the placement begins.' },
+            { q: 'Can I apply if I am in my final year?', a: 'Yes, provided you are able to commit to the full eight weeks of the placement within the program dates.' },
+          ],
+        },
+        {
+          title: 'Logistics',
+          items: [
+            { q: 'What is the stipend?', a: 'Selected participants receive a monthly stipend of 100,000 FCFA for the duration of the placement.' },
+            { q: 'Where do placements take place?', a: 'Placements take place in vetted partner laboratories across Cameroon. The specific location depends on available projects and supervisor capacity.' },
+            { q: 'Is housing provided?', a: 'Housing and travel arrangements vary by placement site. Details will be communicated to selected participants before the placement begins.' },
+            { q: 'What language is the program conducted in?', a: 'The program operates in both English and French. Participants should be proficient in at least one of the two languages.' },
+            { q: 'When are selections communicated?', a: 'Selected participants will be notified by email. The specific timeline will be published on the program page once the application cycle opens.' },
+          ],
+        },
+        {
+          title: 'Application',
+          items: [
+            { q: 'What does the application include?', a: 'The application will require personal and academic information, a statement of interest, academic transcripts, and at least one recommendation letter. Full requirements will be published when the application opens.' },
+            { q: 'What is the application deadline?', a: 'The application timeline for the first cohort has not yet been announced. Dates will be published on the program page.' },
+            { q: 'Do I need a recommendation letter?', a: 'Yes. At least one letter from a faculty member or academic supervisor who can speak to your preparation and suitability for research.' },
+            { q: 'Can I indicate a preferred research area?', a: 'Yes. The application will include an opportunity to indicate your areas of interest, which will be considered during the matching process.' },
+          ],
+        },
+        {
+          title: 'Matching',
+          items: [
+            { q: 'How are students matched with laboratories?', a: 'The institution matches students with partner laboratories based on the student\'s academic background, stated interests, and the availability of supervisors and projects. The goal is to place each student in an environment where they can contribute meaningfully and learn effectively.' },
+            { q: 'Can I choose my supervisor?', a: 'You may indicate preferences, but final placement decisions are made by the institution based on fit, supervisor capacity, and project availability.' },
+            { q: 'Are matches guaranteed?', a: 'No. Selection into the program and matching with a laboratory are both competitive. Applicants who are selected but cannot be matched with a suitable placement will be informed.' },
+          ],
+        },
+        {
+          title: 'Program',
+          items: [
+            { q: 'What does a typical placement look like?', a: 'Participants work full-time in a partner laboratory for eight weeks. Each student has a defined research project, a scientific supervisor, and a day-to-day mentor. The placement includes structured training sessions alongside the research work.' },
+            { q: 'What training do participants receive?', a: 'Training covers literature review, research design, ethics, data management, scientific writing, and presentation. The specific content is adapted to the needs of each cohort and the nature of the research projects.' },
+            { q: 'What happens at the end of the placement?', a: 'Each cohort concludes with a research forum where participants present their work to peers, supervisors, and prospective partners. A credible learning outcome, rather than a publication requirement, defines successful completion.' },
+            { q: 'Can I take classes or hold a job during the program?', a: 'No. The placement is full-time and requires a complete commitment for the full eight weeks. Participants should not hold other professional or academic obligations during the program.' },
+            { q: 'What opportunities exist after the placement?', a: 'Selected participants may be considered for academic-year extensions, further placements, or support for presenting research at conferences. These opportunities are assessed individually and depend on available resources and supervisor support.' },
+            { q: 'Who do I contact with questions?', a: 'For questions about the program, eligibility, or the application process, contact program@gwags.org.' },
+          ],
+        },
+      ],
+    },
     healthOutreachPage: {
       hero: {
         name: 'Health Outreach Program',
@@ -2308,6 +2443,141 @@ export const t = {
           ] },
         ],
       },
+    },
+    researchProgramPage: {
+      hero: {
+        name: 'Programme de Recherche ####',
+        goal: 'Développer le talent scientifique au Cameroun en offrant aux étudiants de premier cycle une expérience de recherche structurée et supervisée en sciences biomédicales et de la santé.',
+      },
+      intro: [
+        'Le Programme de Recherche #### offre des stages de recherche rémunérés aux étudiants inscrits dans des universités camerounaises. Chaque cohorte de dix étudiants est placée dans un laboratoire partenaire évalué pour huit semaines, travaillant sur un projet défini sous la supervision d\'un scientifique qualifié.',
+        'Les participants reçoivent une formation pratique en méthodes de recherche, rédaction scientifique, analyse de données, éthique et présentation. Chaque stage se conclut par un forum de recherche où les étudiants présentent leurs travaux aux pairs, superviseurs et partenaires potentiels.',
+        'Le programme est la première étape d\'un engagement institutionnel plus large pour renforcer les capacités de recherche au Cameroun. Il est conçu pour initier les étudiants talentueux aux carrières scientifiques et pour renforcer les environnements dans lesquels la recherche se déroule.',
+      ],
+      lastUpdated: 'Dernière mise à jour : novembre 2026',
+      detailsHeading: 'Détails du programme',
+      accordions: {
+        offers: {
+          title: 'Ce que le programme offre',
+          items: [
+            'Un stage de recherche rémunéré de huit semaines à temps plein dans un laboratoire partenaire au Cameroun',
+            'Un projet de recherche défini, adapté au parcours académique et aux intérêts de l\'étudiant',
+            'Un superviseur scientifique responsable de la direction et de la qualité de la recherche',
+            'Un mentor au quotidien pour l\'accompagnement, la formation et le soutien continus',
+            'Développement structuré des compétences : revue de littérature, conception de recherche, éthique, gestion des données, rédaction scientifique et présentation',
+            'Un forum ou symposium de recherche de clôture où les participants présentent leurs travaux',
+            'Orientation professionnelle, soutien aux candidatures et accès à un réseau d\'anciens',
+            'Possibilité de poursuivre avec des extensions, d\'autres stages ou un soutien pour présenter ses recherches',
+          ],
+        },
+        funding: {
+          title: 'Financement et logistique',
+          items: [
+            'Allocation mensuelle de 100 000 FCFA pour la durée du stage',
+            'Les stages se déroulent dans des laboratoires partenaires évalués à travers le Cameroun',
+            'L\'institution coordonne la logistique des placements, le jumelage avec les superviseurs et le soutien aux participants',
+            'Les arrangements d\'hébergement et de transport varient selon le site de placement et seront communiqués aux participants sélectionnés',
+          ],
+        },
+        eligibility: {
+          title: 'Qui peut postuler',
+          items: [
+            'Étudiants de premier cycle actuellement inscrits dans un établissement accrédité au Cameroun',
+            'Étudiants dans des domaines pertinents, notamment les sciences biomédicales, la biologie, la chimie, la santé publique et les disciplines connexes',
+            'Solide préparation académique et curiosité scientifique démontrée',
+            'Aucune expérience préalable en recherche requise',
+            'Maîtrise de l\'anglais ou du français (le programme fonctionne dans les deux langues)',
+            'Capacité à s\'engager pour huit semaines de recherche à temps plein',
+          ],
+        },
+        moreInfo: {
+          title: 'Plus d\'informations et questions fréquentes',
+          text: [
+            'Pour des réponses détaillées aux questions courantes sur le programme, y compris le processus de sélection, la logistique des placements et ce à quoi s\'attendre pendant le stage, consultez la page des Questions Fréquentes.',
+          ],
+        },
+      },
+      contactPrefix: 'Pour toute question supplémentaire, contactez-nous à ',
+      sidebar: {
+        applyClosed: 'Candidatures à venir',
+        applyNote: 'Le calendrier de candidature pour la première cohorte sera annoncé ici.',
+        snapshotHeading: 'Aperçu du programme',
+        snapshot: [
+          { label: 'Taille de la cohorte :', value: '10 étudiants par cycle' },
+          { label: 'Admissibilité :', value: 'Étudiants de premier cycle inscrits dans des établissements camerounais accrédités' },
+          { label: 'Ce que nous recherchons :', value: 'Préparation académique, curiosité scientifique et engagement pour la durée complète du stage' },
+          { label: 'Soutien inclus :', value: 'Allocation mensuelle, mentorat structuré, formation en compétences de recherche et symposium de clôture' },
+          { label: 'Durée :', value: '8 semaines' },
+        ],
+        datesHeading: 'Dates clés',
+        dates: [
+          { label: 'Ouverture des candidatures :', value: 'À annoncer' },
+          { label: 'Clôture des candidatures :', value: 'À annoncer' },
+          { label: 'Notification des sélections :', value: 'À annoncer' },
+          { label: 'Dates du programme :', value: 'À annoncer' },
+        ],
+        resourcesHeading: 'Ressources pour les candidats',
+        faqLink: 'Questions fréquentes',
+      },
+    },
+    researchFAQPage: {
+      programLabel: 'Programme de Recherche ####',
+      heading: 'FAQ 2027 du Programme de Recherche ####',
+      backLabel: 'Retour :',
+      backLink: 'Programme de Recherche ####',
+      tocHeading: 'Questions fréquentes',
+      contactText: 'Vous avez une question non couverte ici ? Contactez-nous à ',
+      sections: [
+        {
+          title: 'Admissibilité',
+          items: [
+            { q: 'Qui peut postuler ?', a: 'Le programme est ouvert aux étudiants de premier cycle actuellement inscrits dans un établissement accrédité au Cameroun. Les candidats doivent étudier dans un domaine pertinent tel que les sciences biomédicales, la biologie, la chimie, la santé publique ou une discipline connexe.' },
+            { q: 'Ai-je besoin d\'une expérience préalable en recherche ?', a: 'Non. Le programme est conçu pour initier les étudiants à la recherche. La sélection est basée sur la préparation académique, la curiosité scientifique et l\'engagement à compléter l\'intégralité du stage.' },
+            { q: 'Quels domaines académiques sont pertinents ?', a: 'Sciences biomédicales, biologie, chimie, biochimie, santé publique, pharmacie et disciplines connexes. Les étudiants avec des compétences quantitatives en mathématiques ou en informatique peuvent également être considérés lorsque leurs compétences correspondent aux projets disponibles.' },
+            { q: 'Les étudiants de toutes les universités du Cameroun peuvent-ils postuler ?', a: 'Oui. Le programme accepte les candidatures d\'étudiants inscrits dans tout établissement accrédité au Cameroun, quel que soit l\'emplacement.' },
+            { q: 'Y a-t-il une exigence d\'âge ?', a: 'Les candidats doivent avoir au moins 18 ans au début du stage.' },
+            { q: 'Puis-je postuler si je suis en dernière année ?', a: 'Oui, à condition de pouvoir vous engager pour les huit semaines complètes du stage dans les dates du programme.' },
+          ],
+        },
+        {
+          title: 'Logistique',
+          items: [
+            { q: 'Quel est le montant de l\'allocation ?', a: 'Les participants sélectionnés reçoivent une allocation mensuelle de 100 000 FCFA pour la durée du stage.' },
+            { q: 'Où se déroulent les stages ?', a: 'Les stages se déroulent dans des laboratoires partenaires évalués à travers le Cameroun. L\'emplacement spécifique dépend des projets disponibles et de la capacité des superviseurs.' },
+            { q: 'Le logement est-il fourni ?', a: 'Les arrangements de logement et de transport varient selon le site de placement. Les détails seront communiqués aux participants sélectionnés avant le début du stage.' },
+            { q: 'Dans quelle langue le programme est-il conduit ?', a: 'Le programme fonctionne en anglais et en français. Les participants doivent maîtriser au moins l\'une des deux langues.' },
+            { q: 'Quand les sélections sont-elles communiquées ?', a: 'Les participants sélectionnés seront notifiés par courriel. Le calendrier précis sera publié sur la page du programme une fois le cycle de candidature ouvert.' },
+          ],
+        },
+        {
+          title: 'Candidature',
+          items: [
+            { q: 'Que comprend la candidature ?', a: 'La candidature comprendra des informations personnelles et académiques, une déclaration d\'intérêt, des relevés de notes et au moins une lettre de recommandation. Les exigences complètes seront publiées à l\'ouverture des candidatures.' },
+            { q: 'Quelle est la date limite de candidature ?', a: 'Le calendrier de candidature pour la première cohorte n\'a pas encore été annoncé. Les dates seront publiées sur la page du programme.' },
+            { q: 'Ai-je besoin d\'une lettre de recommandation ?', a: 'Oui. Au moins une lettre d\'un membre du corps professoral ou d\'un superviseur académique pouvant attester de votre préparation et de votre aptitude à la recherche.' },
+            { q: 'Puis-je indiquer un domaine de recherche préféré ?', a: 'Oui. La candidature inclura une possibilité d\'indiquer vos domaines d\'intérêt, qui seront pris en compte lors du processus de jumelage.' },
+          ],
+        },
+        {
+          title: 'Jumelage',
+          items: [
+            { q: 'Comment les étudiants sont-ils jumelés avec les laboratoires ?', a: 'L\'institution jumelle les étudiants avec les laboratoires partenaires en fonction du parcours académique de l\'étudiant, de ses intérêts déclarés et de la disponibilité des superviseurs et des projets. L\'objectif est de placer chaque étudiant dans un environnement où il peut contribuer de manière significative et apprendre efficacement.' },
+            { q: 'Puis-je choisir mon superviseur ?', a: 'Vous pouvez indiquer vos préférences, mais les décisions finales de placement sont prises par l\'institution en fonction de l\'adéquation, de la capacité du superviseur et de la disponibilité des projets.' },
+            { q: 'Les jumelages sont-ils garantis ?', a: 'Non. La sélection dans le programme et le jumelage avec un laboratoire sont tous deux compétitifs. Les candidats sélectionnés mais ne pouvant être jumelés avec un placement approprié seront informés.' },
+          ],
+        },
+        {
+          title: 'Programme',
+          items: [
+            { q: 'À quoi ressemble un stage typique ?', a: 'Les participants travaillent à temps plein dans un laboratoire partenaire pendant huit semaines. Chaque étudiant a un projet de recherche défini, un superviseur scientifique et un mentor au quotidien. Le stage comprend des sessions de formation structurées en parallèle du travail de recherche.' },
+            { q: 'Quelle formation les participants reçoivent-ils ?', a: 'La formation couvre la revue de littérature, la conception de recherche, l\'éthique, la gestion des données, la rédaction scientifique et la présentation. Le contenu spécifique est adapté aux besoins de chaque cohorte et à la nature des projets de recherche.' },
+            { q: 'Que se passe-t-il à la fin du stage ?', a: 'Chaque cohorte se conclut par un forum de recherche où les participants présentent leurs travaux aux pairs, superviseurs et partenaires potentiels. Un résultat d\'apprentissage crédible, plutôt qu\'une exigence de publication, définit la réussite.' },
+            { q: 'Puis-je suivre des cours ou occuper un emploi pendant le programme ?', a: 'Non. Le stage est à temps plein et nécessite un engagement complet pour les huit semaines. Les participants ne doivent pas avoir d\'autres obligations professionnelles ou académiques pendant le programme.' },
+            { q: 'Quelles opportunités existent après le stage ?', a: 'Les participants sélectionnés peuvent être considérés pour des extensions en année académique, d\'autres stages ou un soutien pour présenter leurs recherches lors de conférences. Ces opportunités sont évaluées individuellement et dépendent des ressources disponibles et du soutien du superviseur.' },
+            { q: 'Qui contacter pour des questions ?', a: 'Pour toute question sur le programme, l\'admissibilité ou le processus de candidature, contactez program@gwags.org.' },
+          ],
+        },
+      ],
     },
     healthOutreachPage: {
       hero: {
