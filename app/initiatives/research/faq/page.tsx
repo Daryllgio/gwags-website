@@ -95,7 +95,7 @@ export default function ResearchFAQPage() {
       <Nav lang={lang} onToggleLang={toggleLang} />
 
       {/* HERO: same structure as the other initiative pages */}
-      <section className="ip-hero">
+      <section className="ip-hero faq-hero">
         <div className="ip-hero-inner">
           <div className="ip-hero-text">
             <span className="ip-hero-goal-label">{p.programLabel}</span>
@@ -105,16 +105,16 @@ export default function ResearchFAQPage() {
       </section>
 
       {/* "Back to:" + "Frequently Asked Questions" heading */}
-      <section className="ip-section ip-section-white" style={{ paddingTop: 15, paddingBottom: 0 }}>
+      <section className="ip-section ip-section-white faq-top-block" style={{ paddingBottom: 0 }}>
         <div className="ip-content-inner">
-          <p className="ip-section-body faq-back" style={{ margin: '0 0 15px' }}>
+          <p className="ip-section-body faq-back">
             <strong style={{ color: NAVY }}>{p.backLabel}</strong>{' '}
             <Link href="/initiatives/research" style={{ color: NAVY, textDecoration: 'underline' }}>
               {p.backLink}
             </Link>
           </p>
-          <hr style={{ border: 'none', borderTop: '1px solid rgba(10,17,40,0.15)', margin: '0 0 36px' }} />
-          <p className="ip-section-body faq-heading" style={{ color: NAVY, fontWeight: 700, margin: '0 0 16px' }}>
+          <hr className="faq-thin-divider" style={{ border: 'none', borderTop: '1px solid rgba(10,17,40,0.15)' }} />
+          <p className="ip-section-body faq-heading" style={{ color: NAVY, fontWeight: 700 }}>
             {p.tocHeading}
           </p>
           <hr style={{ border: 'none', borderTop: '2.5px solid ' + NAVY, margin: 0 }} />
@@ -122,7 +122,7 @@ export default function ResearchFAQPage() {
       </section>
 
       {/* Two-column: TOC + accordion content */}
-      <section className="ip-section ip-section-white">
+      <section className="ip-section ip-section-white faq-grid-block">
         <div className="ip-content-inner faq-grid" ref={gridRef}>
           {/* Left: sticky TOC with active tracking */}
           <nav className="faq-toc">

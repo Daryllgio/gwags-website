@@ -4584,11 +4584,61 @@ input:-webkit-autofill:active {
   .ip-section-body.faq-toc-link { font-size: 17px !important; }
 }
 /* Section headings ("[A] Eligibility"): 20 desktop, 19 tablet, 18 phones, 17 small, 16 tiny */
-.faq-section-title { font-size: 20px; }
-@media (min-width: 768px) and (max-width: 1024px) { .faq-section-title { font-size: 19px; } }
-@media (max-width: 767px) { .faq-section-title { font-size: 18px; } }
-@media (max-width: 480px) { .faq-section-title { font-size: 17px; } }
-@media (max-width: 375px) { .faq-section-title { font-size: 16px; } }
+main h2.faq-section-title { font-size: 20px !important; }
+@media (min-width: 768px) and (max-width: 1024px) { main h2.faq-section-title { font-size: 19px !important; } }
+@media (max-width: 767px) { main h2.faq-section-title { font-size: 18px !important; } }
+@media (max-width: 480px) { main h2.faq-section-title { font-size: 17px !important; } }
+@media (max-width: 375px) { main h2.faq-section-title { font-size: 16px !important; } }
+/* Proportional spacing around the "Back to:" line and the FAQ heading.
+   Scaled with the body text size (18/17/16/15/14) so it tightens on smaller screens.
+   Order: top of block | under Back-to | above heading | under heading | under thick divider */
+.faq-top-block { padding-top: 18px; }
+.faq-back { margin: 0 0 15px; }
+.faq-thin-divider { margin: 0 0 30px; }
+.ip-section-body.faq-heading { margin: 0 0 15px; }
+.faq-grid-block { padding-top: 45px; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .faq-top-block { padding-top: 17px; }
+  .faq-back { margin-bottom: 12px; }
+  .faq-thin-divider { margin-bottom: 28px; }
+  .ip-section-body.faq-heading { margin-bottom: 12px; }
+  .faq-grid-block { padding-top: 40px; }
+}
+@media (max-width: 767px) {
+  .faq-top-block { padding-top: 16px; }
+  .faq-back { margin-bottom: 10px; }
+  .faq-thin-divider { margin-bottom: 27px; }
+  .ip-section-body.faq-heading { margin-bottom: 10px; }
+  .faq-grid-block { padding-top: 36px; }
+}
+@media (max-width: 480px) {
+  .faq-top-block { padding-top: 15px; }
+  .faq-back { margin-bottom: 8px; }
+  .faq-thin-divider { margin-bottom: 25px; }
+  .ip-section-body.faq-heading { margin-bottom: 8px; }
+  .faq-grid-block { padding-top: 32px; }
+}
+@media (max-width: 375px) {
+  .faq-top-block { padding-top: 14px; }
+  .faq-back { margin-bottom: 6px; }
+  .faq-thin-divider { margin-bottom: 23px; }
+  .ip-section-body.faq-heading { margin-bottom: 6px; }
+  .faq-grid-block { padding-top: 28px; }
+}
+/* FAQ hero: 20px shorter on desktop and tablet, taken from the bottom. FAQ page only. */
+.ip-hero.faq-hero { padding-bottom: 60px; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  .ip-hero.faq-hero { padding-bottom: 40px; }
+}
+/* FAQ hero: 40px shorter on mobile, all taken from below the title. FAQ page only. */
+@media (max-width: 767px) {
+  .ip-hero.faq-hero { padding-bottom: 38px; }
+  .ip-hero.faq-hero .ip-hero-text { padding-bottom: 14px; }
+  .ip-hero.faq-hero .ip-hero-name { margin-bottom: 20px !important; }
+}
+@media (max-width: 480px) {
+  .ip-hero.faq-hero { padding-bottom: 26px; }
+}
 .faq-toc a:hover {
   text-decoration: underline;
 }
