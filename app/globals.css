@@ -4639,12 +4639,12 @@ main h2.faq-section-title { font-size: 20px !important; }
 @media (max-width: 480px) {
   .ip-hero.faq-hero { padding-bottom: 26px; }
 }
-/* FAQ answers: 17 desktop, 16 tablet, 15 phones, 14 small, 13 tiny */
+/* FAQ answers: 17 desktop, 16 tablet, 15 phones, 15 small, 14 tiny (small and tiny match the questions) */
 .ip-section-body.faq-answer { font-size: 17px !important; }
 @media (min-width: 768px) and (max-width: 1024px) { .ip-section-body.faq-answer { font-size: 16px !important; } }
 @media (max-width: 767px) { .ip-section-body.faq-answer { font-size: 15px !important; } }
-@media (max-width: 480px) { .ip-section-body.faq-answer { font-size: 14px !important; } }
-@media (max-width: 375px) { .ip-section-body.faq-answer { font-size: 13px !important; } }
+@media (max-width: 480px) { .ip-section-body.faq-answer { font-size: 15px !important; } }
+@media (max-width: 375px) { .ip-section-body.faq-answer { font-size: 14px !important; } }
 .faq-toc a:hover {
   text-decoration: underline;
 }
@@ -4661,4 +4661,25 @@ main h2.faq-section-title { font-size: 20px !important; }
     position: static !important;
     width: auto;
   }
+}
+
+/* Small phones and tiny: descriptions that sat 1px below their card title now match the title size.
+   Small (<=480): card title 15 / tiny (<=375): card title 14. Quote name/role and gi-card follow the same rule. */
+@media (max-width: 480px) {
+  html body .ini-card-desc,
+  html body .wg-card-desc,
+  html body .ma-card-desc,
+  html body .pp-card-desc,
+  html body .hww-card-desc,
+  html body .lq-role { font-size: 15px !important; }
+  html body .gi-card-desc { font-size: 16px !important; }
+}
+@media (max-width: 375px) {
+  html body .ini-card-desc,
+  html body .wg-card-desc,
+  html body .ma-card-desc,
+  html body .pp-card-desc,
+  html body .hww-card-desc,
+  html body .lq-role { font-size: 14px !important; }
+  html body .gi-card-desc { font-size: 14px !important; }
 }
