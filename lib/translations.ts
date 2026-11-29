@@ -810,6 +810,45 @@ export const t = {
         btn2: 'Join the network',
       },
     },
+    scholarsPanel: {
+      intro: [
+        'In Cameroon, access to higher education remains shaped by financial circumstances. Students with strong academic records are often unable to continue their studies for lack of financial support. For those who do graduate, the transition into the workforce presents its own challenges. Limited exposure to professional environments leaves many without the experience needed to build careers.',
+        'The Gwags Scholars Program addresses both challenges. The program provides financial support to outstanding undergraduate students across Cameroon, removing one of the primary barriers to completing their studies. Beyond the scholarship itself, the program prepares scholars for the workforce through internship placements and exposure to professional environments.',
+      ],
+      detailsHeading: 'Program Details',
+      accordions: [
+        { title: 'Eligibility', items: ['Open to undergraduate students currently enrolled at a recognized university in Cameroon'] },
+        { title: 'Application Requirements', items: ['A current academic transcript from the applicant\'s university', 'A written response to the application prompt'] },
+        { title: 'What the Program Provides', text: 'Each scholar selected for the program receives:', items: ['A scholarship of 150,000 FCFA to support tuition and educational expenses', 'A two-month internship placement with a partner organization'] },
+        { title: 'Gwags Ambassadors', text: 'Every scholar is eligible to become a Gwags Ambassador. Ambassadors represent Gwags within their campus and community and are expected to:', items: [
+          'Promote Gwags initiatives within their campus and community',
+          'Share their experience as scholars and how the program has supported their education',
+          'Provide observations on the needs and challenges facing students in their community',
+        ] },
+        { title: 'Selection', text: 'Applications are evaluated on the basis of:', items: ['Academic merit', 'Quality and substance of the written response'] },
+        { title: 'Language', items: ['Applications are accepted in both English and French'] },
+      ],
+      sidebar: {
+        apply: 'Apply',
+        closesLabel: 'Applications Close:',
+        closesValue: 'March 2027',
+        snapshotHeading: 'Program Snapshot',
+        snapshot: [
+          { label: 'Cohort Size:', value: '10' },
+          { label: 'Award:', value: '150,000 FCFA' },
+          { label: 'Eligibility:', value: 'Undergraduates enrolled at a university in Cameroon' },
+          { label: 'Includes:', value: 'Internship placements and eligibility to become a Gwags Ambassador' },
+        ],
+        datesHeading: 'Key Dates (2027 Cohort)',
+        dates: [
+          { label: 'Applications Open:', value: 'January 2027' },
+          { label: 'Applications Close:', value: 'March 2027' },
+          { label: 'Results Released:', value: 'May 2027' },
+        ],
+        contactHeading: 'Contact',
+        contactPrefix: 'For questions, contact us at ',
+      },
+    },
     scholarsPage: {
       hero: {
         name: 'Gwags Scholars Program',
@@ -819,24 +858,24 @@ export const t = {
       sections: [
         {
           heading: 'Access to higher education in Cameroon',
-          body: 'In Cameroon, access to higher education remains heavily shaped by financial circumstances. Students with strong academic records are often unable to continue their studies due to a lack of financial support. And for those who do graduate, the transition into the workforce presents its own challenges. Limited access to work experience and professional exposure leaves many graduates without the tools they need to build careers after graduation.',
+          body: 'In Cameroon, access to higher education remains shaped by financial circumstances. Students with strong academic records are often unable to continue their studies for lack of financial support. For those who do graduate, the transition into the workforce presents its own challenges. Limited exposure to professional environments leaves many without the experience needed to build careers.',
         },
         {
           heading: 'About the program',
-          body: 'The Gwags Scholars Program is an initiative designed to address both challenges directly. The program provides financial support to outstanding undergraduate students across Cameroon, removing one of the primary barriers to completing their studies. Beyond financial awards, the program prepares scholars for the workforce through internship opportunities and exposure to professional environments.',
+          body: 'The Gwags Scholars Program addresses both challenges. The program provides financial support to outstanding undergraduate students across Cameroon, removing one of the primary barriers to completing their studies. Beyond the scholarship itself, the program prepares scholars for the workforce through internship placements and exposure to professional environments.',
         },
         {
           heading: 'What to know before applying',
           richBody: [
-            { label: 'Who can apply', text: 'Undergraduate students currently enrolled at a university in Cameroon.' },
-            { label: 'What is required', text: 'An academic transcript and a written response to the application prompt.' },
-            { label: 'What scholars receive', text: 'A financial award of 150,000 FCFA and access to internship placements. The program selects 10 scholars per cohort.' },
+            { label: 'Eligibility', text: 'Open to undergraduate students currently enrolled at a university in Cameroon.' },
+            { label: 'Application Requirements', text: 'An academic transcript and a written response to the application prompt.' },
+            { label: 'What the Program Provides', text: 'A scholarship of 150,000 FCFA and internship placements.' },
             { label: 'Beyond the scholarship', text: 'Every Gwags Scholar is eligible to become a Gwags Ambassador. Ambassadors represent Gwags within their campus and community and are expected to:', items: [
               'Promote Gwags and its initiatives within their campus and community, helping Gwags reach and engage more young people.',
               'Share their experience as Gwags Scholars and how the scholarship has contributed to their education.',
               'Share observations on the needs and challenges of their campus and community, to help inform future initiatives.',
             ] },
-            { label: 'Selection criteria', text: 'Selection is based on academic merit and the quality of the written submission.' },
+            { label: 'Selection', text: 'Selection is based on academic merit and the quality of the written response.' },
             { label: 'Language', text: 'Applications are accepted in both English and French.' },
           ],
         },
@@ -2277,6 +2316,45 @@ export const t = {
         btn2: 'Rejoindre le réseau',
       },
     },
+    scholarsPanel: {
+      intro: [
+        'Au Cameroun, l\'accès à l\'enseignement supérieur reste fortement influencé par les circonstances financières. Des étudiants avec de solides résultats académiques sont souvent incapables de poursuivre leurs études en raison d\'un manque de soutien financier. Et pour ceux qui obtiennent leur diplôme, la transition vers le monde du travail présente ses propres défis. Un accès limité à l\'expérience professionnelle et à l\'exposition professionnelle laisse de nombreux diplômés sans les outils nécessaires pour construire des carrières après l\'obtention de leur diplôme.',
+        'Le Programme Gwags Scholars est une initiative conçue pour répondre directement aux deux défis. Le programme fournit un soutien financier aux étudiants universitaires exceptionnels à travers le Cameroun, supprimant l\'un des principaux obstacles à la poursuite de leurs études. Au-delà des bourses, le programme prépare les boursiers au monde du travail à travers des opportunités de stage et une exposition à des environnements professionnels.',
+      ],
+      detailsHeading: 'Détails du programme',
+      accordions: [
+        { title: 'Admissibilité', items: ['Ouvert aux étudiants de licence actuellement inscrits dans une université reconnue au Cameroun'] },
+        { title: 'Conditions de candidature', items: ['Un relevé de notes récent délivré par l\'université de l\'étudiant(e)', 'Une réponse écrite à l\'invite de candidature'] },
+        { title: 'Ce que le programme offre', text: 'Chaque boursier(ère) sélectionné(e) reçoit :', items: ['Une bourse de 150 000 FCFA pour soutenir les frais de scolarité et les dépenses éducatives', 'Un stage de deux mois au sein d\'une organisation partenaire'] },
+        { title: 'Ambassadeurs Gwags', text: 'Chaque boursier(ère) est éligible au rôle d\'ambassadeur(drice) Gwags. Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté et sont appelés à :', items: [
+          'Promouvoir les initiatives Gwags au sein de leur établissement et de leur communauté',
+          'Partager leur expérience en tant que boursiers(ères) et la contribution du programme à leur parcours universitaire',
+          'Communiquer leurs observations sur les besoins et les défis auxquels font face les étudiants de leur communauté',
+        ] },
+        { title: 'Sélection', text: 'Les candidatures sont évaluées sur la base de :', items: ['Le mérite académique', 'La qualité et la substance de la réponse écrite'] },
+        { title: 'Langue', items: ['Les candidatures sont acceptées en anglais et en français'] },
+      ],
+      sidebar: {
+        apply: 'Postuler',
+        closesLabel: 'Clôture des candidatures :',
+        closesValue: 'Mars 2027',
+        snapshotHeading: 'Aperçu du programme',
+        snapshot: [
+          { label: 'Taille de la cohorte :', value: '10' },
+          { label: 'Bourse :', value: '150 000 FCFA' },
+          { label: 'Admissibilité :', value: 'Étudiants de licence inscrits dans une université au Cameroun' },
+          { label: 'Comprend :', value: 'Des placements en stage et l\'éligibilité au rôle d\'ambassadeur Gwags' },
+        ],
+        datesHeading: 'Dates clés (Cohorte 2027)',
+        dates: [
+          { label: 'Ouverture des candidatures :', value: 'Janvier 2027' },
+          { label: 'Clôture des candidatures :', value: 'Mars 2027' },
+          { label: 'Publication des résultats :', value: 'Mai 2027' },
+        ],
+        contactHeading: 'Contact',
+        contactPrefix: 'Pour toute question, contactez-nous à ',
+      },
+    },
     scholarsPage: {
       hero: {
         name: 'Programme Gwags Scholars',
@@ -2295,10 +2373,10 @@ export const t = {
         {
           heading: 'Ce qu\'il faut savoir avant de postuler',
           richBody: [
-            { label: 'Qui peut postuler', text: 'Les étudiants de licence actuellement inscrits dans une université au Cameroun.' },
-            { label: 'Ce qui est requis', text: 'Un relevé de notes académique et une réponse écrite à l\'invite de candidature.' },
-            { label: 'Ce que les boursiers reçoivent', text: 'Une bourse de 150 000 FCFA et un accès à des placements en stage. Le programme sélectionne 10 boursiers par cohorte.' },
-            { label: 'Au-delà de la bourse', text: "Chaque boursier(ère) Gwags est éligible au rôle d'ambassadeur(drice) Gwags. Les ambassadeurs représentent l'institution au sein de leur établissement et de leur communauté et sont appelés à :", items: [
+            { label: 'Admissibilité', text: 'Ouvert aux étudiants de licence actuellement inscrits dans une université au Cameroun.' },
+            { label: 'Conditions de candidature', text: 'Un relevé de notes académique et une réponse écrite à l\'invite de candidature.' },
+            { label: 'Ce que le programme offre', text: 'Une bourse de 150 000 FCFA et des placements en stage.' },
+            { label: 'Ambassadeurs Gwags', text: "Chaque boursier(ère) est éligible au rôle d'ambassadeur(drice) Gwags. Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté et sont appelés à :", items: [
               'Faire connaître Gwags et ses initiatives au sein de leur établissement et de leur communauté, afin de toucher et de mobiliser davantage de jeunes.',
               'Partager leur expérience en tant que boursiers(ères) Gwags et la contribution de la bourse à leur parcours universitaire.',
               "Partager leurs observations sur les besoins et les défis de leur établissement et de leur communauté, afin d'éclairer les futures initiatives.",

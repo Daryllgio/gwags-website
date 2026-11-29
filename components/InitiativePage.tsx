@@ -105,7 +105,7 @@ export default function InitiativePage({ lang, onToggleLang, data }: Props) {
   )
 }
 
-function HeroSection({ hero, lang }: { hero: InitiativePageData['hero']; lang: Lang }) {
+export function HeroSection({ hero, lang }: { hero: InitiativePageData['hero']; lang: Lang }) {
   return (
     <section className="ip-hero">
       <div className="ip-hero-inner">
@@ -124,7 +124,7 @@ function HeroSection({ hero, lang }: { hero: InitiativePageData['hero']; lang: L
   )
 }
 
-function Divider() {
+export function Divider() {
   return <div className="ip-divider" />
 }
 
@@ -239,7 +239,7 @@ function ApplySection({ label, href, disabled, navy }: { label: string; href: st
   )
 }
 
-function CarouselSection({ carousel, lang }: { carousel: InitiativePageData['carousel']; lang: Lang }) {
+export function CarouselSection({ carousel, lang }: { carousel: InitiativePageData['carousel']; lang: Lang }) {
   const [lbEvent, setLbEvent] = useState<number | null>(null)
   const [lbIndex, setLbIndex] = useState<number | null>(null)
 
