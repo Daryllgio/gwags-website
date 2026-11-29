@@ -4532,31 +4532,29 @@ input:-webkit-autofill:active {
   margin-bottom: 8px;
 }
 /* Research page text sizes (desktop / tablet / phone / small / tiny) */
-/* Accordion row titles and sidebar card headings (uppercase): 16 / 15 / 14 / 13 / 13 */
+/* Accordion row titles, accordion text, sidebar card headings and card text: 17 / 16 / 15 / 15 / 14 */
 .ip-section-body.rp-accordion-title,
-.ip-section-body.rp-sidebar-heading { font-size: 16px !important; }
-/* Accordion text and sidebar card text: 17 / 16 / 15 / 14 / 13 */
+.ip-section-body.rp-sidebar-heading,
 .rp-accordion-body.ip-section-body,
 .ip-section-body.rp-sidebar-list { font-size: 17px !important; }
 /* "Program Details" heading: 22 / 20 / 18 / 17 / 16 */
 main h2.rp-panel-heading { font-size: 22px !important; }
 @media (min-width: 768px) and (max-width: 1024px) {
-  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading { font-size: 15px !important; }
+  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading,
   .rp-accordion-body.ip-section-body, .ip-section-body.rp-sidebar-list { font-size: 16px !important; }
   main h2.rp-panel-heading { font-size: 20px !important; }
 }
 @media (max-width: 767px) {
-  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading { font-size: 14px !important; }
+  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading,
   .rp-accordion-body.ip-section-body, .ip-section-body.rp-sidebar-list { font-size: 15px !important; }
   main h2.rp-panel-heading { font-size: 18px !important; }
 }
 @media (max-width: 480px) {
-  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading { font-size: 13px !important; }
-  .rp-accordion-body.ip-section-body, .ip-section-body.rp-sidebar-list { font-size: 14px !important; }
   main h2.rp-panel-heading { font-size: 17px !important; }
 }
 @media (max-width: 375px) {
-  .rp-accordion-body.ip-section-body, .ip-section-body.rp-sidebar-list { font-size: 13px !important; }
+  .ip-section-body.rp-accordion-title, .ip-section-body.rp-sidebar-heading,
+  .rp-accordion-body.ip-section-body, .ip-section-body.rp-sidebar-list { font-size: 14px !important; }
   main h2.rp-panel-heading { font-size: 16px !important; }
 }
 .rp-apply-btn { transition: opacity 0.2s ease; }

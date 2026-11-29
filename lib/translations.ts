@@ -987,14 +987,11 @@ export const t = {
         offers: {
           title: 'What the program offers',
           items: [
-            'An eight-week, full-time paid research placement in a partner laboratory in Cameroon',
-            'A defined research project matched to the student\'s academic background and interests',
-            'A scientific supervisor responsible for the direction and quality of the research',
-            'A day-to-day mentor for ongoing guidance, training, and support',
+            'An eight-week, full-time paid research placement in a partner laboratory',
+            'A defined research project to work on throughout the placement',
+            'A scientific supervisor who guides the research and provides day-to-day mentorship, training, and support',
             'Structured skills development: literature review, research design, ethics, data management, scientific writing, and presentation',
-            'A concluding research forum or symposium where participants present their work',
-            'Career guidance, application support, and access to an alumni network',
-            'Potential for continued opportunities, including academic-year extensions, further placements, and support for presenting research',
+            'A research symposium where participants present their work',
           ],
         },
         funding: {
@@ -1097,11 +1094,11 @@ export const t = {
         {
           title: 'Program',
           items: [
-            { q: 'What does a typical placement look like?', a: 'Participants work full-time in a partner laboratory for eight weeks. Each student has a defined research project, a scientific supervisor, and a day-to-day mentor. The placement includes structured training sessions alongside the research work.' },
+            { q: 'What does a typical placement look like?', a: 'Participants work full-time in a partner laboratory for eight weeks. Each student has a defined research project and a scientific supervisor who provides day-to-day mentorship. The placement includes structured training sessions alongside the research work.' },
             { q: 'What training do participants receive?', a: 'Training covers literature review, research design, ethics, data management, scientific writing, and presentation. The specific content is adapted to the needs of each cohort and the nature of the research projects.' },
             { q: 'What happens at the end of the placement?', a: 'Each cohort concludes with a research forum where participants present their work to peers, supervisors, and prospective partners. A credible learning outcome, rather than a publication requirement, defines successful completion.' },
             { q: 'Can I take classes or hold a job during the program?', a: 'No. The placement is full-time and requires a complete commitment for the full eight weeks. Participants should not hold other professional or academic obligations during the program.' },
-            { q: 'What opportunities exist after the placement?', a: 'Selected participants may be considered for academic-year extensions, further placements, or support for presenting research at conferences. These opportunities are assessed individually and depend on available resources and supervisor support.' },
+            { q: 'What opportunities exist after the placement?', a: 'Any continued opportunities, such as an academic-year extension or a further placement, are decided by the host laboratory and supervisor. The program does not arrange or guarantee them.' },
             { q: 'Who do I contact with questions?', a: 'For questions about the program, eligibility, or the application process, contact program@gwags.org.' },
           ],
         },
@@ -2458,14 +2455,11 @@ export const t = {
         offers: {
           title: 'Ce que le programme offre',
           items: [
-            'Un stage de recherche rémunéré de huit semaines à temps plein dans un laboratoire partenaire au Cameroun',
-            'Un projet de recherche défini, adapté au parcours académique et aux intérêts de l\'étudiant',
-            'Un superviseur scientifique responsable de la direction et de la qualité de la recherche',
-            'Un mentor au quotidien pour l\'accompagnement, la formation et le soutien continus',
+            'Un stage de recherche rémunéré de huit semaines à temps plein dans un laboratoire partenaire',
+            'Un projet de recherche défini sur lequel travailler tout au long du stage',
+            'Un superviseur scientifique qui guide la recherche et assure un mentorat, une formation et un soutien au quotidien',
             'Développement structuré des compétences : revue de littérature, conception de recherche, éthique, gestion des données, rédaction scientifique et présentation',
-            'Un forum ou symposium de recherche de clôture où les participants présentent leurs travaux',
-            'Orientation professionnelle, soutien aux candidatures et accès à un réseau d\'anciens',
-            'Possibilité de poursuivre avec des extensions, d\'autres stages ou un soutien pour présenter ses recherches',
+            'Un symposium de recherche où les participants présentent leurs travaux',
           ],
         },
         funding: {
@@ -2568,11 +2562,11 @@ export const t = {
         {
           title: 'Programme',
           items: [
-            { q: 'À quoi ressemble un stage typique ?', a: 'Les participants travaillent à temps plein dans un laboratoire partenaire pendant huit semaines. Chaque étudiant a un projet de recherche défini, un superviseur scientifique et un mentor au quotidien. Le stage comprend des sessions de formation structurées en parallèle du travail de recherche.' },
+            { q: 'À quoi ressemble un stage typique ?', a: 'Les participants travaillent à temps plein dans un laboratoire partenaire pendant huit semaines. Chaque étudiant a un projet de recherche défini et un superviseur scientifique qui assure son mentorat au quotidien. Le stage comprend des sessions de formation structurées en parallèle du travail de recherche.' },
             { q: 'Quelle formation les participants reçoivent-ils ?', a: 'La formation couvre la revue de littérature, la conception de recherche, l\'éthique, la gestion des données, la rédaction scientifique et la présentation. Le contenu spécifique est adapté aux besoins de chaque cohorte et à la nature des projets de recherche.' },
             { q: 'Que se passe-t-il à la fin du stage ?', a: 'Chaque cohorte se conclut par un forum de recherche où les participants présentent leurs travaux aux pairs, superviseurs et partenaires potentiels. Un résultat d\'apprentissage crédible, plutôt qu\'une exigence de publication, définit la réussite.' },
             { q: 'Puis-je suivre des cours ou occuper un emploi pendant le programme ?', a: 'Non. Le stage est à temps plein et nécessite un engagement complet pour les huit semaines. Les participants ne doivent pas avoir d\'autres obligations professionnelles ou académiques pendant le programme.' },
-            { q: 'Quelles opportunités existent après le stage ?', a: 'Les participants sélectionnés peuvent être considérés pour des extensions en année académique, d\'autres stages ou un soutien pour présenter leurs recherches lors de conférences. Ces opportunités sont évaluées individuellement et dépendent des ressources disponibles et du soutien du superviseur.' },
+            { q: 'Quelles opportunités existent après le stage ?', a: 'Les éventuelles opportunités de poursuite, comme une extension en année académique ou un autre stage, sont décidées par le laboratoire d\'accueil et le superviseur. Le programme ne les organise ni ne les garantit.' },
             { q: 'Qui contacter pour des questions ?', a: 'Pour toute question sur le programme, l\'admissibilité ou le processus de candidature, contactez program@gwags.org.' },
           ],
         },

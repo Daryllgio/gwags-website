@@ -199,7 +199,7 @@ export default function ResearchFAQPage() {
         <div className="ip-content-inner">
           <p className="ip-section-body" style={{ margin: '8px 0 0' }}>
             {p.contactText}
-            <a href="mailto:program@gwags.org" style={{ color: NAVY, textDecoration: 'underline' }}>program@gwags.org</a>.
+            <a href="mailto:program@gwags.org" className="donate-email-link" style={{ color: NAVY }}>program@gwags.org</a>.
           </p>
         </div>
       </section>
