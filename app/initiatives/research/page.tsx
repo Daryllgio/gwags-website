@@ -30,11 +30,11 @@ function Accordion({ title, children, defaultOpen }: { title: string; children: 
         aria-expanded={open}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          width: '100%', padding: '20px 0', border: 'none', background: 'none',
+          width: '100%', padding: '26px 0', border: 'none', background: 'none',
           cursor: 'pointer', textAlign: 'left',
         }}
       >
-        <h3 className="ip-section-body" style={{ color: NAVY, fontWeight: 600, margin: 0, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <h3 className="ip-section-body rp-accordion-title" style={{ color: NAVY, fontWeight: 700, margin: 0, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           {title}
         </h3>
         <ChevronIcon open={open} />
@@ -89,13 +89,15 @@ export default function ResearchProgramPage() {
           {/* Divider */}
           <hr style={{ border: 'none', borderTop: '1px solid rgba(10,17,40,0.1)', margin: '36px 0' }} />
 
-          {/* Competition details heading */}
-          <h2 style={{ color: NAVY, fontSize: '22px', fontWeight: 600, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', margin: '0 0 8px' }}>
+          {/* Grey details panel (HHMI-style) */}
+          <div className="rp-panel">
+          <h2 className="rp-panel-heading" style={{ color: NAVY, fontWeight: 700, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
             {p.detailsHeading}
           </h2>
 
           {/* Accordion sections */}
-          <div style={{ borderTop: '1px solid rgba(10,17,40,0.1)' }}>
+          <div className="rp-panel-list">
+            <div className="rp-row">
             <Accordion title={p.accordions.offers.title}>
               <ul className="rp-detail-list">
                 {p.accordions.offers.items.map((item: string, i: number) => (
@@ -103,8 +105,9 @@ export default function ResearchProgramPage() {
                 ))}
               </ul>
             </Accordion>
+            </div>
 
-            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+            <div className="rp-row">
               <Accordion title={p.accordions.funding.title}>
                 <ul className="rp-detail-list">
                   {p.accordions.funding.items.map((item: string, i: number) => (
@@ -114,7 +117,7 @@ export default function ResearchProgramPage() {
               </Accordion>
             </div>
 
-            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+            <div className="rp-row">
               <Accordion title={p.accordions.eligibility.title}>
                 <ul className="rp-detail-list">
                   {p.accordions.eligibility.items.map((item: string, i: number) => (
@@ -124,7 +127,7 @@ export default function ResearchProgramPage() {
               </Accordion>
             </div>
 
-            <div style={{ borderTop: '1px solid rgba(10,17,40,0.08)' }}>
+            <div className="rp-row">
               <Accordion title={p.accordions.moreInfo.title}>
                 {p.accordions.moreInfo.text.map((para: string, i: number) => (
                   <p key={i} style={{ margin: i > 0 ? '12px 0 0' : 0 }}>{para}</p>
@@ -136,33 +139,36 @@ export default function ResearchProgramPage() {
               </Accordion>
             </div>
           </div>
+          </div>
         </div>
 
         {/* RIGHT COLUMN: sticky sidebar */}
         <aside className="rp-sidebar">
           <div className="rp-sidebar-inner">
 
-            {/* Apply CTA */}
-            <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-              <span
-                className="rp-apply-btn-disabled"
-                aria-disabled="true"
-                style={{
-                  display: 'inline-block', background: 'rgba(10,17,40,0.08)', color: 'rgba(10,17,40,0.4)',
-                  fontWeight: 600, fontSize: '16px', padding: '14px 36px', borderRadius: '6px',
-                  cursor: 'default',
-                }}
-              >
-                {p.sidebar.applyClosed}
-              </span>
-              <p style={{ color: 'rgba(10,17,40,0.5)', fontSize: '14px', margin: '10px 0 0' }}>
-                {p.sidebar.applyNote}
-              </p>
-            </div>
+            {/* Apply CTA (the application page itself goes live when applications open) */}
+            {(
+              <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+                <Link
+                  href="/apply/research"
+                  className="rp-apply-btn"
+                  style={{
+                    display: 'inline-block', background: NAVY, color: '#ffffff',
+                    fontWeight: 600, fontSize: '16px', padding: '14px 40px', borderRadius: '6px',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {p.sidebar.applyNow}
+                </Link>
+                <p className="ip-section-body" style={{ margin: '20px 0 0', color: '#1a1a1a', textAlign: 'center' }}>
+                  <strong style={{ color: NAVY }}>{p.sidebar.dates[1].label}</strong> {p.sidebar.dates[1].value}
+                </p>
+              </div>
+            )}
 
             {/* Program Snapshot */}
             <div className="rp-sidebar-block">
-              <h4 className="rp-sidebar-heading ip-section-body" style={{ margin: '0 0 12px' }}>{p.sidebar.snapshotHeading}</h4>
+              <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.snapshotHeading}</h4>
               <ul className="rp-sidebar-list ip-section-body" style={{ margin: 0 }}>
                 {p.sidebar.snapshot.map((item: { label: string; value: string }, i: number) => (
                   <li key={i}>
@@ -174,8 +180,8 @@ export default function ResearchProgramPage() {
 
             {/* Key Dates */}
             <div className="rp-sidebar-block">
-              <h4 className="rp-sidebar-heading ip-section-body" style={{ margin: '0 0 12px' }}>{p.sidebar.datesHeading}</h4>
-              <ul className="rp-sidebar-list ip-section-body" style={{ margin: 0 }}>
+              <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.datesHeading}</h4>
+              <ul className="rp-sidebar-list rp-dates-list ip-section-body" style={{ margin: 0 }}>
                 {p.sidebar.dates.map((item: { label: string; value: string }, i: number) => (
                   <li key={i}>
                     <strong>{item.label}</strong> {item.value}
@@ -186,10 +192,10 @@ export default function ResearchProgramPage() {
 
             {/* Applicant Resources */}
             <div className="rp-sidebar-block">
-              <h4 className="rp-sidebar-heading">{p.sidebar.resourcesHeading}</h4>
-              <ul className="rp-sidebar-list">
+              <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.resourcesHeading}</h4>
+              <ul className="rp-sidebar-list ip-section-body">
                 <li>
-                  <Link href="/initiatives/research/faq" style={{ color: NAVY, fontWeight: 500 }}>
+                  <Link href="/initiatives/research/faq" style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>
                     {p.sidebar.faqLink}
                   </Link>
                 </li>
