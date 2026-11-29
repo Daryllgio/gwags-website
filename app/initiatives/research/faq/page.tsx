@@ -182,7 +182,7 @@ export default function ResearchFAQPage() {
                       </button>
                       {isOpen && (
                         <div style={{ paddingBottom: '20px' }}>
-                          <p className="ip-section-body" style={{ margin: 0, color: '#333' }}>
+                          <p className="ip-section-body faq-answer" style={{ margin: 0, color: '#333' }}>
                             {item.a}
                           </p>
                         </div>

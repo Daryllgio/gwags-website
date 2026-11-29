@@ -4639,6 +4639,12 @@ main h2.faq-section-title { font-size: 20px !important; }
 @media (max-width: 480px) {
   .ip-hero.faq-hero { padding-bottom: 26px; }
 }
+/* FAQ answers: 17 desktop, 16 tablet, 15 phones, 14 small, 13 tiny */
+.ip-section-body.faq-answer { font-size: 17px !important; }
+@media (min-width: 768px) and (max-width: 1024px) { .ip-section-body.faq-answer { font-size: 16px !important; } }
+@media (max-width: 767px) { .ip-section-body.faq-answer { font-size: 15px !important; } }
+@media (max-width: 480px) { .ip-section-body.faq-answer { font-size: 14px !important; } }
+@media (max-width: 375px) { .ip-section-body.faq-answer { font-size: 13px !important; } }
 .faq-toc a:hover {
   text-decoration: underline;
 }
