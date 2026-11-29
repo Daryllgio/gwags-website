@@ -989,7 +989,7 @@ export const t = {
           items: [
             'An eight-week, full-time paid research placement in a partner laboratory',
             'A defined research project to work on throughout the placement',
-            'A scientific supervisor who guides the research and provides day-to-day mentorship, training, and support',
+            'A supervisor who guides the research and provides day-to-day mentorship, training, and support',
             'Structured skills development: literature review, research design, ethics, data management, scientific writing, and presentation',
             'A research symposium where participants present their work',
           ],
@@ -997,10 +997,9 @@ export const t = {
         funding: {
           title: 'Funding & Logistics',
           items: [
-            'Monthly stipend of 100,000 FCFA for the duration of the placement, to support housing, travel, meals, and incidentals',
+            'A stipend of 200,000 FCFA intended to cover travel, housing, meals, and incidentals. (Students are responsible for arranging their own housing.)',
             'Placements take place in vetted partner laboratories across Cameroon',
             'The institution coordinates placement logistics, supervisor matching, and participant support',
-            'The institution does not arrange housing or travel directly. Participants make their own arrangements, supported by the stipend',
           ],
         },
         eligibility: {
@@ -1024,7 +1023,7 @@ export const t = {
       contactPrefix: 'For additional inquiries, contact us at ',
       sidebar: {
         applyClosed: 'Applications Opening Soon',
-        applyNow: 'Apply now!',
+        applyNow: 'Apply now',
         applyNote: 'The first cohort application timeline will be announced here.',
         snapshotHeading: 'Program Snapshot',
         snapshot: [
@@ -1094,7 +1093,7 @@ export const t = {
         {
           title: 'Program',
           items: [
-            { q: 'What does a typical placement look like?', a: 'Participants work full-time in a partner laboratory for eight weeks. Each student has a defined research project and a scientific supervisor who provides day-to-day mentorship. The placement includes structured training sessions alongside the research work.' },
+            { q: 'What does a typical placement look like?', a: 'Participants work full-time in a partner laboratory for eight weeks. Each student has a defined research project and a supervisor who provides day-to-day mentorship. The placement includes structured training sessions alongside the research work.' },
             { q: 'What training do participants receive?', a: 'Training covers literature review, research design, ethics, data management, scientific writing, and presentation. The specific content is adapted to the needs of each cohort and the nature of the research projects.' },
             { q: 'What happens at the end of the placement?', a: 'Each cohort concludes with a research forum where participants present their work to peers, supervisors, and prospective partners. A credible learning outcome, rather than a publication requirement, defines successful completion.' },
             { q: 'Can I take classes or hold a job during the program?', a: 'No. The placement is full-time and requires a complete commitment for the full eight weeks. Participants should not hold other professional or academic obligations during the program.' },
@@ -2457,7 +2456,7 @@ export const t = {
           items: [
             'Un stage de recherche rémunéré de huit semaines à temps plein dans un laboratoire partenaire',
             'Un projet de recherche défini sur lequel travailler tout au long du stage',
-            'Un superviseur scientifique qui guide la recherche et assure un mentorat, une formation et un soutien au quotidien',
+            'Un superviseur qui guide la recherche et assure un mentorat, une formation et un soutien au quotidien',
             'Développement structuré des compétences : revue de littérature, conception de recherche, éthique, gestion des données, rédaction scientifique et présentation',
             'Un symposium de recherche où les participants présentent leurs travaux',
           ],
@@ -2465,10 +2464,9 @@ export const t = {
         funding: {
           title: 'Financement et logistique',
           items: [
-            'Allocation mensuelle de 100 000 FCFA pour la durée du stage, destinée à couvrir le logement, le transport, les repas et les frais divers',
+            'Une allocation de 200 000 FCFA destinée à couvrir le transport, le logement, les repas et les frais divers. (Les étudiants sont responsables d\'organiser leur propre logement.)',
             'Les stages se déroulent dans des laboratoires partenaires évalués à travers le Cameroun',
             'L\'institution coordonne la logistique des placements, le jumelage avec les superviseurs et le soutien aux participants',
-            'L\'institution n\'organise pas directement le logement ni le transport. Les participants font leurs propres arrangements, avec le soutien de l\'allocation',
           ],
         },
         eligibility: {
@@ -2492,7 +2490,7 @@ export const t = {
       contactPrefix: 'Pour toute question supplémentaire, contactez-nous à ',
       sidebar: {
         applyClosed: 'Candidatures à venir',
-        applyNow: 'Postulez maintenant !',
+        applyNow: 'Postulez maintenant',
         applyNote: 'Le calendrier de candidature pour la première cohorte sera annoncé ici.',
         snapshotHeading: 'Aperçu du programme',
         snapshot: [
@@ -2562,7 +2560,7 @@ export const t = {
         {
           title: 'Programme',
           items: [
-            { q: 'À quoi ressemble un stage typique ?', a: 'Les participants travaillent à temps plein dans un laboratoire partenaire pendant huit semaines. Chaque étudiant a un projet de recherche défini et un superviseur scientifique qui assure son mentorat au quotidien. Le stage comprend des sessions de formation structurées en parallèle du travail de recherche.' },
+            { q: 'À quoi ressemble un stage typique ?', a: 'Les participants travaillent à temps plein dans un laboratoire partenaire pendant huit semaines. Chaque étudiant a un projet de recherche défini et un superviseur qui assure son mentorat au quotidien. Le stage comprend des sessions de formation structurées en parallèle du travail de recherche.' },
             { q: 'Quelle formation les participants reçoivent-ils ?', a: 'La formation couvre la revue de littérature, la conception de recherche, l\'éthique, la gestion des données, la rédaction scientifique et la présentation. Le contenu spécifique est adapté aux besoins de chaque cohorte et à la nature des projets de recherche.' },
             { q: 'Que se passe-t-il à la fin du stage ?', a: 'Chaque cohorte se conclut par un forum de recherche où les participants présentent leurs travaux aux pairs, superviseurs et partenaires potentiels. Un résultat d\'apprentissage crédible, plutôt qu\'une exigence de publication, définit la réussite.' },
             { q: 'Puis-je suivre des cours ou occuper un emploi pendant le programme ?', a: 'Non. Le stage est à temps plein et nécessite un engagement complet pour les huit semaines. Les participants ne doivent pas avoir d\'autres obligations professionnelles ou académiques pendant le programme.' },

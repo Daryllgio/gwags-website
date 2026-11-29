@@ -61,6 +61,8 @@ export interface InitiativePageData {
   /** Renders the apply button as a non-interactive, visibly closed state
    * instead of a link — used while the Scholars application isn't yet open. */
   applyDisabled?: boolean
+  /** Navy apply button (same look as the research page button) */
+  applyNavy?: boolean
   /** When true, renders the "contact us at program@gwags.org" line near the
    * application/information area. */
   programContact?: boolean
@@ -94,7 +96,7 @@ export default function InitiativePage({ lang, onToggleLang, data }: Props) {
         </>
       )}
       {data.stats && <StatsSection stats={data.stats} />}
-      {data.apply && <ApplySection label={data.apply} href={data.applyHref ?? '#'} disabled={data.applyDisabled} />}
+      {data.apply && <ApplySection label={data.apply} href={data.applyHref ?? '#'} disabled={data.applyDisabled} navy={data.applyNavy} />}
       {data.programContact && <ProgramContactNote lang={lang} />}
       {!data.stats && <Divider />}
       <CarouselSection carousel={data.carousel} lang={lang} />
@@ -225,13 +227,13 @@ function ProgramContactNote({ lang }: { lang: Lang }) {
   )
 }
 
-function ApplySection({ label, href, disabled }: { label: string; href: string; disabled?: boolean }) {
+function ApplySection({ label, href, disabled, navy }: { label: string; href: string; disabled?: boolean; navy?: boolean }) {
   return (
     <section className="ip-apply-section">
       {disabled ? (
-        <span className="ip-apply-btn ip-apply-btn-disabled" aria-disabled="true">{label}</span>
+        <span className={`ip-apply-btn ip-apply-btn-disabled${navy ? ' ip-apply-btn-navy' : ''}`} aria-disabled="true">{label}</span>
       ) : (
-        <Link href={href} className="ip-apply-btn">{label}</Link>
+        <Link href={href} className={`ip-apply-btn${navy ? ' ip-apply-btn-navy' : ''}`}>{label}</Link>
       )}
     </section>
   )
