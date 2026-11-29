@@ -133,7 +133,7 @@ export default function ResearchFAQPage() {
                   <a
                     href={`#section-${SECTION_LETTERS[i]}`}
                     onClick={() => setActiveSection(i)}
-                    className="ip-section-body"
+                    className="ip-section-body faq-toc-link"
                     style={{
                       color: NAVY,
                       textDecoration: 'none',
@@ -152,7 +152,7 @@ export default function ResearchFAQPage() {
           <div style={{ minWidth: 0 }}>
             {p.sections.map((section: { title: string; items: { q: string; a: string }[] }, i: number) => (
               <div key={i} id={`section-${SECTION_LETTERS[i]}`} style={{ marginBottom: '56px', scrollMarginTop: '96px' }}>
-                <h2 style={{ color: NAVY, fontSize: '28px', fontWeight: 700, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', margin: '0 0 12px' }}>
+                <h2 className="faq-section-title" style={{ color: NAVY, fontWeight: 700, fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', margin: '0 0 12px' }}>
                   [{SECTION_LETTERS[i]}] {section.title}
                 </h2>
                 {section.items.map((item: { q: string; a: string }, j: number) => {

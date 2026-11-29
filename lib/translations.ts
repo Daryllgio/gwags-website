@@ -168,8 +168,7 @@ export const t = {
           title: 'Our network',
           desc: 'A growing ecosystem of organizations connected by shared standards and a common ambition.',
           link: 'Learn more',
-          // TODO: Update to /network when network page is created
-          href: '/get-involved',
+          href: '/network',
         },
       ],
     },
