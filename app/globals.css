@@ -4833,3 +4833,18 @@ html body .ip-apply-btn.ip-apply-btn-navy {
   padding: 14px 40px;
   border-radius: 6px;
 }
+
+/* Gap under open accordion text, before the next divider: 20 / 19 / 17 / 16 / 15 */
+html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
+@media (min-width: 768px) and (max-width: 1024px) {
+  html body .rp-row .rp-accordion-body { padding-bottom: 19px !important; }
+}
+@media (max-width: 767px) {
+  html body .rp-row .rp-accordion-body { padding-bottom: 17px !important; }
+}
+@media (max-width: 480px) {
+  html body .rp-row .rp-accordion-body { padding-bottom: 16px !important; }
+}
+@media (max-width: 375px) {
+  html body .rp-row .rp-accordion-body { padding-bottom: 15px !important; }
+}
