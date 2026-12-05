@@ -1,0 +1,113 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
+import { localizeError } from '@/lib/portal/errors'
+import { PROGRAM_STEPS, STEP_KEYS, type FieldError, type PortalAnswers, type PortalProgram } from '@/lib/portal/programs'
+
+type Draft = { email: string; currentStep: number; status: string; referenceId?: string }
+
+/* All the moving parts of a portal page that don't depend on the program:
+   loading the draft, saving a step, signing out on Save Draft, returning to
+   Review after an edit, uploads, and the final submit. The page only renders
+   fields and reads/writes `answers`. */
+export function usePortal(program: PortalProgram, opts: { message: (e: FieldError) => string; errorText: string; lang: string }) {
+  const api = `/api/portal/${program}`
+  const steps = PROGRAM_STEPS[program]
+  const reviewIdx = steps.length
+
+  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>('loading')
+  const [signedOut, setSignedOut] = useState(false)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [answers, setAnswers] = useState<PortalAnswers>({})
+  const [active, setActive] = useState(0)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [ineligible, setIneligible] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [fromReview, setFromReview] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitErrors, setSubmitErrors] = useState<{ step: string; errors: FieldError[] }[]>([])
+  const [general, setGeneral] = useState('')
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const submittingRef = useRef(false)
+  const err = (m?: string) => localizeError(m, opts.lang, opts.errorText)
+
+  useEffect(() => { void load(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function load(initial = false) {
+    try {
+      const res = await fetch(`${api}/draft`)
+      if (!res.ok) { if (initial) setPhase('gate'); return }
+      const d = await res.json()
+      setDraft({ email: d.email, currentStep: d.currentStep, status: d.status, referenceId: d.referenceId })
+      setAnswers(d.answers ?? {})
+      setActive(Math.min(d.currentStep, reviewIdx))
+      setPhase('app')
+    } catch { if (initial) setPhase('gate') }
+  }
+
+  function setPart<K extends keyof PortalAnswers>(key: K, patch: Partial<NonNullable<PortalAnswers[K]>>) {
+    setAnswers(a => ({ ...a, [key]: { ...(a[key] as object ?? {}), ...patch } }))
+  }
+
+  function goTo(i: number) { setErrors({}); setGeneral(''); setIneligible(false); setActive(i); window.scrollTo(0, 0) }
+  function select(i: number) { setFromReview(false); goTo(i) }
+  function edit(i: number) { setFromReview(true); goTo(i) }
+
+  async function signOut() {
+    await fetch(`${api}/logout`, { method: 'POST' }).catch(() => {})
+    setDraft(null); setAnswers({}); setActive(0); setFromReview(false); setErrors({}); setSignedOut(true); setPhase('gate')
+    window.scrollTo(0, 0)
+  }
+
+  function showErrors(list: FieldError[]) {
+    const map: Record<string, string> = {}
+    let inel = false
+    for (const e of list) { if (e.kind === 'ineligible') inel = true; else map[e.field] = opts.message(e) }
+    setErrors(map); setIneligible(inel)
+  }
+
+  async function save(advance: boolean) {
+    const step = steps[active]
+    if (!step || !draft) return
+    setBusy(true); setErrors({}); setGeneral(''); setIneligible(false)
+    try {
+      const res = await fetch(`${api}/draft`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, data: answers[STEP_KEYS[program][step]] ?? {}, advance }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { setGeneral(err(j.error)); return }
+      if (!advance) { await signOut(); return }  // Save Draft
+      setDraft(d => d ? { ...d, currentStep: j.currentStep ?? d.currentStep } : d)
+      if (!j.ok) { showErrors(j.errors ?? []); return }
+      if (fromReview) { setFromReview(false); goTo(reviewIdx) } else goTo(active + 1)
+    } catch { setGeneral(opts.errorText) } finally { setBusy(false) }
+  }
+
+  async function upload(field: string, file: File | null) {
+    if (!file) return
+    setErrors(e => { const n = { ...e }; delete n[field]; return n })
+    const fd = new FormData(); fd.append('field', field); fd.append('file', file)
+    try {
+      const res = await fetch(`${api}/upload`, { method: 'POST', body: fd })
+      const j = await res.json().catch(() => ({}))
+      if (res.ok) setAnswers(a => ({ ...a, files: { ...(a.files ?? {}), [field]: { originalFilename: j.originalFilename || file.name } } } as PortalAnswers))
+      else setErrors(e => ({ ...e, [field]: err(j.error) }))
+    } catch { setErrors(e => ({ ...e, [field]: opts.errorText })) }
+  }
+
+  async function submit() {
+    if (submittingRef.current) return
+    submittingRef.current = true; setSubmitting(true); setSubmitErrors([]); setGeneral('')
+    try {
+      const res = await fetch(`${api}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey }) })
+      const j = await res.json().catch(() => ({}))
+      if (res.ok) setDraft(d => d ? { ...d, status: 'submitted', referenceId: j.referenceId } : d)
+      else if (j.incomplete) setSubmitErrors(j.incomplete)
+      else setGeneral(err(j.error))
+    } catch { setGeneral(opts.errorText) } finally { setSubmitting(false); submittingRef.current = false }
+  }
+
+  return {
+    api, steps, reviewIdx, phase, signedOut, draft, answers, setPart, active, errors, ineligible, general,
+    busy, fromReview, submitting, submitErrors, submitted: draft?.status === 'submitted',
+    load: () => load(), afterVerify: () => { setSignedOut(false); return load() },
+    select, edit, save, upload, submit,
+  }
+}

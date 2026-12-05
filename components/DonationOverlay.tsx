@@ -988,7 +988,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
-              <label className="donate-text-sm" style={labelStyle}>{d.firstNameLabel} <span>*</span></label>
+              <label className="donate-text-sm" style={labelStyle}>{d.firstNameLabel} <span style={{ color: '#c0392b' }}>*</span></label>
               <input
                 className="donate-text-md"
                 type="text"
@@ -999,7 +999,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
               {step2Errors.firstName && <p className="donate-text-xs-13" style={errStyle}>{d.requiredError}</p>}
             </div>
             <div>
-              <label className="donate-text-sm" style={labelStyle}>{d.lastNameLabel} <span>*</span></label>
+              <label className="donate-text-sm" style={labelStyle}>{d.lastNameLabel} <span style={{ color: '#c0392b' }}>*</span></label>
               <input
                 className="donate-text-md"
                 type="text"
@@ -1012,7 +1012,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
           </div>
 
           <div>
-            <label className="donate-text-sm" style={labelStyle}>{d.emailFieldLabel} <span>*</span></label>
+            <label className="donate-text-sm" style={labelStyle}>{d.emailFieldLabel} <span style={{ color: '#c0392b' }}>*</span></label>
             <input
               className="donate-text-md"
               type="email"

@@ -153,3 +153,29 @@ export const VOLUNTEER_SKILL_LABELS_FR: Record<string, string> = {
   'Workshop Facilitation': "Animation d'ateliers",
   'Other': 'Autre',
 }
+
+export const RESEARCH_REFERRAL = ['Social media', 'My university', 'Friend or family', 'Gwags website', 'Professor or instructor', 'Other']
+
+export const RESEARCH_REFERRAL_LABELS_FR: Record<string, string> = {
+  'Social media': 'Réseaux sociaux',
+  'My university': 'Mon université',
+  'Friend or family': 'Ami(e) ou famille',
+  'Gwags website': 'Site web de Gwags',
+  'Professor or instructor': 'Professeur ou enseignant',
+  'Other': 'Autre',
+}
+
+export const CAMEROON_REGIONS = ['Adamawa', 'Centre', 'East', 'Far North', 'Littoral', 'North', 'Northwest', 'South', 'Southwest', 'West']
+
+export const CAMEROON_REGIONS_LABELS_FR: Record<string, string> = {
+  'Adamawa': 'Adamaoua',
+  'Centre': 'Centre',
+  'East': 'Est',
+  'Far North': 'Extr\u00eame-Nord',
+  'Littoral': 'Littoral',
+  'North': 'Nord',
+  'Northwest': 'Nord-Ouest',
+  'South': 'Sud',
+  'Southwest': 'Sud-Ouest',
+  'West': 'Ouest',
+}

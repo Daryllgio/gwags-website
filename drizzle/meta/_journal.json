@@ -71,6 +71,27 @@
       "when": 1793155602820,
       "tag": "0009_secret_nextwave",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796437140848,
+      "tag": "0010_research_application",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796472653643,
+      "tag": "0011_portal_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796474132233,
+      "tag": "0012_portal_drafts",
+      "breakpoints": true
     }
   ]
 }

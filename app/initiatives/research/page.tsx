@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { useLang } from '@/lib/useLang'
@@ -65,10 +66,7 @@ export default function ResearchProgramPage() {
             <p className="ip-hero-goal">{p.hero.goal}</p>
           </div>
           <div className="ip-hero-img-wrap">
-            {/* Placeholder until a photo is selected */}
-            <div style={{ width: '100%', height: '100%', background: '#E6E3DC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ color: 'rgba(10,17,40,0.3)', fontSize: '12px', letterSpacing: '0.12em' }}>Photo</span>
-            </div>
+            <Image src="/images/research/hero.jpg" alt={p.hero.name} fill priority style={{ objectFit: 'cover', objectPosition: '62% 40%' }} />
           </div>
         </div>
       </section>

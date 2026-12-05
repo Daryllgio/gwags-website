@@ -2,6 +2,7 @@ import type { formTypeEnum } from './schema'
 
 const PREFIXES: Record<(typeof formTypeEnum.enumValues)[number], string> = {
   scholars_application: 'SCH',
+  research_application: 'RES',
   mbal_lekeaka_fund_application: 'MLF',
   network_affiliation: 'NET',
   partnership_submission: 'PTN',

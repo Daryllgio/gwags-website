@@ -1,0 +1,120 @@
+/* Step definitions and validation for the Scholars and Network portals.
+   Client-safe (no server imports): the page uses it to label steps, and the
+   API uses the same functions as the authority on whether a step is complete. */
+
+export const PORTAL_PROGRAMS = ['scholars', 'network'] as const
+export type PortalProgram = (typeof PORTAL_PROGRAMS)[number]
+export const isPortalProgram = (x: unknown): x is PortalProgram => typeof x === 'string' && (PORTAL_PROGRAMS as readonly string[]).includes(x)
+
+export type UploadedDoc = { blobPathname: string; originalFilename: string; mimeType: string; fileSize: number }
+export type YesNo = 'yes' | 'no'
+
+/* ── Scholars ── */
+export const SCHOLARS_CONDITIONS = ['enrolled', 'goodStanding', 'continuing'] as const
+export type ScholarsCondition = (typeof SCHOLARS_CONDITIONS)[number]
+export const SCHOLARS_RESPONSE_LIMIT = 500
+
+export interface ScholarsAnswers {
+  eligibility?: { conditions?: Partial<Record<ScholarsCondition, YesNo>>; referrals?: string[]; referralOther?: string }
+  applicantInfo?: { firstName?: string; lastName?: string; phone?: string }
+  education?: { university?: string; fieldOfStudy?: string; yearOfStudy?: string; startDate?: string; endDate?: string; region?: string; city?: string }
+  writtenResponse?: { text?: string; ambassadorInterest?: boolean }
+  files?: { transcript?: UploadedDoc }
+}
+
+/* ── Network ── */
+export const NETWORK_LIMITS = { q1: 300, q2: 200, q3: 300 } as const
+export type SocialRow = { platform: string; url: string }
+
+export interface NetworkAnswers {
+  organization?: {
+    orgName?: string; yearEstablished?: string; country?: string; region?: string; city?: string; teamSize?: string
+    sectors?: string[]; sectorOther?: string; legalStatus?: '' | YesNo
+    orgEmail?: string; orgPhoneCountry?: string; orgPhone?: string; website?: string; socialMedia?: SocialRow[]
+  }
+  contact?: { firstName?: string; lastName?: string; role?: string; phoneCountry?: string; phone?: string }
+  about?: { q1?: string; q2?: string; q3?: string; referrals?: string[]; referralOther?: string }
+  files?: { legalDoc?: UploadedDoc }
+}
+
+export type PortalAnswers = ScholarsAnswers & NetworkAnswers
+
+/* Steps before Review and Submit. The review step is always last. */
+export const PROGRAM_STEPS: Record<PortalProgram, readonly string[]> = {
+  scholars: ['eligibility', 'applicantInfo', 'education', 'writtenResponse'],
+  network: ['organization', 'contact', 'about'],
+}
+/* The step that gates everything after it (failing it re-locks later steps). */
+export const GATE_STEP: Record<PortalProgram, string | null> = { scholars: 'eligibility', network: null }
+export const UPLOAD_FIELDS: Record<PortalProgram, readonly string[]> = { scholars: ['transcript'], network: ['legalDoc'] }
+/* Which part of the answers each step writes. */
+export const STEP_KEYS: Record<PortalProgram, Record<string, keyof PortalAnswers>> = {
+  scholars: { eligibility: 'eligibility', applicantInfo: 'applicantInfo', education: 'education', writtenResponse: 'writtenResponse' },
+  network: { organization: 'organization', contact: 'contact', about: 'about' },
+}
+
+export type FieldError = { field: string; kind: 'required' | 'invalid' | 'limit' | 'ineligible' }
+
+const filled = (v: unknown) => typeof v === 'string' && v.trim().length > 0
+export const countWords = (v?: string) => (v ?? '').trim().split(/\s+/).filter(Boolean).length
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+export function validatePortalStep(program: PortalProgram, step: string, a: PortalAnswers): FieldError[] {
+  const errs: FieldError[] = []
+  const req = (field: string, v: unknown) => { if (!filled(v)) errs.push({ field, kind: 'required' }) }
+
+  if (program === 'scholars') {
+    if (step === 'eligibility') {
+      const c = a.eligibility?.conditions ?? {}
+      for (const k of SCHOLARS_CONDITIONS) if (c[k] !== 'yes' && c[k] !== 'no') errs.push({ field: `cond_${k}`, kind: 'required' })
+      if (SCHOLARS_CONDITIONS.some(k => c[k] === 'no')) errs.push({ field: 'eligibility', kind: 'ineligible' })
+      const refs = a.eligibility?.referrals ?? []
+      if (refs.length === 0) errs.push({ field: 'referrals', kind: 'required' })
+      else if (refs.includes('Other')) req('referralOther', a.eligibility?.referralOther)
+    }
+    if (step === 'applicantInfo') {
+      const i = a.applicantInfo ?? {}
+      req('firstName', i.firstName); req('lastName', i.lastName); req('phone', i.phone)
+    }
+    if (step === 'education') {
+      const e = a.education ?? {}
+      req('university', e.university); req('fieldOfStudy', e.fieldOfStudy); req('yearOfStudy', e.yearOfStudy)
+      req('startDate', e.startDate); req('endDate', e.endDate); req('region', e.region); req('city', e.city)
+      if (!a.files?.transcript?.blobPathname) errs.push({ field: 'transcript', kind: 'required' })
+    }
+    if (step === 'writtenResponse') {
+      const text = a.writtenResponse?.text
+      if (!filled(text)) errs.push({ field: 'text', kind: 'required' })
+      else if (countWords(text) > SCHOLARS_RESPONSE_LIMIT) errs.push({ field: 'text', kind: 'limit' })
+    }
+  }
+
+  if (program === 'network') {
+    if (step === 'organization') {
+      const o = a.organization ?? {}
+      req('orgName', o.orgName); req('country', o.country); req('region', o.region); req('city', o.city); req('teamSize', o.teamSize)
+      if (!filled(o.yearEstablished)) errs.push({ field: 'yearEstablished', kind: 'required' })
+      else if (!/^\d{4}$/.test(o.yearEstablished!.trim()) || +o.yearEstablished! > new Date().getFullYear()) errs.push({ field: 'yearEstablished', kind: 'invalid' })
+      if (!(o.sectors ?? []).length) errs.push({ field: 'sectors', kind: 'required' })
+      else if (o.sectors!.includes('Other')) req('sectorOther', o.sectorOther)
+      if (o.legalStatus !== 'yes' && o.legalStatus !== 'no') errs.push({ field: 'legalStatus', kind: 'required' })
+      if (o.legalStatus === 'yes' && !a.files?.legalDoc?.blobPathname) errs.push({ field: 'legalDoc', kind: 'required' })
+      if (filled(o.orgEmail) && !EMAIL.test(o.orgEmail!.trim())) errs.push({ field: 'orgEmail', kind: 'invalid' })
+    }
+    if (step === 'contact') {
+      const c = a.contact ?? {}
+      req('firstName', c.firstName); req('lastName', c.lastName); req('role', c.role); req('phone', c.phone)
+    }
+    if (step === 'about') {
+      const b = a.about ?? {}
+      for (const k of ['q1', 'q2', 'q3'] as const) {
+        if (!filled(b[k])) errs.push({ field: k, kind: 'required' })
+        else if (countWords(b[k]) > NETWORK_LIMITS[k]) errs.push({ field: k, kind: 'limit' })
+      }
+      const refs = b.referrals ?? []
+      if (refs.length === 0) errs.push({ field: 'referrals', kind: 'required' })
+      else if (refs.includes('Other')) req('referralOther', b.referralOther)
+    }
+  }
+  return errs
+}

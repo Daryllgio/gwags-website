@@ -719,7 +719,7 @@ input:-webkit-autofill:active {
 .form-section-subtitle + .form-field,
 .form-section-subtitle + .form-row { margin-top: -9px; }
 .form-label { font-size: 15px; font-weight: 500; color: #0A1128; }
-.form-label span { color: #0A1128; }
+.form-label span { color: #c0392b; }
 .form-input {
   padding: 12px 14px;
   border: 1.5px solid rgba(10,17,40,0.32);
@@ -4848,3 +4848,237 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 @media (max-width: 375px) {
   html body .rp-row .rp-accordion-body { padding-bottom: 15px !important; }
 }
+
+
+/* ── Application Portal (/apply/research) ─────────────────────────────────
+   Standalone portal layout. No website nav/footer. Navy header, fixed
+   sidebar, white content area. */
+
+.arc-shell { min-height: 100vh; display: flex; flex-direction: column; background: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+/* ── Header bar ── */
+.arc-header { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 52px; background: #0A1128; color: #fff; flex-shrink: 0; position: sticky; top: 0; z-index: 100; }
+.arc-header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; cursor: default; user-select: none; }
+.arc-header-logo { font-family: Georgia, serif; font-size: 20px; color: #D4AF37; letter-spacing: 0.04em; }
+.arc-header-sep { color: rgba(255,255,255,0.3); font-weight: 300; font-size: 20px; }
+.arc-header-title { font-size: 14px; font-weight: 500; letter-spacing: 0.04em; opacity: 0.9; }
+.arc-header-right { display: flex; align-items: center; gap: 16px; }
+.arc-header-email { font-size: 13px; opacity: 0.75; }
+.arc-lang-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 4px; cursor: pointer; letter-spacing: 0.08em; }
+
+/* ── Body (sidebar + main) ── */
+.arc-body { display: flex; flex: 1; min-height: calc(100vh - 52px); }
+
+
+/* ── Sidebar ── */
+.arc-sidebar { width: 260px; flex-shrink: 0; background: #fff; border-right: 1px solid rgba(10,17,40,0.1); display: flex; flex-direction: column; }
+.arc-sidebar-program { padding: 20px 22px 16px; font-size: 14px; font-weight: 700; color: #0A1128; line-height: 1.3; }
+.arc-sidebar-nav { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.arc-sidebar-step { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; border: none; background: none; cursor: pointer; text-align: left; font-size: 14px; color: #0A1128; font-family: inherit; border-bottom: 1px solid rgba(10,17,40,0.06); transition: background 0.12s; }
+.arc-sidebar-step:hover:not(:disabled) { background: #fafaf9; }
+.arc-sidebar-step-active { background: #f5f4f1; font-weight: 600; }
+.arc-sidebar-step-locked { cursor: default; }
+.arc-sidebar-label { flex: 1; }
+.arc-sidebar-icon { flex-shrink: 0; margin-left: 10px; }
+.arc-sidebar-bottom { margin-top: auto; padding: 20px 22px; border-top: 1px solid rgba(10,17,40,0.08); }
+.arc-sidebar-res-heading { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: rgba(10,17,40,0.45); margin-bottom: 10px; text-transform: uppercase; }
+.arc-sidebar-res-link { display: block; font-size: 13px; color: #0A1128; text-decoration: none; margin-bottom: 6px; }
+.arc-sidebar-res-link:hover { text-decoration: underline; }
+
+/* ── Main content ── */
+.arc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; }
+.arc-gradient-top { height: 100px; flex-shrink: 0; background: linear-gradient(180deg, #e8ece9 0%, #ffffff 100%); }
+.arc-content { flex: 1; max-width: 680px; width: 100%; margin: -44px auto 0; padding: 0 32px 60px; position: relative; }
+
+/* ── Page typography ── */
+.arc-page-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #0A1128; margin: 0 0 8px; line-height: 1.15; }
+.arc-page-sub { font-size: 15px; color: #555; line-height: 1.6; margin: 0 0 28px; }
+.arc-section-heading { font-size: 18px; font-weight: 700; color: #0A1128; margin: 32px 0 14px; line-height: 1.25; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.arc-body-text { font-size: 15px; color: #333; line-height: 1.65; margin: 0 0 14px; }
+
+/* ── Form fields ── */
+.arc-field { margin-bottom: 18px; }
+.arc-label { display: block; font-size: 14px; font-weight: 700; color: #0A1128; margin-bottom: 6px; }
+.arc-req { color: #c0392b; }
+.arc-input { display: block; width: 100%; padding: 11px 14px; font-size: 15px; font-family: inherit; background: #fff; border: 1px solid rgba(10,17,40,0.18); border-radius: 4px; outline: none; color: #0A1128; transition: border-color 0.15s; box-sizing: border-box; }
+.arc-input:focus { border-color: #0A1128; box-shadow: 0 0 0 1px rgba(10,17,40,0.08); }
+.arc-code-input { letter-spacing: 0.35em; font-size: 22px; max-width: 220px; text-align: center; }
+.arc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.arc-hint { font-size: 15px; color: #555; margin: 6px 0 16px; line-height: 1.5; }
+.arc-uploaded { font-size: 13px; color: #2d7a2d; margin: 8px 0 0; }
+.arc-field-error { font-size: 13px; color: #c0392b; margin: 5px 0 0; }
+.arc-error { font-size: 14px; color: #c0392b; margin: 8px 0 0; }
+.arc-error-box { background: #fdf0ef; border: 1px solid #f0c0bb; border-radius: 6px; padding: 16px 20px; margin: 20px 0; color: #c0392b; font-size: 14px; }
+.arc-error-box ul { margin: 4px 0 0; padding-left: 20px; }
+.arc-status-pending { font-size: 14px; color: #8a6d00; margin: 14px 0 0; }
+.arc-status-done { font-size: 14px; color: #2d7a2d; margin: 14px 0 0; }
+.arc-success { padding: 36px; background: #f0f7f0; border-radius: 8px; color: #2d7a2d; font-size: 16px; }
+
+/* ── Records (education, experience) ── */
+.arc-record-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: -8px; }
+.arc-add-btn { display: inline-block; background: none; border: none; color: #0A1128; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 0; font-family: inherit; margin-top: 8px; }
+.arc-add-btn:hover { text-decoration: underline; }
+
+/* ── Eligibility items ── */
+.arc-elig-item { padding: 18px 0; }
+
+/* ── Statements ── */
+.arc-statement-block { margin-bottom: 12px; }
+
+/* ── Bottom action buttons ── */
+.arc-actions { display: flex; align-items: center; gap: 12px; margin-top: 44px; }
+.arc-btn-draft { padding: 12px 24px; font-size: 14px; font-weight: 700; border-radius: 4px; cursor: pointer; border: none; font-family: inherit; background: #8a8a8a; color: #fff; transition: opacity 0.12s; }
+.arc-btn-draft:hover:not(:disabled) { opacity: 0.85; }
+.arc-btn-draft:disabled { opacity: 0.4; cursor: not-allowed; }
+.arc-btn-continue { padding: 12px 24px; font-size: 14px; font-weight: 700; border-radius: 4px; cursor: pointer; border: none; font-family: inherit; background: #0A1128; color: #fff; transition: opacity 0.12s; }
+.arc-btn-continue:hover:not(:disabled) { opacity: 0.85; }
+.arc-btn-continue:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Gate page ── */
+.arc-gate-wrap { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 80px 28px; background: #f9f8f6; }
+.arc-gate-card { background: #fff; border-radius: 12px; padding: 44px 40px; max-width: 460px; width: 100%; box-shadow: 0 2px 12px rgba(10,17,40,0.06); display: flex; flex-direction: column; gap: 16px; }
+.arc-gate-heading { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; color: #0A1128; margin: 0 0 2px; }
+.arc-gate-sub { font-size: 15px; color: #555; line-height: 1.55; margin: 0; }
+.arc-gate-links { display: flex; gap: 18px; }
+.arc-btn-primary { padding: 13px 28px; font-size: 15px; font-weight: 700; border-radius: 6px; cursor: pointer; border: none; font-family: inherit; background: #0A1128; color: #fff; transition: opacity 0.12s; }
+.arc-btn-primary:hover:not(:disabled) { opacity: 0.85; }
+.arc-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.arc-btn-secondary { padding: 11px 22px; font-size: 14px; font-weight: 600; border-radius: 5px; cursor: pointer; border: 1px solid #0A1128; font-family: inherit; background: #fff; color: #0A1128; transition: background 0.12s; }
+.arc-btn-secondary:hover:not(:disabled) { background: #f5f4f1; }
+.arc-btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.arc-text-btn { background: none; border: none; color: #0A1128; cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 0; font-family: inherit; }
+.arc-text-btn:disabled { color: rgba(10,17,40,0.35); cursor: not-allowed; text-decoration: none; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .arc-sidebar { display: none; }
+  .arc-content { max-width: 100%; padding: 0 24px 48px; }
+  .arc-gradient-top { height: 80px; }
+  .arc-content { margin-top: -32px; }
+}
+@media (max-width: 600px) {
+  .arc-field-row { grid-template-columns: 1fr; gap: 0; }
+  .arc-gate-card { padding: 32px 24px; }
+  .arc-page-title { font-size: 24px; }
+  .arc-actions { flex-direction: column; align-items: stretch; }
+  .arc-header { padding: 0 16px; }
+  .arc-header-email { display: none; }
+}
+
+/* ── Month/Year picker ── */
+.myf-dropdown { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; background: #fff; border: 1px solid rgba(10,17,40,0.15); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); padding: 12px; width: 260px; }
+.myf-year-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.myf-year-label { font-weight: 700; font-size: 15px; color: #0A1128; }
+.myf-year-btn { background: none; border: none; cursor: pointer; font-weight: 700; font-size: 15px; color: #0A1128; padding: 4px 8px; border-radius: 4px; font-family: inherit; }
+.myf-year-btn:hover { background: #f5f4f1; }
+.myf-arrow { background: none; border: none; cursor: pointer; font-size: 20px; color: #0A1128; padding: 4px 10px; border-radius: 4px; }
+.myf-arrow:hover { background: #f5f4f1; }
+.myf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.myf-month { padding: 8px 4px; font-size: 13px; font-family: inherit; border: none; background: none; border-radius: 6px; cursor: pointer; color: #0A1128; }
+.myf-month:hover { background: #f5f4f1; }
+.myf-month-active { background: #0A1128; color: #fff; }
+.myf-month-active:hover { background: #0A1128; }
+.myf-month-disabled { color: rgba(10,17,40,0.2); cursor: not-allowed; }
+.myf-month-disabled:hover { background: none; }
+
+/* ── Override SearchableDropdown inside the application portal ── */
+/* Closed menus are invisible but still absolutely positioned, so the browser
+   counts their full height as scrollable page area. Collapse them when closed. */
+.arc-content .sdd-menu:not(.sdd-menu-open) { max-height: 0; border-width: 0; box-shadow: none; overflow: hidden; }
+/* The multi-select (referral question) sits at the bottom of the page. When open,
+   keep its list in the page flow so it pushes the buttons down: the page grows with
+   it, the sidebar stretches to match, and the normal bottom padding stays below it. */
+.arc-content .msd-wrap .sdd-menu-open { position: static; margin-top: 6px; }
+
+.arc-content .sdd-input,
+.arc-content .form-input {
+  background: #fff !important;
+  border: 1px solid rgba(10,17,40,0.18) !important;
+  border-radius: 4px !important;
+  padding: 11px 14px !important;
+  padding-right: 36px !important;
+  font-size: 15px !important;
+  color: #0A1128 !important;
+}
+.arc-content .sdd-input:focus,
+.arc-content .form-input:focus {
+  border-color: #0A1128 !important;
+  background: #fff !important;
+}
+
+/* ── Review and Submit summary ── */
+.arc-rv-block { border-top: 1px solid rgba(10,17,40,0.1); padding: 24px 0 8px; }
+.arc-rv-block:last-of-type { border-bottom: 1px solid rgba(10,17,40,0.1); margin-bottom: 28px; padding-bottom: 20px; }
+.arc-rv-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.arc-rv-sub { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; color: #0A1128; margin: 18px 0 8px; }
+.arc-rv-list { margin: 0; }
+.arc-rv-row { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 7px 0; font-size: 15px; line-height: 1.5; }
+.arc-rv-row dt { color: #555; }
+.arc-rv-row dd { margin: 0; color: #0A1128; overflow-wrap: anywhere; }
+.arc-rv-essay p { font-size: 15px; line-height: 1.65; color: #333; white-space: pre-wrap; margin: 0 0 8px; }
+@media (max-width: 600px) { .arc-rv-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* The site default makes headings Georgia; the portal uses the body font everywhere. */
+.arc-shell h1, .arc-shell h2, .arc-shell h3, .arc-shell h4 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+/* ── Portal: sign-out notice, mobile steps, review toggles ── */
+.arc-gate-notice { background: #f0f7f0; border: 1px solid #cfe6cf; color: #2d7a2d; border-radius: 6px; padding: 12px 16px; font-size: 14px; line-height: 1.5; margin: 0 0 18px; }
+.arc-mobile-steps { display: none; margin: 0 0 24px; }
+.arc-mobile-steps-count { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(10,17,40,0.5); margin: 0 0 10px; }
+.arc-mobile-steps-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.arc-mobile-steps-row::-webkit-scrollbar { display: none; }
+.arc-mobile-step { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(10,17,40,0.15); background: #fff; color: #0A1128; font-size: 13px; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.arc-mobile-step:disabled { color: rgba(10,17,40,0.35); cursor: default; }
+.arc-mobile-step-active { background: #0A1128; border-color: #0A1128; color: #fff; font-weight: 600; }
+.arc-rv-text { font-size: 15px; line-height: 1.65; color: #333; white-space: pre-wrap; margin: 0 0 6px; }
+.arc-rv-toggle { margin: 0 0 8px; }
+@media (max-width: 900px) { .arc-mobile-steps { display: block; } }
+
+/* ── Portal type scale per device ──
+   Desktop ≥1025 is the base above. Inputs are 16px on phones so iOS does not
+   zoom in when a field is tapped. */
+@media (max-width: 1024px) {
+  .arc-sidebar { width: 230px; }
+  .arc-sidebar-program, .arc-sidebar-step { font-size: 13px; }
+  .arc-page-title { font-size: 26px; }
+  .arc-section-heading { font-size: 17px; }
+  .arc-gate-heading { font-size: 22px; }
+}
+@media (max-width: 767px) {
+  .arc-page-title { font-size: 24px; }
+  .arc-gate-heading { font-size: 22px; }
+  .arc-header-logo, .arc-header-sep { font-size: 18px; }
+  .arc-header-title { font-size: 13px; }
+  .arc-input, .arc-content .form-input, .arc-content .sdd-input { font-size: 16px !important; }
+  .arc-btn-draft, .arc-btn-continue, .arc-btn-primary { font-size: 15px; padding: 14px 20px; }
+  .arc-rv-row { grid-template-columns: 1fr; gap: 2px; }
+  .arc-rv-row dt { font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .arc-page-title { font-size: 22px; }
+  .arc-page-sub, .arc-body-text, .arc-hint, .arc-gate-sub, .arc-rv-row, .arc-rv-text { font-size: 14px; }
+  .arc-section-heading { font-size: 16px; margin-top: 26px; }
+  .arc-label { font-size: 13px; }
+  .arc-field-error, .arc-uploaded { font-size: 12px; }
+  .arc-gate-heading { font-size: 20px; }
+  .arc-header-logo, .arc-header-sep { font-size: 17px; }
+  .arc-header-title { font-size: 12px; }
+  .arc-content { padding: 0 18px 40px; }
+}
+@media (max-width: 375px) {
+  .arc-page-title { font-size: 21px; }
+  .arc-gate-heading { font-size: 19px; }
+  .arc-header-logo, .arc-header-sep { font-size: 16px; }
+  .arc-btn-draft, .arc-btn-continue, .arc-btn-primary { font-size: 14px; }
+  .arc-content { padding: 0 16px 36px; }
+}
+
+/* ── Recommender page ── */
+.arc-rec-card { max-width: 560px; }
+.arc-rec-program { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(10,17,40,0.5); margin: 0; }
+.arc-rec-applicant { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0; padding: 12px 16px; background: #f9f8f6; border-radius: 6px; font-size: 16px; font-weight: 600; color: #0A1128; }
+.arc-rec-applicant span { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(10,17,40,0.5); }
+.arc-check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.55; color: #333; cursor: pointer; }
+.arc-check input { margin-top: 4px; width: 16px; height: 16px; flex-shrink: 0; accent-color: #0A1128; cursor: pointer; }
+.arc-phone-row { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+.arc-rv-row dd { white-space: pre-line; }

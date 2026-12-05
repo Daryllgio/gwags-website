@@ -1,27 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isScholarsApplicationOpen } from '@/lib/featureFlags'
+import { isScholarsApplicationOpen, isResearchApplicationOpen } from '@/lib/featureFlags'
 
-/* Route-level enforcement of the Scholars application's open/closed state —
-   this is what actually stops a visitor who manually types /apply/scholars
-   in Production; the disabled "Apply now" button alone is not a security
-   boundary. The API route also checks the same flag independently (see
-   app/api/apply/scholars/route.ts) so a direct API call is never protected
-   by middleware alone. */
+/* Route-level enforcement of each application's open/closed state. This is what
+   actually stops a visitor who manually types /apply/... in Production; the
+   disabled "Apply now" button is not a security boundary. Every API route also
+   re-checks its own flag (defense in depth), so a direct API call is never
+   protected by middleware alone. */
 export function middleware(req: NextRequest) {
-  if (isScholarsApplicationOpen()) {
-    return NextResponse.next()
+  const path = req.nextUrl.pathname
+  const isApi = path.startsWith('/api/')
+
+  let open = true
+  let redirectTo = '/'
+  if (path.startsWith('/apply/scholars') || path.startsWith('/api/apply/scholars') || path.startsWith('/api/portal/scholars')) {
+    open = isScholarsApplicationOpen()
+    redirectTo = '/initiatives/scholars'
+  } else if (path.startsWith('/apply/research') || path.startsWith('/api/apply/research')) {
+    open = isResearchApplicationOpen()
+    redirectTo = '/initiatives/research'
   }
 
-  if (req.nextUrl.pathname.startsWith('/api/')) {
-    return NextResponse.json(
-      { error: 'Applications are not currently open.' },
-      { status: 403 },
-    )
-  }
-
-  return NextResponse.redirect(new URL('/initiatives/scholars', req.url))
+  if (open) return NextResponse.next()
+  if (isApi) return NextResponse.json({ error: 'Applications are not currently open.' }, { status: 403 })
+  return NextResponse.redirect(new URL(redirectTo, req.url))
 }
 
 export const config = {
-  matcher: ['/apply/scholars', '/api/apply/scholars'],
+  matcher: [
+    '/apply/scholars',
+    '/api/apply/scholars',
+    '/api/portal/scholars/:path*',
+    '/apply/research',
+    '/apply/research/:path*',
+    '/api/apply/research/:path*',
+  ],
 }

@@ -1,256 +1,170 @@
 'use client'
-import { useRef, useState } from 'react'
 import { useLang } from '@/lib/useLang'
 import { t } from '@/lib/translations'
-import Nav from '@/components/Nav'
-import Footer from '@/components/Footer'
 import WordCountTextarea from '@/components/WordCountTextarea'
 import FileUploadField from '@/components/FileUploadField'
 import SearchableDropdown from '@/components/SearchableDropdown'
-import CountryCodeField from '@/components/CountryCodeField'
-import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, SCHOLARS_REFERRAL, SCHOLARS_REFERRAL_LABELS_FR } from '@/lib/formOptions'
-import { getDialCode } from '@/lib/locations'
+import MultiSelectDropdown from '@/components/MultiSelectDropdown'
+import MonthYearField from '@/components/MonthYearField'
+import { PortalFrame, SectionHeading, ArcField, Req, ReviewBlock, ReviewRow, ExpandableText } from '@/components/portal/Portal'
+import { usePortal } from '@/components/portal/usePortal'
+import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, SCHOLARS_REFERRAL, SCHOLARS_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
+import { SCHOLARS_CONDITIONS, SCHOLARS_RESPONSE_LIMIT, type FieldError } from '@/lib/portal/programs'
 
-const NAVY = '#0A1128'
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const ACCEPT = '.pdf,.doc,.docx,.jpg,.jpeg,.png'
+const MAX_FILE = 5 * 1024 * 1024
 
 export default function ScholarsApplicationPage() {
   const [lang, toggleLang] = useLang()
-  const p = t[lang].scholarsApplicationPage
+  const en = lang === 'en'
+  const pc = t[lang].portal
+  const s = t[lang].scholarsPortal
+  const f = t[lang].scholarsApplicationPage
   const c = t[lang].common
 
-  const [form, setForm] = useState({
-    firstName: '', lastName: '', phoneCountry: 'Cameroon', phone: '', email: '',
-    university: '', fieldOfStudy: '', yearOfStudy: '',
-    writtenResponse: '', referral: '', referralOther: '', honeypot: '',
-  })
-  const [transcript, setTranscript] = useState<File | null>(null)
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
-  const [emailError, setEmailError] = useState(false)
-  const [yearError, setYearError] = useState(false)
-  const [transcriptError, setTranscriptError] = useState(false)
-  const [referralError, setReferralError] = useState(false)
-  const [referralOtherError, setReferralOtherError] = useState(false)
-  const [ambassadorCommitment, setAmbassadorCommitment] = useState(false)
-  const submittingRef = useRef(false)
+  const message = (e: FieldError) => e.kind === 'limit' ? (en ? 'This response exceeds the word limit.' : 'Cette réponse dépasse la limite de mots.') : pc.required
+  const P = usePortal('scholars', { message, errorText: pc.review.error, lang })
+  const { answers: a, setPart, errors, active } = P
+  const el = a.eligibility ?? {}, info = a.applicantInfo ?? {}, edu = a.education ?? {}, w = a.writtenResponse ?? {}
+  const transcriptName = a.files?.transcript?.originalFilename ?? ''
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-    setForm(prev => ({ ...prev, [k]: e.target.value }))
-
-  const referralLabels = lang === 'fr' ? SCHOLARS_REFERRAL_LABELS_FR : undefined
-  const yearLabels = lang === 'fr' ? YEAR_OF_STUDY_LABELS_FR : undefined
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (submittingRef.current) return
-
-    let hasError = false
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-      setEmailError(true); hasError = true
-    } else setEmailError(false)
-    if (!form.yearOfStudy) { setYearError(true); hasError = true } else setYearError(false)
-    if (!transcript) { setTranscriptError(true); hasError = true } else setTranscriptError(false)
-    if (!form.referral) { setReferralError(true); hasError = true } else setReferralError(false)
-    if (form.referral === 'Other' && !form.referralOther.trim()) { setReferralOtherError(true); hasError = true } else setReferralOtherError(false)
-    if (hasError) return
-
-    submittingRef.current = true
-    setStatus('loading')
-    try {
-      const fd = new FormData()
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v))
-      fd.set('phone', `${getDialCode(form.phoneCountry)} ${form.phone}`.trim())
-      fd.append('lang', lang)
-      fd.append('idempotencyKey', idempotencyKey)
-      fd.append('ambassadorInterest', String(ambassadorCommitment))
-      if (transcript) fd.append('transcript', transcript)
-
-      const res = await fetch('/api/apply/scholars', { method: 'POST', body: fd })
-      if (!res.ok) throw new Error()
-      setStatus('success')
-      setForm({ firstName: '', lastName: '', phoneCountry: 'Cameroon', phone: '', email: '', university: '', fieldOfStudy: '', yearOfStudy: '', writtenResponse: '', referral: '', referralOther: '', honeypot: '' })
-      setTranscript(null)
-      setAmbassadorCommitment(false)
-    } catch {
-      setStatus('error')
-    } finally {
-      submittingRef.current = false
-    }
-  }
+  const stepLabels = [s.steps.eligibility, s.steps.applicantInfo, s.steps.education, s.steps.writtenResponse, s.steps.review]
+  const selectPh = en ? 'Select...' : 'Sélectionner...'
+  const dash = '—'
+  const v = (x?: string) => (x && x.trim() ? x : dash)
+  const refLabel = (x: string) => x === 'Other' && el.referralOther?.trim() ? `${en ? 'Other' : 'Autre'}: ${el.referralOther}` : (en ? x : SCHOLARS_REFERRAL_LABELS_FR[x] ?? x)
+  const mmyy = (x?: string) => x && /^\d{4}-\d{2}$/.test(x) ? `${x.slice(5)} / ${x.slice(0, 4)}` : dash
+  const yearLabel = (x?: string) => v(x && !en ? YEAR_OF_STUDY_LABELS_FR[x] ?? x : x)
 
   return (
-    <main style={{ background: '#ffffff', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
-      <Nav lang={lang} onToggleLang={toggleLang} />
+    <PortalFrame P={P} lang={lang} toggleLang={toggleLang} copy={pc} programName={s.program} stepLabels={stepLabels} gateStepLabel
+      resources={[{ label: pc.programPage, href: '/initiatives/scholars' }]}>
 
-      <div className="form-page-container" style={{ maxWidth: '820px', margin: '0 auto', padding: '80px 28px' }}>
-        <h1 className="form-page-h1" style={{ color: NAVY, fontSize: '36px', fontWeight: 400, fontFamily: 'Georgia, serif', lineHeight: 1.2, marginBottom: '48px' }}>
-          {p.heading}
-        </h1>
-
-        {status === 'success' ? (
-          <div className="form-success-banner" style={{ padding: '32px', background: '#f0f7f0', borderRadius: '8px', color: '#2d7a2d', fontSize: '17px', textAlign: 'center' }}>
-            {p.success}
+      {active === 0 && (<>
+        <h1 className="arc-page-title">{s.steps.eligibility}</h1>
+        <p className="arc-page-sub">{pc.saveNotice}</p>
+        <SectionHeading>{en ? 'Conditions' : 'Conditions'}</SectionHeading>
+        <p className="arc-body-text">{s.eligibility.intro}</p>
+        {SCHOLARS_CONDITIONS.map(key => (
+          <div className="arc-elig-item" key={key}>
+            <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{s.eligibility.conditions[key]} <Req /></p>
+            <SearchableDropdown error={!!errors[`cond_${key}`]} searchable={false} options={['yes', 'no']} labels={{ yes: c.yes, no: c.no }}
+              value={el.conditions?.[key] ?? ''} onChange={val => setPart('eligibility', { conditions: { ...el.conditions, [key]: val as 'yes' | 'no' } })}
+              placeholder={selectPh} noMatchesText={c.noMatches} />
+            {errors[`cond_${key}`] && <p className="arc-field-error">{errors[`cond_${key}`]}</p>}
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <input type="text" name="honeypot" value={form.honeypot} onChange={set('honeypot')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
+        ))}
+        {P.ineligible && <p className="arc-error" style={{ marginTop: 20 }}>{s.eligibility.ineligible}</p>}
+        <SectionHeading>{s.eligibility.referralHeading}</SectionHeading>
+        <p className="arc-body-text">{s.eligibility.referralLabel} <Req /></p>
+        <div className="arc-field">
+          <MultiSelectDropdown options={SCHOLARS_REFERRAL} values={el.referrals ?? []} onChange={vals => setPart('eligibility', { referrals: vals })}
+            labels={en ? undefined : SCHOLARS_REFERRAL_LABELS_FR} removeLabel={c.remove} placeholder={selectPh} noMatchesText={c.noMatches} error={!!errors.referrals}
+            belowTrigger={(el.referrals ?? []).includes('Other') ? (<>
+              <input className="arc-input" style={{ marginTop: 8 }} placeholder={c.otherSpecify} value={el.referralOther ?? ''} onChange={e => setPart('eligibility', { referralOther: e.target.value })} />
+              {errors.referralOther && <p className="arc-field-error">{errors.referralOther}</p>}
+            </>) : undefined} />
+          {errors.referrals && <p className="arc-field-error">{errors.referrals}</p>}
+        </div>
+      </>)}
 
-            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div className="form-field">
-                <label className="form-label">{p.labels.firstName} <span>*</span></label>
-                <input required className="form-input" type="text" value={form.firstName} onChange={set('firstName')} />
-              </div>
-              <div className="form-field">
-                <label className="form-label">{p.labels.lastName} <span>*</span></label>
-                <input required className="form-input" type="text" value={form.lastName} onChange={set('lastName')} />
-              </div>
-            </div>
+      {active === 1 && (<>
+        <h1 className="arc-page-title">{s.steps.applicantInfo}</h1>
+        <p className="arc-page-sub">{pc.saveNotice}</p>
+        <SectionHeading>{s.applicant.personal}</SectionHeading>
+        <div className="arc-field-row">
+          <ArcField label={f.labels.firstName} req error={errors.firstName}><input className="arc-input" value={info.firstName ?? ''} onChange={e => setPart('applicantInfo', { firstName: e.target.value })} /></ArcField>
+          <ArcField label={f.labels.lastName} req error={errors.lastName}><input className="arc-input" value={info.lastName ?? ''} onChange={e => setPart('applicantInfo', { lastName: e.target.value })} /></ArcField>
+        </div>
+        <SectionHeading>{s.applicant.contact}</SectionHeading>
+        <div className="arc-field-row">
+          <ArcField label={f.labels.email} req><input className="arc-input" type="email" value={P.draft?.email ?? ''} readOnly /></ArcField>
+          <ArcField label={f.labels.phone} req error={errors.phone}><input className="arc-input" type="tel" value={info.phone ?? ''} onChange={e => setPart('applicantInfo', { phone: e.target.value })} /></ArcField>
+        </div>
+      </>)}
 
-            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div className="form-field">
-                <label className="form-label">{p.labels.phone} <span>*</span></label>
-                <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: '8px' }}>
-                  <CountryCodeField
-                    value={form.phoneCountry}
-                    onChange={v => setForm(prev => ({ ...prev, phoneCountry: v }))}
-                    lang={lang}
-                    noMatchesText={c.noMatches}
-                  />
-                  <input required className="form-input" type="tel" value={form.phone} onChange={set('phone')} />
-                </div>
-              </div>
-              <div className="form-field">
-                <label className="form-label">{p.labels.email} <span>*</span></label>
-                <input
-                  required
-                  className="form-input"
-                  type="email"
-                  value={form.email}
-                  onChange={e => { set('email')(e); setEmailError(false) }}
-                  style={emailError ? { borderColor: '#c0392b' } : undefined}
-                />
-                {emailError && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{p.emailInvalid}</p>}
-              </div>
-            </div>
+      {active === 2 && (<>
+        <h1 className="arc-page-title">{s.steps.education}</h1>
+        <p className="arc-page-sub">{s.education.intro}</p>
+        <SectionHeading>{s.education.current}</SectionHeading>
+        <ArcField label={f.labels.university} req error={errors.university}><input className="arc-input" value={edu.university ?? ''} onChange={e => setPart('education', { university: e.target.value })} /></ArcField>
+        <div className="arc-field-row">
+          <ArcField label={f.labels.fieldOfStudy} req error={errors.fieldOfStudy}><input className="arc-input" value={edu.fieldOfStudy ?? ''} onChange={e => setPart('education', { fieldOfStudy: e.target.value })} /></ArcField>
+          <ArcField label={f.labels.yearOfStudy} req error={errors.yearOfStudy}>
+            <SearchableDropdown error={!!errors.yearOfStudy} searchable={false} options={YEAR_OF_STUDY} labels={en ? undefined : YEAR_OF_STUDY_LABELS_FR} value={edu.yearOfStudy ?? ''} onChange={val => setPart('education', { yearOfStudy: val })} placeholder={f.yearOfStudyPlaceholder} noMatchesText={c.noMatches} />
+          </ArcField>
+        </div>
+        <div className="arc-field-row">
+          <ArcField label={en ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.startDate}>
+            <MonthYearField value={edu.startDate ?? ''} onChange={val => setPart('education', { startDate: val })} lang={lang} />
+          </ArcField>
+          <ArcField label={en ? 'Projected Graduation Date' : 'Date de diplomation pr\u00e9vue'} req error={errors.endDate}>
+            <MonthYearField value={edu.endDate ?? ''} onChange={val => setPart('education', { endDate: val })} lang={lang} minValue={edu.startDate} />
+          </ArcField>
+        </div>
+        <div className="arc-field-row">
+          <ArcField label={en ? 'Region' : 'R\u00e9gion'} req error={errors.region}>
+            <SearchableDropdown error={!!errors.region} searchable={false} options={CAMEROON_REGIONS} labels={en ? undefined : CAMEROON_REGIONS_LABELS_FR} value={edu.region ?? ''} onChange={val => setPart('education', { region: val })} placeholder={selectPh} noMatchesText={c.noMatches} />
+          </ArcField>
+          <ArcField label={en ? 'City' : 'Ville'} req error={errors.city}><input className="arc-input" value={edu.city ?? ''} onChange={e => setPart('education', { city: e.target.value })} /></ArcField>
+        </div>
+        <SectionHeading>{f.labels.transcript} <Req /></SectionHeading>
+        <p className="arc-hint">{s.education.transcriptHelp}</p>
+        <FileUploadField file={null} onChange={file => P.upload('transcript', file)} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX, JPG, PNG" maxSizeBytes={MAX_FILE} maxSizeLabel="5MB"
+          chooseLabel={transcriptName ? (en ? 'Replace file' : 'Remplacer le fichier') : (en ? 'Choose a file' : 'Choisir un fichier')} removeLabel={c.remove}
+          invalidTypeError={c.fileInvalidType} tooLargeError={c.fileTooLarge} />
+        {transcriptName && <p className="arc-uploaded">{'✓'} {transcriptName}</p>}
+        {errors.transcript && <p className="arc-field-error">{errors.transcript}</p>}
+      </>)}
 
-            <div className="form-field">
-              <label className="form-label">{p.labels.university} <span>*</span></label>
-              <input required className="form-input" type="text" value={form.university} onChange={set('university')} />
-            </div>
+      {active === 3 && (<>
+        <h1 className="arc-page-title">{s.steps.writtenResponse}</h1>
+        <p className="arc-page-sub">{pc.saveNotice}</p>
+        <SectionHeading>{s.written.title} <Req /></SectionHeading>
+        <p className="arc-body-text">{s.written.prompt} <strong>({en ? 'Limit' : 'Limite'}: {SCHOLARS_RESPONSE_LIMIT} {c.words})</strong></p>
+        <WordCountTextarea value={w.text ?? ''} onChange={val => setPart('writtenResponse', { text: val })} maxWords={SCHOLARS_RESPONSE_LIMIT} wordsLabel={c.words} rows={12} error={!!errors.text} />
+        {errors.text && <p className="arc-field-error">{errors.text}</p>}
+        <SectionHeading>{s.written.ambassadorHeading}</SectionHeading>
+        <label className="arc-check">
+          <input type="checkbox" checked={!!w.ambassadorInterest} onChange={e => setPart('writtenResponse', { ambassadorInterest: e.target.checked })} />
+          <span>{f.ambassadorCommitment}</span>
+        </label>
+      </>)}
 
-            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-              <div className="form-field">
-                <label className="form-label">{p.labels.fieldOfStudy} <span>*</span></label>
-                <input required className="form-input" type="text" value={form.fieldOfStudy} onChange={set('fieldOfStudy')} />
-              </div>
-              <div className="form-field">
-                <label className="form-label">{p.labels.yearOfStudy} <span>*</span></label>
-                <SearchableDropdown
-                  searchable={false}
-                  options={YEAR_OF_STUDY}
-                  value={form.yearOfStudy}
-                  onChange={v => { setForm(prev => ({ ...prev, yearOfStudy: v })); setYearError(false) }}
-                  error={yearError}
-                  labels={yearLabels}
-                  placeholder={p.yearOfStudyPlaceholder}
-                  noMatchesText={c.noMatches}
-                />
-                {yearError && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{p.yearOfStudyRequired}</p>}
-              </div>
-            </div>
-
-            <div className="form-field">
-              <label className="form-label">{p.labels.writtenResponse} <span>*</span></label>
-              <WordCountTextarea
-                value={form.writtenResponse}
-                onChange={v => setForm(prev => ({ ...prev, writtenResponse: v }))}
-                placeholder={p.writtenResponsePlaceholder}
-                wordsLabel={c.words}
-                rows={8}
-                required
-              />
-            </div>
-
-            <div className="form-field">
-              <label className="form-label">{p.labels.transcript} <span>*</span></label>
-              <FileUploadField
-                file={transcript}
-                onChange={f => { setTranscript(f); setTranscriptError(false) }}
-                accept={ACCEPT}
-                formatsLabel={`${c.acceptedFormats}: PDF, DOC, DOCX, JPG, PNG`}
-                maxSizeBytes={MAX_FILE_SIZE_BYTES}
-                maxSizeLabel={`${c.maxSize}: 5 MB`}
-                chooseLabel={c.chooseFile}
-                removeLabel={c.removeFile}
-                invalidTypeError={c.fileInvalidType}
-                tooLargeError={c.fileTooLarge}
-                error={transcriptError}
-              />
-              {transcriptError && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{p.transcriptRequired}</p>}
-            </div>
-
-            <div className="form-field">
-              <label className="form-label">{p.labels.referral} <span>*</span></label>
-              <SearchableDropdown
-                searchable={false}
-                options={SCHOLARS_REFERRAL}
-                value={form.referral}
-                onChange={v => {
-                  setForm(prev => ({ ...prev, referral: v, referralOther: v !== 'Other' ? '' : prev.referralOther }))
-                  setReferralError(false)
-                  setReferralOtherError(false)
-                }}
-                error={referralError}
-                labels={referralLabels}
-                placeholder={c.selectPlaceholder}
-                noMatchesText={c.noMatches}
-                belowTrigger={form.referral === 'Other' && (
-                  <div style={{ marginTop: '10px' }}>
-                    <input
-                      required
-                      className="form-input"
-                      type="text"
-                      placeholder={c.otherSpecify}
-                      value={form.referralOther}
-                      onChange={e => { set('referralOther')(e); setReferralOtherError(false) }}
-                      style={referralOtherError ? { borderColor: '#c0392b' } : undefined}
-                    />
-                    {referralOtherError && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{c.otherSpecifyRequired}</p>}
-                  </div>
-                )}
-              />
-              {referralError && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{p.referralRequired}</p>}
-            </div>
-
-            <div className="form-field">
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <input
-                  type="checkbox"
-                  id="ambassadorCommitment"
-                  checked={ambassadorCommitment}
-                  onChange={e => setAmbassadorCommitment(e.target.checked)}
-                  style={{ marginTop: '3px', width: '16px', height: '16px', flexShrink: 0, cursor: 'pointer', accentColor: NAVY }}
-                />
-                <label htmlFor="ambassadorCommitment" className="form-label" style={{ fontWeight: 400, cursor: 'pointer', lineHeight: 1.5 }}>
-                  {p.ambassadorCommitment}
-                </label>
-              </div>
-            </div>
-
-            {status === 'error' && (
-              <p className="form-error-msg" style={{ color: '#c0392b', fontSize: '15px', margin: 0 }}>{p.error}</p>
-            )}
-
-            <button type="submit" disabled={status === 'loading'} className="form-submit-btn">
-              {status === 'loading' ? '...' : p.submit}
-            </button>
-          </form>
-        )}
-      </div>
-
-      <Footer lang={lang} />
-    </main>
+      {active === 4 && (<>
+        <h1 className="arc-page-title">{pc.review.heading}</h1>
+        <p className="arc-page-sub">{pc.review.intro}</p>
+        <ReviewBlock title={s.steps.eligibility} editLabel={pc.edit} onEdit={() => P.edit(0)}>
+          <dl className="arc-rv-list">
+            <ReviewRow k="Conditions" v={SCHOLARS_CONDITIONS.every(k => el.conditions?.[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirmées') : (en ? 'Not all conditions confirmed' : 'Conditions non toutes confirmées')} />
+            <ReviewRow k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
+          </dl>
+        </ReviewBlock>
+        <ReviewBlock title={s.steps.applicantInfo} editLabel={pc.edit} onEdit={() => P.edit(1)}>
+          <dl className="arc-rv-list">
+            <ReviewRow k={en ? 'Name' : 'Nom'} v={v([info.firstName, info.lastName].filter(Boolean).join(' '))} />
+            <ReviewRow k={f.labels.email} v={v(P.draft?.email)} />
+            <ReviewRow k={f.labels.phone} v={v(info.phone)} />
+          </dl>
+        </ReviewBlock>
+        <ReviewBlock title={s.steps.education} editLabel={pc.edit} onEdit={() => P.edit(2)}>
+          <dl className="arc-rv-list">
+            <ReviewRow k={f.labels.university} v={v(edu.university)} />
+            <ReviewRow k={f.labels.fieldOfStudy} v={v(edu.fieldOfStudy)} />
+            <ReviewRow k={f.labels.yearOfStudy} v={yearLabel(edu.yearOfStudy)} />
+            <ReviewRow k="Dates" v={`${mmyy(edu.startDate)} \u2013 ${mmyy(edu.endDate)}`} />
+            <ReviewRow k={en ? 'Location' : 'Lieu'} v={[edu.city, edu.region && !en ? CAMEROON_REGIONS_LABELS_FR[edu.region] ?? edu.region : edu.region].filter(Boolean).join(', ') || dash} />
+            <ReviewRow k={f.labels.transcript} v={v(transcriptName)} />
+          </dl>
+        </ReviewBlock>
+        <ReviewBlock title={s.steps.writtenResponse} editLabel={pc.edit} onEdit={() => P.edit(3)}>
+          <h3 className="arc-rv-sub">{s.written.title}</h3>
+          <ExpandableText text={w.text} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
+          <dl className="arc-rv-list">
+            <ReviewRow k={s.written.ambassadorHeading} v={w.ambassadorInterest ? (en ? 'Interested' : 'Intéressé(e)') : (en ? 'Not selected' : 'Non sélectionné')} />
+          </dl>
+        </ReviewBlock>
+      </>)}
+    </PortalFrame>
   )
 }

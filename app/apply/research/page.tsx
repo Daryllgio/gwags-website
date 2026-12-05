@@ -1,0 +1,447 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
+import { useLang } from '@/lib/useLang'
+import { t, type Lang } from '@/lib/translations'
+import WordCountTextarea from '@/components/WordCountTextarea'
+import FileUploadField from '@/components/FileUploadField'
+import SearchableDropdown from '@/components/SearchableDropdown'
+import MonthYearField from '@/components/MonthYearField'
+import MultiSelectDropdown from '@/components/MultiSelectDropdown'
+import { localizeError } from '@/lib/portal/errors'
+import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText } from '@/components/portal/Portal'
+import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, RESEARCH_REFERRAL, RESEARCH_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
+import {
+  RESEARCH_STEPS, ELIGIBILITY_CONDITIONS, STATEMENT_LIMITS,
+  type EligibilityCondition, type StatementKey,
+  type EducationRecord, type ApplicantInfo, type StatementsData,
+} from '@/lib/research/steps'
+
+const ACCEPT = '.pdf,.doc,.docx'
+const MAX_FILE = 5 * 1024 * 1024
+
+type RecommenderState = { status: string; firstName?: string; lastName?: string; email?: string }
+interface DraftData {
+  email: string
+  answers: { applicantInfo?: ApplicantInfo; education?: EducationRecord[]; statements?: StatementsData; transcript?: { originalFilename: string } }
+  eligibility: { conditions?: Partial<Record<EligibilityCondition, 'yes' | 'no'>>; referrals?: string[]; referralOther?: string }
+  currentStep: number
+  status: string
+  recommender: RecommenderState
+}
+
+export default function ResearchApplicationPage() {
+  const [lang, toggleLang] = useLang()
+  const p = t[lang].researchApplicationPage
+  const c = t[lang].common
+  const pc = t[lang].portal
+
+  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>('loading')
+  const [signedOut, setSignedOut] = useState(false)
+
+  const [data, setData] = useState<DraftData | null>(null)
+  const [active, setActive] = useState(0)
+
+  const [elig, setElig] = useState<Partial<Record<EligibilityCondition, 'yes' | 'no'>>>({})
+  const [ineligible, setIneligible] = useState(false)
+  const [emailError] = useState('')
+  const [referrals, setReferrals] = useState<string[]>([])
+  const [referralOther, setReferralOther] = useState('')
+  const [info, setInfo] = useState<ApplicantInfo>({})
+  const [education, setEducation] = useState<EducationRecord[]>([{}])
+  const [statements, setStatements] = useState<StatementsData>({})
+  const [transcriptName, setTranscriptName] = useState('')
+  const [rec, setRec] = useState({ firstName: '', lastName: '', email: '' })
+
+  const [busy, setBusy] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [fromReview, setFromReview] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitResult, setSubmitResult] = useState<{ ref?: string } | null>(null)
+  const [submitErrors, setSubmitErrors] = useState<{ step: string; errors: string[] }[]>([])
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const submittingRef = useRef(false)
+
+  useEffect(() => { void loadDraft(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function hydrate(d: DraftData) {
+    setData(d); setElig(d.eligibility?.conditions ?? {})
+    setReferrals(d.eligibility?.referrals ?? [])
+    setReferralOther(d.eligibility?.referralOther ?? '')
+    const a = d.answers ?? {}
+    setInfo(() => {
+      const ai = { ...(a.applicantInfo ?? {}) }
+      if (ai.phone && ai.phone.includes('+')) ai.phone = ''
+      const edu0 = a.education?.[0] ?? {}
+      return { ...ai, university: edu0.institution ?? ai.university ?? '', fieldOfStudy: edu0.fieldOfStudy ?? ai.fieldOfStudy ?? '', yearOfStudy: edu0.yearOfStudy ?? ai.yearOfStudy ?? '', city: edu0.city ?? ai.city ?? '', region: edu0.region ?? ai.region ?? '' }
+    })
+    setEducation((a.education?.length ? a.education : [{}]).map((r: EducationRecord) => ({
+      ...r,
+      startDate: r.startDate && /^\d{4}-\d{2}$/.test(r.startDate) ? r.startDate : '',
+      endDate: r.endDate && /^\d{4}-\d{2}$/.test(r.endDate) ? r.endDate : '',
+    })))
+    setStatements(a.statements ?? {})
+    setTranscriptName(a.transcript?.originalFilename ?? '')
+    setRec({ firstName: d.recommender?.firstName ?? '', lastName: d.recommender?.lastName ?? '', email: d.recommender?.email ?? '' })
+    setActive(Math.min(d.currentStep, RESEARCH_STEPS.length))
+  }
+
+  async function loadDraft(initial = false) {
+    try { const res = await fetch('/api/apply/research/draft'); if (res.ok) { hydrate(await res.json()); setPhase('app') } else if (initial) setPhase('gate') } catch { if (initial) setPhase('gate') }
+  }
+  async function signOut() {
+    await fetch('/api/apply/research/logout', { method: 'POST' }).catch(() => {})
+    setData(null); setActive(0); setFromReview(false); setErrors({}); setSignedOut(true); setPhase('gate')
+    window.scrollTo(0, 0)
+  }
+  function goTo(i: number) { setErrors({}); setActive(i); window.scrollTo(0, 0) }
+
+  function sliceFor(stepIdx: number): Record<string, unknown> {
+    const key = RESEARCH_STEPS[stepIdx]
+    if (key === 'eligibility') return { conditions: elig, referrals, referralOther }
+    if (key === 'applicantInfo') { return { applicantInfo: { firstName: info.firstName, lastName: info.lastName, phone: info.phone, preferredLanguage: info.preferredLanguage } } }
+    if (key === 'education') { const updated = education.map((r, i) => i === 0 ? { ...r, institution: info.university, fieldOfStudy: info.fieldOfStudy, yearOfStudy: info.yearOfStudy, city: info.city, region: info.region } : { ...r, city: r.city, region: r.region }); return { education: updated } }
+    if (key === 'statements') return { statements }
+    return {}
+  }
+
+  async function saveStep(advance: boolean) {
+    if (!data) return; setBusy(true); setErrors({}); setIneligible(false)
+    const stepKey = RESEARCH_STEPS[active]
+    try {
+      const res = await fetch('/api/apply/research/draft', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: stepKey, data: sliceFor(active), advance }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { setErrors({ general: localizeError(j.error, lang, p.review.error) }); return }
+      // Save Draft: the draft is stored whatever its state, so sign out.
+      if (!advance) { await signOut(); return }
+      setData(d => d ? { ...d, currentStep: j.currentStep ?? d.currentStep } : d)
+      if (stepKey === 'eligibility') setIneligible(Object.values(elig).includes('no'))
+      if (!j.ok) {
+          const errs: Record<string, string> = {}
+          const fieldMap: Record<string, string> = {
+            'first name': 'firstName', 'last name': 'lastName', 'phone': 'phone', 'preferred language': 'preferredLanguage',
+            'university': 'university', 'field of study': 'fieldOfStudy', 'year of study': 'yearOfStudy',
+            'institution': 'institution', 'degree': 'degree', 'organization': 'organization',
+            'interest': 'interest', 'learn': 'learn', 'collaborate': 'collaborate', 'future': 'future',
+            'transcript': 'transcript', 'education': 'education', 'eligibility': 'eligibility',
+            'city': 'city', 'region': 'region', 'start date': 'start', 'projected graduation': 'graduation',
+            'referral details': 'referralOther', 'referral': 'referral',
+          }
+          const REQ = lang === 'en' ? 'This field is required.' : 'Ce champ est obligatoire.'
+          for (const e of (j.errors ?? []) as string[]) {
+            if (e.startsWith('prior_') || e.startsWith('cond_')) { errs[e] = REQ; continue }
+            if (e.startsWith('All eligibility')) continue
+            const lower = e.toLowerCase()
+            let matched = false
+            for (const [phrase, key] of Object.entries(fieldMap)) {
+              if (lower.includes(phrase)) { errs[key] = lower.includes('required') ? REQ : e; matched = true; break }
+            }
+            if (!matched) errs['general'] = errs['general'] ? errs['general'] + ' ' + e : e
+          }
+          setErrors(errs); return
+        }
+      setErrors({})
+      if (fromReview) { setFromReview(false); goTo(RESEARCH_STEPS.length) } else goTo(active + 1)
+    } catch { setErrors({ general: p.review.error }) } finally { setBusy(false) }
+  }
+
+  async function uploadTranscript(file: File | null) {
+    if (!file) { setTranscriptName(''); return }; setErrors({})
+    const fd = new FormData(); fd.append('field', 'transcript'); fd.append('file', file)
+    try { const res = await fetch('/api/apply/research/upload', { method: 'POST', body: fd }); const j = await res.json().catch(() => ({})); if (res.ok) setTranscriptName(j.originalFilename || file.name); else setErrors({ transcript: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ transcript: p.review.error }) }
+  }
+
+  async function inviteRecommender() {
+    setBusy(true); setErrors({})
+    try { const res = await fetch('/api/apply/research/recommender', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...rec, email: rec.email.trim(), lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) setData(d => d ? { ...d, recommender: { status: 'pending', ...rec } } : d); else setErrors({ recommender: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ recommender: p.review.error }) } finally { setBusy(false) }
+  }
+
+  async function submitApplication() {
+    if (submittingRef.current) return; submittingRef.current = true; setSubmitting(true); setSubmitErrors([])
+    try { const res = await fetch('/api/apply/research/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey }) }); const j = await res.json().catch(() => ({})); if (res.ok) setSubmitResult({ ref: j.referenceId }); else if (j.incomplete) setSubmitErrors(j.incomplete); else setSubmitErrors([{ step: 'review', errors: [localizeError(j.error, lang, p.review.error)] }]) } catch { setSubmitErrors([{ step: 'review', errors: [p.review.error] }]) } finally { setSubmitting(false); submittingRef.current = false }
+  }
+
+  const stepLabels = [p.steps.eligibility, p.steps.applicantInfo, p.steps.education, p.steps.statements, p.steps.recommender, p.steps.review]
+  const currentStep = data?.currentStep ?? 0
+  const recDone = data?.recommender?.status === 'submitted'
+
+  /* ── Gate (email + code) ─────────────────────────────────────────── */
+  if (phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}><p style={{ color: '#888' }}>...</p></GatePage>
+  if (phase === 'gate') return (
+    <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}>
+      <PortalGate apiBase="/api/apply/research" lang={lang} labels={p.gate} errorText={p.review.error} notice={signedOut} onVerified={() => { setSignedOut(false); return loadDraft() }} />
+    </GatePage>
+  )
+
+  /* ── Application portal ──────────────────────────────────────────── */
+  return (
+    <div className="arc-shell">
+      <PortalHeader lang={lang} toggleLang={toggleLang} email={data?.email} portalTitle={pc.title} />
+
+      <div className="arc-body">
+        <PortalSidebar programName={lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags'} steps={stepLabels} currentStep={currentStep} active={active}
+          onSelect={i => { setFromReview(false); goTo(i) }} resourcesLabel={pc.resources}
+          resources={[{ label: pc.programPage, href: '/initiatives/research' }, { label: pc.faq, href: '/initiatives/research/faq' }]} />
+
+        {/* Content */}
+        <main className="arc-main">
+          <div className="arc-gradient-top" />
+          <div className="arc-content">
+            {!submitResult && <MobileSteps steps={stepLabels} currentStep={currentStep} active={active} onSelect={i => { setFromReview(false); goTo(i) }} stepWord={pc.step} ofWord={pc.of} />}
+            {submitResult ? (
+              <div className="arc-success">
+                <p style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{p.review.success}</p>
+                {submitResult.ref && <p style={{ margin: '12px 0 0' }}>{p.review.successNote}: <strong>{submitResult.ref}</strong></p>}
+              </div>
+            ) : (<>
+              {/* Step 0: Eligibility */}
+              {active === 0 && (<>
+                <h1 className="arc-page-title">{p.steps.eligibility}</h1>
+                <p className="arc-page-sub">{pc.saveNotice}</p>
+                <SectionHeading>{lang === 'en' ? 'Conditions' : 'Conditions'}</SectionHeading>
+                <p className="arc-body-text">{p.eligibility.intro}</p>
+                {ELIGIBILITY_CONDITIONS.map(key => (
+                  <div className="arc-elig-item" key={key}>
+                    <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{p.eligibility.conditions[key]} <span className="arc-req">*</span></p>
+                    <SearchableDropdown error={!!errors[`cond_${key}`]} searchable={false} options={['yes', 'no']} labels={{ yes: p.eligibility.yes, no: p.eligibility.no }} value={elig[key] ?? ''} onChange={v => setElig(e => ({ ...e, [key]: v as 'yes' | 'no' }))} placeholder={lang === 'en' ? 'Select...' : 'S\u00e9lectionner...'} noMatchesText={c.noMatches} />
+                    {errors[`cond_${key}`] && <p className="arc-field-error">{errors[`cond_${key}`]}</p>}
+                  </div>
+                ))}
+                {ineligible && <p className="arc-error" style={{ marginTop: 20 }}>{p.eligibility.ineligible}</p>}
+
+                <SectionHeading>{p.eligibility.referralHeading}</SectionHeading>
+                <p className="arc-body-text">{p.eligibility.referralLabel} <span className="arc-req">*</span></p>
+                <div className="arc-field">
+                  <MultiSelectDropdown
+                    options={RESEARCH_REFERRAL}
+                    values={referrals}
+                    onChange={setReferrals}
+                    labels={lang === 'fr' ? RESEARCH_REFERRAL_LABELS_FR : undefined}
+                    removeLabel={c.remove}
+                    placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'}
+                    noMatchesText={c.noMatches}
+                    error={!!errors.referral}
+                    belowTrigger={referrals.includes('Other') ? (<>
+                      <input className="arc-input" style={{ marginTop: 8 }} placeholder={lang === 'fr' ? 'Veuillez pr\u00e9ciser' : 'Please specify'} value={referralOther} onChange={e => setReferralOther(e.target.value)} />
+                      {errors.referralOther && <p className="arc-field-error">{errors.referralOther}</p>}
+                    </>) : undefined}
+                  />
+                  {errors.referral && <p className="arc-field-error">{errors.referral}</p>}
+                </div>
+              </>)}
+
+              {/* Step 1: Applicant Info */}
+              {active === 1 && (<>
+                <h1 className="arc-page-title">{p.steps.applicantInfo}</h1>
+                <p className="arc-page-sub">{p.intro}</p>
+                <SectionHeading>{lang === 'en' ? 'Personal Details' : 'Informations personnelles'}</SectionHeading>
+                <div className="arc-field-row">
+                  <ArcField label={p.applicant.firstName} req error={errors.firstName}><input className="arc-input" value={info.firstName ?? ''} onChange={e => setInfo({ ...info, firstName: e.target.value })} /></ArcField>
+                  <ArcField label={p.applicant.lastName} req error={errors.lastName}><input className="arc-input" value={info.lastName ?? ''} onChange={e => setInfo({ ...info, lastName: e.target.value })} /></ArcField>
+                </div>
+                <SectionHeading>{lang === 'en' ? 'Contact Details' : 'Coordonnées'}</SectionHeading>
+                <div className="arc-field-row">
+                  <ArcField label={lang === 'en' ? 'Email Address' : 'Adresse e-mail'} req error={emailError || errors.email}>
+                    <input className="arc-input" type="email" value={data?.email ?? ''} readOnly />
+                  </ArcField>
+                  <ArcField label={p.applicant.phone} req error={errors.phone}>
+                    <input className="arc-input" type="tel" value={info.phone ?? ''} onChange={e => setInfo({ ...info, phone: e.target.value })} />
+                  </ArcField>
+                </div>
+                <SectionHeading>{lang === 'en' ? 'Language Preference' : 'Pr\u00e9f\u00e9rence linguistique'}</SectionHeading>
+                <p className="arc-body-text">{lang === 'en' ? 'The program operates in both English and French. Your language preference will be considered when matching you to a host laboratory.' : 'Le programme fonctionne en anglais et en fran\u00e7ais. Votre pr\u00e9f\u00e9rence linguistique sera prise en compte lors de votre affectation \u00e0 un laboratoire d\u2019accueil.'}</p>
+                <ArcField label={lang === 'en' ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} req error={errors.preferredLanguage}>
+                  <SearchableDropdown error={!!errors.preferredLanguage} searchable={false} options={['English', 'French']} labels={lang === 'fr' ? { English: 'Anglais', French: 'Fran\u00e7ais' } : undefined} value={info.preferredLanguage ?? ''} onChange={v => setInfo({ ...info, preferredLanguage: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
+                </ArcField>
+              </>)}
+
+              {/* Step 2: Education */}
+              {active === 2 && (<>
+                <h1 className="arc-page-title">{p.steps.education}</h1>
+                <p className="arc-page-sub">{p.education.intro}</p>
+
+                <SectionHeading>{lang === 'en' ? 'Current Institution' : 'Établissement actuel'}</SectionHeading>
+                <ArcField label={lang === 'en' ? 'University Name' : "Nom de l\u2019universit\u00e9"} req error={errors.university}><input className="arc-input" value={info.university ?? ''} onChange={e => setInfo({ ...info, university: e.target.value })} /></ArcField>
+                <div className="arc-field-row">
+                  <ArcField label={p.education.fieldOfStudy} req error={errors.fieldOfStudy}><input className="arc-input" value={info.fieldOfStudy ?? ''} onChange={e => setInfo({ ...info, fieldOfStudy: e.target.value })} /></ArcField>
+                  <ArcField label={p.applicant.yearOfStudy} req error={errors.yearOfStudy}>
+                    <SearchableDropdown searchable={false} options={YEAR_OF_STUDY} labels={lang === 'fr' ? YEAR_OF_STUDY_LABELS_FR : undefined} value={info.yearOfStudy ?? ''} onChange={v => setInfo({ ...info, yearOfStudy: v })} placeholder={p.applicant.yearPlaceholder} noMatchesText={c.noMatches} />
+                  </ArcField>
+                </div>
+                <div className="arc-field-row">
+                  <ArcField label={lang === 'en' ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.start}>
+                    <MonthYearField value={education[0]?.startDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, startDate: v } : x))} lang={lang as Lang} />
+                  </ArcField>
+                  <ArcField label={lang === 'en' ? 'Projected Graduation Date' : 'Date de diplomation pr\u00e9vue'} req error={errors.graduation}>
+                    <MonthYearField value={education[0]?.endDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, endDate: v } : x))} lang={lang as Lang} minValue={education[0]?.startDate} />
+                  </ArcField>
+                </div>
+                <div className="arc-field-row">
+                  <ArcField label={lang === 'en' ? 'Region' : 'R\u00e9gion'} req error={errors.region}><SearchableDropdown searchable={false} options={CAMEROON_REGIONS} labels={lang === 'fr' ? CAMEROON_REGIONS_LABELS_FR : undefined} value={info.region ?? ''} onChange={v => setInfo({ ...info, region: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} /></ArcField>
+                  <ArcField label={lang === 'en' ? 'City' : 'Ville'} req error={errors.city}><input className="arc-input" value={info.city ?? ''} onChange={e => setInfo({ ...info, city: e.target.value })} /></ArcField>
+                </div>
+
+                {education.length > 1 && (<>
+                  <SectionHeading>{lang === 'en' ? 'Prior Institutions' : 'Établissements antérieurs'}</SectionHeading>
+                  <p className="arc-hint">{p.education.priorIntro}</p>
+                  {education.slice(1).map((r, i) => {
+                    const idx = i + 1
+                    return (
+                      <div key={idx} style={{ marginBottom: 28 }}>
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>
+                          <button className="arc-text-btn" onClick={() => setEducation(education.filter((_, j) => j !== idx))}>{p.education.remove} &times;</button>
+                        </div>
+                        <ArcField label={lang === 'en' ? 'University Name' : "Nom de l\u2019universit\u00e9"} req error={errors[`prior_${i+1}_institution`]}><input className="arc-input" value={r.institution ?? ''} onChange={e => setEducation(education.map((x, j) => j === idx ? { ...x, institution: e.target.value } : x))} /></ArcField>
+                        <ArcField label={p.education.fieldOfStudy} req error={errors[`prior_${i+1}_field`]}><input className="arc-input" value={r.fieldOfStudy ?? ''} onChange={e => setEducation(education.map((x, j) => j === idx ? { ...x, fieldOfStudy: e.target.value } : x))} /></ArcField>
+                        <div className="arc-field-row">
+                          <ArcField label={p.education.startDate} req error={errors[`prior_${i+1}_start`]}><MonthYearField value={r.startDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === idx ? { ...x, startDate: v } : x))} lang={lang as Lang} /></ArcField>
+                          <ArcField label={p.education.endDate} req error={errors[`prior_${i+1}_end`]}><MonthYearField value={r.endDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === idx ? { ...x, endDate: v } : x))} lang={lang as Lang} /></ArcField>
+                        </div>
+                        <div className="arc-field-row">
+                          <ArcField label={lang === 'en' ? 'Region' : 'R\u00e9gion'} req error={errors[`prior_${i+1}_region`]}><SearchableDropdown searchable={false} options={CAMEROON_REGIONS} labels={lang === 'fr' ? CAMEROON_REGIONS_LABELS_FR : undefined} value={r.region ?? ''} onChange={v => setEducation(education.map((x, j) => j === idx ? { ...x, region: v } : x))} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} /></ArcField>
+                          <ArcField label={lang === 'en' ? 'City' : 'Ville'} req error={errors[`prior_${i+1}_city`]}><input className="arc-input" value={r.city ?? ''} onChange={e => setEducation(education.map((x, j) => j === idx ? { ...x, city: e.target.value } : x))} /></ArcField>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </>)}
+                <button className="arc-add-btn" onClick={() => setEducation([...education, {}])}>+ {p.education.addRecord}</button>
+
+                <SectionHeading>{p.education.transcript} <span className="arc-req">*</span></SectionHeading>
+                <p className="arc-hint">{p.education.transcriptHelp}</p>
+                <FileUploadField file={null} onChange={uploadTranscript} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX" maxSizeBytes={MAX_FILE} maxSizeLabel={lang === 'en' ? '5MB' : '5 Mo'} chooseLabel={transcriptName ? (lang === 'en' ? 'Replace file' : 'Remplacer le fichier') : (lang === 'en' ? 'Choose a file' : 'Choisir un fichier')} removeLabel={p.education.remove} invalidTypeError={c.fileInvalidType} tooLargeError={c.fileTooLarge} />
+                {transcriptName && <p className="arc-uploaded">{'✓'} {transcriptName}</p>}
+                {errors.transcript && <p className="arc-field-error">{errors.transcript}</p>}
+              </>)}
+
+
+
+              {/* Step 3: Statements */}
+              {active === 3 && (<>
+                <h1 className="arc-page-title">{p.steps.statements}</h1>
+                <p className="arc-page-sub">{p.statements.intro}</p>
+                {(Object.keys(STATEMENT_LIMITS) as StatementKey[]).map(key => (
+                  <div key={key} className="arc-statement-block">
+                    <SectionHeading>{p.statements.titles[key]} <span className="arc-req">*</span></SectionHeading>
+                    <p className="arc-body-text">{p.statements.prompts[key]} <strong>({lang === 'en' ? 'Limit' : 'Limite'}: {STATEMENT_LIMITS[key]} {c.words})</strong></p>
+                    <WordCountTextarea value={statements[key] ?? ''} onChange={v => setStatements({ ...statements, [key]: v })} maxWords={STATEMENT_LIMITS[key]} wordsLabel={c.words} rows={8} error={!!errors[key]} />
+                    {errors[key] && <p className="arc-field-error">{errors[key]}</p>}
+                  </div>
+                ))}
+              </>)}
+
+              {/* Step 4: Recommender */}
+              {active === 4 && (<>
+                <h1 className="arc-page-title">{p.steps.recommender}</h1>
+                <p className="arc-page-sub">{p.recommender.intro}</p>
+                <SectionHeading>{lang === 'en' ? 'Reference' : 'Référence'}</SectionHeading>
+                <div className="arc-field-row">
+                  <ArcField label={p.recommender.firstName} req error={errors.recommender}><input className="arc-input" value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
+                  <ArcField label={p.recommender.lastName} req><input className="arc-input" value={rec.lastName} onChange={e => setRec({ ...rec, lastName: e.target.value })} /></ArcField>
+                </div>
+                <ArcField label={p.recommender.email} req><input className="arc-input" type="email" value={rec.email} onChange={e => setRec({ ...rec, email: e.target.value })} /></ArcField>
+                {!recDone && (<div style={{ marginTop: 20 }}>
+                  <button className="arc-btn-secondary" disabled={busy || !rec.firstName || !rec.lastName || !rec.email} onClick={inviteRecommender}>{data?.recommender?.status && data?.recommender?.status !== 'none' ? p.recommender.resend : p.recommender.invite}</button>
+                </div>)}
+                {data?.recommender?.status === 'pending' && <p className="arc-status-pending">{p.recommender.statusPending}</p>}
+                {recDone && <p className="arc-status-done">{'✓'} {p.recommender.statusSubmitted}</p>}
+                {!recDone && <p className="arc-hint" style={{ marginTop: 12 }}>{p.recommender.note}</p>}
+              </>)}
+
+              {/* Step 5: Review */}
+              {active === 5 && (<>
+                <h1 className="arc-page-title">{p.review.heading}</h1>
+                <p className="arc-page-sub">{p.review.intro}</p>
+                {(() => {
+                  const en = lang === 'en'
+                  const dash = '\u2014'
+                  const v = (x?: string) => (x && x.trim()) ? x : dash
+                  const mmyy = (x?: string) => x && /^\d{4}-\d{2}$/.test(x) ? `${x.slice(5)} / ${x.slice(0, 4)}` : dash
+                  const region = (x?: string) => v(x && lang === 'fr' ? (CAMEROON_REGIONS_LABELS_FR as Record<string, string>)[x] ?? x : x)
+                  const year = (x?: string) => v(x && lang === 'fr' ? (YEAR_OF_STUDY_LABELS_FR as Record<string, string>)[x] ?? x : x)
+                  const ref = (x: string) => x === 'Other' && referralOther.trim() ? `${en ? 'Other' : 'Autre'}: ${referralOther}` : (lang === 'fr' ? (RESEARCH_REFERRAL_LABELS_FR as Record<string, string>)[x] ?? x : x)
+                  const langLabel = (x?: string) => v(x && lang === 'fr' ? ({ English: 'Anglais', French: 'Fran\u00e7ais' } as Record<string, string>)[x] ?? x : x)
+                  const Row = ({ k, val }: { k: string; val: React.ReactNode }) => <ReviewRow k={k} v={val} />
+                  const Block = ({ step, title, children }: { step: number; title: string; children: React.ReactNode }) => (
+                    <ReviewBlock title={title} editLabel={pc.edit} onEdit={() => { setFromReview(true); goTo(step) }}>{children}</ReviewBlock>
+                  )
+                  const recName = [data?.recommender?.firstName ?? rec.firstName, data?.recommender?.lastName ?? rec.lastName].filter(Boolean).join(' ')
+                  const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invit\u00e9, lettre non encore re\u00e7ue') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9')
+                  return (<>
+                    <Block step={0} title={p.steps.eligibility}>
+                      <dl className="arc-rv-list">
+                        <Row k={en ? 'Conditions' : 'Conditions'} val={ELIGIBILITY_CONDITIONS.every(k => elig[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirm\u00e9es') : (en ? 'Not all conditions confirmed' : 'Conditions non toutes confirm\u00e9es')} />
+                        <Row k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} val={referrals.length ? referrals.map(ref).join(', ') : dash} />
+                      </dl>
+                    </Block>
+                    <Block step={1} title={p.steps.applicantInfo}>
+                      <dl className="arc-rv-list">
+                        <Row k={en ? 'Name' : 'Nom'} val={v([info.firstName, info.lastName].filter(Boolean).join(' '))} />
+                        <Row k={en ? 'Email' : 'Courriel'} val={v(data?.email)} />
+                        <Row k={en ? 'Phone Number' : 'T\u00e9l\u00e9phone'} val={v(info.phone)} />
+                        <Row k={en ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} val={langLabel(info.preferredLanguage)} />
+                      </dl>
+                    </Block>
+                    <Block step={2} title={p.steps.education}>
+                      <h3 className="arc-rv-sub">{en ? 'Current Institution' : '\u00c9tablissement actuel'}</h3>
+                      <dl className="arc-rv-list">
+                        <Row k={en ? 'University Name' : "Nom de l\u2019universit\u00e9"} val={v(info.university)} />
+                        <Row k={p.education.fieldOfStudy} val={v(info.fieldOfStudy)} />
+                        <Row k={p.applicant.yearOfStudy} val={year(info.yearOfStudy)} />
+                        <Row k={en ? 'Dates' : 'Dates'} val={`${mmyy(education[0]?.startDate)} \u2013 ${mmyy(education[0]?.endDate)}`} />
+                        <Row k={en ? 'Location' : 'Lieu'} val={[info.city, info.region ? region(info.region) : ''].filter(Boolean).join(', ') || dash} />
+                      </dl>
+                      {education.slice(1).map((r, i) => (
+                        <div key={i}>
+                          <h3 className="arc-rv-sub">{en ? 'Prior Institution' : '\u00c9tablissement ant\u00e9rieur'}{education.length > 2 ? ` ${i + 1}` : ''}</h3>
+                          <dl className="arc-rv-list">
+                            <Row k={en ? 'University Name' : "Nom de l\u2019universit\u00e9"} val={v(r.institution)} />
+                            <Row k={p.education.fieldOfStudy} val={v(r.fieldOfStudy)} />
+                            <Row k={en ? 'Dates' : 'Dates'} val={`${mmyy(r.startDate)} \u2013 ${mmyy(r.endDate)}`} />
+                            <Row k={en ? 'Location' : 'Lieu'} val={[r.city, r.region ? region(r.region) : ''].filter(Boolean).join(', ') || dash} />
+                          </dl>
+                        </div>
+                      ))}
+                      <h3 className="arc-rv-sub">{p.education.transcript}</h3>
+                      <dl className="arc-rv-list"><Row k={en ? 'File' : 'Fichier'} val={v(transcriptName)} /></dl>
+                    </Block>
+                    <Block step={3} title={p.steps.statements}>
+                      {(Object.keys(STATEMENT_LIMITS) as (keyof typeof STATEMENT_LIMITS)[]).map(key => (
+                        <div key={key} className="arc-rv-essay">
+                          <h3 className="arc-rv-sub">{p.statements.titles[key]}</h3>
+                          <ExpandableText text={statements[key]} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
+                        </div>
+                      ))}
+                    </Block>
+                    <Block step={4} title={p.steps.recommender}>
+                      <dl className="arc-rv-list">
+                        <Row k={en ? 'Name' : 'Nom'} val={v(recName)} />
+                        <Row k={en ? 'Email' : 'Courriel'} val={v(data?.recommender?.email ?? rec.email)} />
+                        <Row k={en ? 'Status' : 'Statut'} val={recStatus} />
+                      </dl>
+                    </Block>
+                  </>)
+                })()}
+                {submitErrors.length > 0 && (
+                  <div className="arc-error-box">
+                    <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{p.review.incompleteHeading}</p>
+                    <ul>{submitErrors.map((e, i) => <li key={i}>{(p.steps as Record<string, string>)[e.step] ?? e.step}: {pc.incomplete}</li>)}</ul>
+                  </div>
+                )}
+              </>)}
+
+              {errors.general && <p className="arc-error" style={{ marginTop: 16 }}>{errors.general}</p>}
+
+
+              {/* Bottom buttons */}
+              <div className="arc-actions">
+                {active < 5 && <button className="arc-btn-draft" disabled={busy} onClick={() => saveStep(false)}>{p.nav.saveDraft}</button>}
+                {active < 5 && <button className="arc-btn-continue" disabled={busy} onClick={() => saveStep(true)}>{fromReview ? pc.nav.saveReturn : active === 0 ? p.nav.saveEligibility : p.nav.saveContinue}</button>}
+                {active === 5 && <button className="arc-btn-continue" disabled={submitting} onClick={submitApplication}>{submitting ? p.review.submitting : p.review.submit}</button>}
+              </div>
+            </>)}
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
