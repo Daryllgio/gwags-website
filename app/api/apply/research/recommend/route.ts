@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!isResearchApplicationOpen()) return NextResponse.json({ error: 'This link is not active.' }, { status: 403 })
-  if (isRateLimited(getClientIp(req))) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
+  if (isRateLimited(getClientIp(req), 'research-recommend', 10)) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   const form = await req.formData()
   const token = typeof form.get('token') === 'string' ? (form.get('token') as string) : ''

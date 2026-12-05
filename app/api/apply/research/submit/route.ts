@@ -21,7 +21,7 @@ const CONTENT_STEPS: ResearchStep[] = RESEARCH_STEPS.filter(s => s !== 'eligibil
 
 export async function POST(req: NextRequest) {
   if (!isResearchApplicationOpen()) return NextResponse.json({ error: 'Applications are not currently open.' }, { status: 403 })
-  if (isRateLimited(getClientIp(req))) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
+  if (isRateLimited(getClientIp(req), 'research-submit', 10)) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   const s = verifySessionToken(req.cookies.get(RESEARCH_SESSION_COOKIE)?.value)
   if (!s) return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 })

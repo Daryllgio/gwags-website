@@ -18,7 +18,7 @@ export const runtime = 'nodejs'
    invalidates any previous link. Keyed off the session cookie's email. */
 export async function POST(req: NextRequest) {
   if (!isResearchApplicationOpen()) return NextResponse.json({ error: 'Applications are not currently open.' }, { status: 403 })
-  if (isRateLimited(getClientIp(req))) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
+  if (isRateLimited(getClientIp(req), 'research-recommender', 10)) return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
 
   const s = verifySessionToken(req.cookies.get(RESEARCH_SESSION_COOKIE)?.value)
   if (!s) return NextResponse.json({ error: 'Not authenticated.' }, { status: 401 })

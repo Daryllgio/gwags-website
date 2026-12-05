@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!isResearchApplicationOpen()) {
     return NextResponse.json({ error: 'Applications are not currently open.' }, { status: 403 })
   }
-  if (isRateLimited(getClientIp(req))) {
+  if (isRateLimited(getClientIp(req), 'research-verify', 20)) {
     return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 })
   }
 

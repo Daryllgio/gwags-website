@@ -16,7 +16,7 @@ export const runtime = 'nodejs'
 export async function POST(req: NextRequest, { params }: { params: { program: string } }) {
   const program = openProgram(params.program)
   if (typeof program !== 'string') return program
-  if (isRateLimited(getClientIp(req))) return json({ error: 'Too many requests. Please try again later.' }, 429)
+  if (isRateLimited(getClientIp(req), 'portal-upload', 20)) return json({ error: 'Too many requests. Please try again later.' }, 429)
   const s = sessionOf(req, program)
   if (!s) return json({ error: 'Not authenticated.' }, 401)
 

@@ -335,12 +335,14 @@ export default function ResearchApplicationPage() {
                 <p className="arc-page-sub">{p.recommender.intro}</p>
                 <SectionHeading>{lang === 'en' ? 'Reference' : 'Référence'}</SectionHeading>
                 <div className="arc-field-row">
-                  <ArcField label={p.recommender.firstName} req error={errors.recommender}><input className="arc-input" value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
+                  <ArcField label={p.recommender.firstName} req><input className="arc-input" value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
                   <ArcField label={p.recommender.lastName} req><input className="arc-input" value={rec.lastName} onChange={e => setRec({ ...rec, lastName: e.target.value })} /></ArcField>
                 </div>
                 <ArcField label={p.recommender.email} req><input className="arc-input" type="email" value={rec.email} onChange={e => setRec({ ...rec, email: e.target.value })} /></ArcField>
                 {!recDone && (<div style={{ marginTop: 20 }}>
                   <button className="arc-btn-secondary" disabled={busy || !rec.firstName || !rec.lastName || !rec.email} onClick={inviteRecommender}>{data?.recommender?.status && data?.recommender?.status !== 'none' ? p.recommender.resend : p.recommender.invite}</button>
+                
+                  {errors.recommender && <p className="arc-field-error">{errors.recommender}</p>}
                 </div>)}
                 {data?.recommender?.status === 'pending' && <p className="arc-status-pending">{p.recommender.statusPending}</p>}
                 {recDone && <p className="arc-status-done">{'✓'} {p.recommender.statusSubmitted}</p>}

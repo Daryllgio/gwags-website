@@ -16,7 +16,7 @@ export const runtime = 'nodejs'
 export async function POST(req: NextRequest, { params }: { params: { program: string } }) {
   const program = openProgram(params.program)
   if (typeof program !== 'string') return program
-  if (isRateLimited(getClientIp(req))) return json({ error: 'Too many requests. Please try again later.' }, 429)
+  if (isRateLimited(getClientIp(req), 'portal-verify', 20)) return json({ error: 'Too many requests. Please try again later.' }, 429)
 
   let body: Record<string, unknown>
   try { body = await req.json() } catch { return json({ error: 'Invalid request.' }, 400) }
