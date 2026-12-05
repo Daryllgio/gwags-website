@@ -39,7 +39,7 @@ export default function Footer({ lang }: FooterProps) {
               {f.tagline}
             </p>
             <div className="footer-social-row">
-              <a href="https://www.instagram.com/gwags_foundation/" target="_blank" rel="noopener noreferrer" className="footer-social-link" aria-label="Instagram">
+              <a href="https://www.instagram.com/gwags_org/" target="_blank" rel="noopener noreferrer" className="footer-social-link" aria-label="Instagram">
                 <InstagramIcon />
               </a>
               <a href="https://www.linkedin.com/company/gwags-foundation/" target="_blank" rel="noopener noreferrer" className="footer-social-link" aria-label="LinkedIn">
