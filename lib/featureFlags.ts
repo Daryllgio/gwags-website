@@ -22,9 +22,8 @@ export function isScholarsApplicationOpen(): boolean {
    application (middleware + each API route + the public "Apply now" button).
    Local dev (VERCEL_ENV unset) and Preview are always open; only Production
    is gated behind RESEARCH_APPLICATION_OPEN. */
+/* Open by default, including in production. To close it again without a code
+   change, set RESEARCH_APPLICATION_OPEN=false in Vercel and redeploy. */
 export function isResearchApplicationOpen(): boolean {
-  if (process.env.VERCEL_ENV === 'production') {
-    return process.env.RESEARCH_APPLICATION_OPEN === 'true'
-  }
-  return true
+  return process.env.RESEARCH_APPLICATION_OPEN !== 'false'
 }
