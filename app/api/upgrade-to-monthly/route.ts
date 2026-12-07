@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { t, type Lang } from '@/lib/translations'
 import { getStripe } from '@/lib/stripe'
-import { MIN_DONATION_USD } from '@/lib/donation'
+import { MIN_DONATION_USD, parseDonationCurrency, formatDonationAmount } from '@/lib/donation'
 
 const stripe = getStripe()
 
@@ -15,11 +15,16 @@ const resolveLang = (lang: unknown): Lang => (lang === 'fr' ? 'fr' : 'en')
 export async function POST(req: NextRequest) {
   let d = t.en.donationOverlay
   try {
-    const { customerId, paymentMethodId, amount, lang } = await req.json()
+    const { customerId, paymentMethodId, amount, lang, currency: rawCurrency } = await req.json()
     d = t[resolveLang(lang)].donationOverlay
 
+    const currency = parseDonationCurrency(rawCurrency)
+    if (!currency) {
+      return NextResponse.json({ error: d.invalidCurrencyError }, { status: 400 })
+    }
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < MIN_DONATION_USD) {
-      return NextResponse.json({ error: d.amountTooLowError }, { status: 400 })
+      const min = formatDonationAmount(MIN_DONATION_USD, currency, resolveLang(lang), false)
+      return NextResponse.json({ error: d.amountTooLowError.replace('{amount}', min) }, { status: 400 })
     }
     if (typeof customerId !== 'string' || !customerId || typeof paymentMethodId !== 'string' || !paymentMethodId) {
       return NextResponse.json({ error: d.paymentStartError }, { status: 400 })
@@ -30,7 +35,7 @@ export async function POST(req: NextRequest) {
     await stripe.customers.update(customerId, { metadata: { lang: resolveLang(lang) } }).catch(() => {})
 
     const price = await stripe.prices.create({
-      currency: 'usd',
+      currency,
       unit_amount: Math.round(amount * 100),
       recurring: { interval: 'month' },
       product_data: { name: 'Gwags Monthly Donation' },

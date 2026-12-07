@@ -36,7 +36,6 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;')
 }
 
-const formatAmount = (cents: number) => `$${(cents / 100).toFixed(2)}`
 const formatDate = () => new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 
 /* Currency-aware money formatter (invoice amounts carry their own currency). */
@@ -219,7 +218,7 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
   const cust = customerId ? await retrieveCustomerSafe(customerId) : { email: null as string | null, name: 'Anonymous donor', lang: 'en' as const }
   const email = cust.email
   const name = paymentIntent.metadata?.donor_name || cust.name || 'Anonymous donor'
-  const amount = formatAmount(paymentIntent.amount)
+  const amount = formatMoney(paymentIntent.amount, paymentIntent.currency)
 
   if (email) {
     const { subject, html } = oneTimeThankYouEmail(cust.lang, { name, amount })
@@ -300,8 +299,8 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   const customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id
   const { email, name } = await retrieveCustomerSafe(customerId)
-  const amountCents = subscription.items.data[0]?.price.unit_amount ?? 0
-  const amount = formatAmount(amountCents)
+  const price = subscription.items.data[0]?.price
+  const amount = formatMoney(price?.unit_amount ?? 0, price?.currency ?? subscription.currency)
 
   // No donor-facing email here — they initiated the cancellation themselves.
   const internalEmail = getDonationsEmail()
@@ -326,7 +325,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   const cust = customerId ? await retrieveCustomerSafe(customerId) : { email: null as string | null, name: 'Anonymous donor', lang: 'en' as const }
   const email = invoice.customer_email || cust.email
   const name = invoice.customer_name || cust.name
-  const amount = formatAmount(invoice.amount_due)
+  const amount = formatMoney(invoice.amount_due, invoice.currency)
 
   // Current Stripe API versions don't expose a single flat failure-reason
   // field directly on the Invoice object the way older versions did via

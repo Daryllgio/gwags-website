@@ -5,7 +5,7 @@ import type { PaymentRequest as StripePaymentRequest } from '@stripe/stripe-js'
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, PaymentRequestButtonElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import Image from 'next/image'
 import { Lang, t } from '@/lib/translations'
-import { MIN_DONATION_USD } from '@/lib/donation'
+import { MIN_DONATION_USD, DONATION_CURRENCIES, DEFAULT_DONATION_CURRENCY, CURRENCY_INFO, formatDonationAmount, formatDonationWithCode, type DonationCurrency } from '@/lib/donation'
 import DonationFAQ from '@/components/DonationFAQ'
 
 const stripePublishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -401,19 +401,133 @@ function SuccessBanner({ d }: { d: typeof t['en']['donationOverlay'] }) {
    amount are identical in both places. Does NOT include the banner (see
    SuccessBanner above), so it can be independently centered within
    whatever space is available below the banner. */
-function DonationSuccessSummary({ d, amount, isMonthlySupporter = false }: { d: typeof t['en']['donationOverlay']; amount: number; isMonthlySupporter?: boolean }) {
+function DonationSuccessSummary({ d, amount, currency, lang, isMonthlySupporter = false }: { d: typeof t['en']['donationOverlay']; amount: number; currency: DonationCurrency; lang: Lang; isMonthlySupporter?: boolean }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '18px', textAlign: 'center', width: '100%' }}>
       <span className="donate-heart"><CelebrateHeartIcon size={56} /></span>
       <p className="donate-text-lg" style={{ fontWeight: 700, fontSize: '19px', color: NAVY, margin: 0 }}>{d.thankYouForSupport}</p>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
         <p className="donate-text-md" style={{ fontSize: '15px', color: NAVY, margin: 0 }}>
-          {d.youveMadeADonationPrefix}{amount.toFixed(2)}{d.youveMadeADonationSuffix}
+          {d.youveMadeADonationPrefix}{formatDonationWithCode(amount, currency, lang)}{d.youveMadeADonationSuffix}
         </p>
         {isMonthlySupporter && (
           <p className="donate-text-md" style={{ fontSize: '15px', color: NAVY, margin: 0 }}>{d.nowMonthlySupporterText}</p>
         )}
       </div>
+    </div>
+  )
+}
+
+/* Currency dropdown, sitting in the same row as the Give once / Monthly
+   toggle so it adds no height to Step 1. Same height, border and radius as
+   the toggle buttons; the menu opens below, right-aligned, over the amount
+   grid. Custom (not a native <select>) so it looks identical on every
+   browser and OS. */
+function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurrency; onChange: (c: DonationCurrency) => void; lang: Lang; label: string }) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('touchstart', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('touchstart', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div ref={wrapRef} style={{ position: 'relative', flex: '0 0 auto' }}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${label}: ${CURRENCY_INFO[value].code}`}
+        onClick={() => setOpen(o => !o)}
+        className="donate-text-md"
+        style={{
+          height: '100%',
+          minWidth: '84px',
+          padding: '10px 12px',
+          borderRadius: '6px',
+          border: `1.5px solid ${open ? SELECTED_BORDER : ORIGINAL_BORDER}`,
+          background: '#ffffff',
+          color: NAVY,
+          fontWeight: 500,
+          fontSize: '15px',
+          cursor: 'pointer',
+          fontFamily: 'inherit',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px',
+          transition: 'border-color 0.2s ease',
+        }}
+      >
+        {CURRENCY_INFO[value].code}
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
+          <path d="M1 1L5 5L9 1" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          aria-label={label}
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
+            right: 0,
+            width: '210px',
+            background: '#ffffff',
+            border: '1px solid rgba(10,17,40,0.15)',
+            borderRadius: '8px',
+            boxShadow: '0 8px 24px rgba(10,17,40,0.12)',
+            padding: '6px',
+            zIndex: 20,
+          }}
+        >
+          {DONATION_CURRENCIES.map(cur => {
+            const active = cur === value
+            return (
+              <button
+                key={cur}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => { onChange(cur); setOpen(false) }}
+                className="donate-currency-option"
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  padding: '9px 10px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: active ? SELECTED_BG : 'transparent',
+                  color: NAVY,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  textAlign: 'left',
+                }}
+              >
+                <span className="donate-text-md" style={{ fontSize: '15px', fontWeight: 600, width: '38px' }}>{CURRENCY_INFO[cur].code}</span>
+                <span className="donate-text-sm" style={{ fontSize: '14px', color: 'rgba(10,17,40,0.65)', flex: 1 }}>{CURRENCY_INFO[cur].name[lang]}</span>
+                {active && (
+                  <svg width="12" height="9" viewBox="0 0 9 7" fill="none" aria-hidden="true">
+                    <path d="M1 3.5L3.5 6L8 1" stroke={SOLID_BLUE} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
@@ -430,6 +544,8 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
   const termsFontSize = mode === 'phone' ? '14px' : '15px'
   const [step, setStep] = useState(1)
   const [frequency, setFrequency] = useState<'once' | 'monthly'>('once')
+  const [currency, setCurrency] = useState<DonationCurrency>(DEFAULT_DONATION_CURRENCY)
+  const sym = CURRENCY_INFO[currency].symbol
   const [selected, setSelected] = useState<number | null>(null)
   const [custom, setCustom] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -564,7 +680,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
     }
     const pr = stripe.paymentRequest({
       country: 'US',
-      currency: 'usd',
+      currency,
       total: { label: d.paymentRequestLabel, amount: Math.round(totalAmount * 100) },
       requestPayerName: true,
       requestPayerEmail: true,
@@ -579,7 +695,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: totalAmount, name: `${firstName} ${lastName}`.trim(), email, lang }),
+          body: JSON.stringify({ amount: totalAmount, currency, name: `${firstName} ${lastName}`.trim(), email, lang }),
         })
         const data = await res.json()
         if (!res.ok || !data.clientSecret) throw new Error(data.error || d.paymentStartError)
@@ -611,7 +727,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
       }
     })
     return () => { active = false }
-  }, [stripe, step, baseAmount, totalAmount, frequency, firstName, lastName, email, lang])
+  }, [stripe, step, baseAmount, totalAmount, frequency, currency, firstName, lastName, email, lang])
 
   /* CHANGE 1: Step 1 — must have a valid amount */
   const handleStep1Next = () => {
@@ -657,7 +773,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: totalAmount, name: `${firstName} ${lastName}`.trim(), email, lang }),
+        body: JSON.stringify({ amount: totalAmount, currency, name: `${firstName} ${lastName}`.trim(), email, lang }),
       })
       const data = await res.json()
       if (!res.ok || !data.clientSecret) throw new Error(data.error || d.paymentStartError)
@@ -703,7 +819,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
       const res = await fetch('/api/upgrade-to-monthly', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ customerId, paymentMethodId, amount, lang }),
+        body: JSON.stringify({ customerId, paymentMethodId, amount, currency, lang }),
       })
       const data = await res.json()
       if (!res.ok || !data.clientSecret) throw new Error(data.error || d.paymentStartError)
@@ -859,6 +975,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                 )}
               </button>
             ))}
+            <CurrencySelect value={currency} onChange={setCurrency} lang={lang} label={d.currencyLabel} />
           </div>
 
           {/* Amount grid */}
@@ -881,7 +998,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                   fontFamily: 'inherit',
                 }}
               >
-                ${amt.toLocaleString()}
+                {formatDonationAmount(amt, currency, lang, false)}
               </button>
             ))}
           </div>
@@ -889,7 +1006,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
           {/* Custom amount + validation */}
           <div>
             <div style={{ position: 'relative' }}>
-              <span className="donate-text-md" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: belowMinAmount ? ERR_RED : NAVY, fontSize: '15px', fontWeight: 500 }}>$</span>
+              <span className="donate-text-md" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: belowMinAmount ? ERR_RED : NAVY, fontSize: '15px', fontWeight: 500 }}>{sym}</span>
               <input
                 className="donate-text-md"
                 type="number"
@@ -955,7 +1072,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                   boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                   zIndex: 10,
                 }}>
-                  {d.minDonationNoticePrefix}<strong>{d.minDonationNoticeAmount}</strong>
+                  {d.minDonationNoticePrefix}<strong>{formatDonationAmount(MIN_DONATION_AMOUNT, currency, lang, false)}</strong>
                 </div>
               )}
             </div>
@@ -1178,7 +1295,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                         zIndex: 10,
                         boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
                       }}>
-                        {d.feeTooltipPrefix}<strong>${feeAmount.toFixed(2)}</strong>{d.feeTooltipSuffix}
+                        {d.feeTooltipPrefix}<strong>{formatDonationAmount(feeAmount, currency, lang)}</strong>{d.feeTooltipSuffix}
                       </div>
                     )}
                   </div>
@@ -1189,7 +1306,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="donate-text-md" style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>{d.totalLabel}</span>
                   <span className="donate-text-md" style={{ fontSize: '15px', fontWeight: 600, color: NAVY }}>
-                    ${totalAmount > 0 ? totalAmount.toFixed(2) : '0.00'}
+                    {formatDonationWithCode(totalAmount > 0 ? totalAmount : 0, currency, lang)}
                   </span>
                 </div>
 
@@ -1264,7 +1381,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
         {!manageMode && step === 5 && (
         <div style={{ flex: fill ? 1 : undefined, display: 'flex', flexDirection: 'column', gap: '20px', paddingRight: '2px', background: '#ffffff' }}>
           <SuccessBanner d={d} />
-          <DonationSuccessSummary d={d} amount={baseAmount} />
+          <DonationSuccessSummary d={d} amount={baseAmount} currency={currency} lang={lang} />
 
           <div style={upsellCardStyle}>
             <h4 className="donate-text-md-lg" style={{ margin: 0, fontSize: '16px', fontWeight: 700, fontFamily: 'inherit' }}>{d.becomeMonthlySupporterTitle}</h4>
@@ -1272,7 +1389,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
 
             {!showUpsellCustomInput ? (
               <div>
-                <div className="donate-amount-display" style={{ fontSize: '22px', fontWeight: 700 }}>${baseAmount.toFixed(2)}{d.usdPerMonthSuffix}</div>
+                <div className="donate-amount-display" style={{ fontSize: '22px', fontWeight: 700 }}>{formatDonationWithCode(baseAmount, currency, lang)}{d.perMonthSuffix}</div>
                 <button
                   type="button"
                   onClick={() => setShowUpsellCustomInput(true)}
@@ -1284,7 +1401,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
               </div>
             ) : (
               <div style={{ position: 'relative' }}>
-                <span className="donate-text-md" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: NAVY, fontSize: '15px', fontWeight: 500 }}>$</span>
+                <span className="donate-text-md" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: NAVY, fontSize: '15px', fontWeight: 500 }}>{sym}</span>
                 <input
                   className="donate-text-md"
                   type="number"
@@ -1324,7 +1441,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
         <div style={{ flex: fill ? 1 : undefined, display: 'flex', flexDirection: 'column', paddingRight: '2px', background: '#ffffff', minHeight: fill ? undefined : '360px' }}>
           <SuccessBanner d={d} />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 0' }}>
-            <DonationSuccessSummary d={d} amount={baseAmount} isMonthlySupporter={frequency === 'monthly' || upsellSucceeded} />
+            <DonationSuccessSummary d={d} amount={baseAmount} currency={currency} lang={lang} isMonthlySupporter={frequency === 'monthly' || upsellSucceeded} />
           </div>
           {/* paddingBottom gives the .donate-email-link::after underline
               (rendered 3px below the button, 2px tall) room to paint before
