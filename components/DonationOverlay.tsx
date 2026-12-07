@@ -4,6 +4,7 @@ import { loadStripe } from '@stripe/stripe-js'
 import type { PaymentRequest as StripePaymentRequest } from '@stripe/stripe-js'
 import { Elements, CardNumberElement, CardExpiryElement, CardCvcElement, PaymentRequestButtonElement, useStripe, useElements } from '@stripe/react-stripe-js'
 import Image from 'next/image'
+import { createPortal } from 'react-dom'
 import { Lang, t } from '@/lib/translations'
 import { MIN_DONATION_USD, DONATION_CURRENCIES, DEFAULT_DONATION_CURRENCY, CURRENCY_INFO, formatDonationAmount, formatDonationWithCode, type DonationCurrency } from '@/lib/donation'
 import DonationFAQ from '@/components/DonationFAQ'
@@ -418,18 +419,53 @@ function DonationSuccessSummary({ d, amount, currency, lang, isMonthlySupporter 
   )
 }
 
-/* Currency dropdown, sitting in the same row as the Give once / Monthly
-   toggle so it adds no height to Step 1. Same height, border and radius as
-   the toggle buttons; the menu opens below, right-aligned, over the amount
-   grid. Custom (not a native <select>) so it looks identical on every
-   browser and OS. */
+/* Currency dropdown, built into the left side of the custom amount field
+   ("CAD ▾ | $ 1000"): borderless, separated from the amount by a thin
+   divider, filling the field's full inner height. The menu opens below,
+   left-aligned with the field. Custom (not a native <select>) so it looks
+   identical on every browser and OS. */
+const CURRENCY_SEGMENT_WIDTH = 78
 function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurrency; onChange: (c: DonationCurrency) => void; lang: Lang; label: string }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  /* The donation panel clips its content (overflow:hidden, needed for the
+     step slide animation), so the menu is portaled to <body> and positioned
+     with fixed coordinates taken from the amount field. It opens below the
+     field, or above it when there isn't room below (phone / tablet, where
+     the form ends just under the field). Re-measured on scroll and resize so
+     it stays attached while the overlay scrolls. */
+  const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; maxHeight: number } | null>(null)
+  const MENU_HEIGHT = 4 * 42 + 12
+  useLayoutEffect(() => {
+    if (!open) { setPos(null); return }
+    const place = () => {
+      const field = wrapRef.current?.parentElement
+      if (!field) return
+      const r = field.getBoundingClientRect()
+      const gap = 6
+      const below = window.innerHeight - r.bottom - gap - 8
+      const above = r.top - gap - 8
+      if (below >= MENU_HEIGHT || below >= above) {
+        setPos({ left: r.left, top: r.bottom + gap, maxHeight: Math.max(below, 120) })
+      } else {
+        setPos({ left: r.left, bottom: window.innerHeight - r.top + gap, maxHeight: Math.max(above, 120) })
+      }
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open])
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent | TouchEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+      const target = e.target as Node
+      if (wrapRef.current?.contains(target) || menuRef.current?.contains(target)) return
+      setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('mousedown', onDown)
@@ -442,7 +478,7 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
     }
   }, [open])
   return (
-    <div ref={wrapRef} style={{ position: 'relative', flex: '0 0 auto' }}>
+    <div ref={wrapRef} style={{ position: 'absolute', left: '1.5px', top: '1.5px', bottom: '1.5px', width: `${CURRENCY_SEGMENT_WIDTH}px`, zIndex: 2 }}>
       <button
         type="button"
         aria-haspopup="listbox"
@@ -451,12 +487,13 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
         onClick={() => setOpen(o => !o)}
         className="donate-text-md"
         style={{
+          width: '100%',
           height: '100%',
-          minWidth: '84px',
-          padding: '10px 12px',
-          borderRadius: '6px',
-          border: `1.5px solid ${open ? SELECTED_BORDER : ORIGINAL_BORDER}`,
-          background: '#ffffff',
+          padding: '0 10px',
+          borderRadius: '5px 0 0 5px',
+          border: 'none',
+          borderRight: `1px solid ${ORIGINAL_BORDER}`,
+          background: open ? 'rgba(10,17,40,0.04)' : 'transparent',
           color: NAVY,
           fontWeight: 500,
           fontSize: '15px',
@@ -466,7 +503,7 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
           alignItems: 'center',
           justifyContent: 'center',
           gap: '6px',
-          transition: 'border-color 0.2s ease',
+          transition: 'background-color 0.2s ease',
         }}
       >
         {CURRENCY_INFO[value].code}
@@ -474,21 +511,27 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
           <path d="M1 1L5 5L9 1" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      {open && (
+      {open && pos && typeof document !== 'undefined' && createPortal(
         <div
+          ref={menuRef}
           role="listbox"
           aria-label={label}
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            right: 0,
+            position: 'fixed',
+            left: pos.left,
+            top: pos.top,
+            bottom: pos.bottom,
+            maxHeight: pos.maxHeight,
+            overflowY: 'auto',
+            boxSizing: 'border-box',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
             width: '210px',
             background: '#ffffff',
             border: '1px solid rgba(10,17,40,0.15)',
             borderRadius: '8px',
             boxShadow: '0 8px 24px rgba(10,17,40,0.12)',
             padding: '6px',
-            zIndex: 20,
+            zIndex: 100000,
           }}
         >
           {DONATION_CURRENCIES.map(cur => {
@@ -526,7 +569,8 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
               </button>
             )
           })}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
@@ -975,7 +1019,6 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                 )}
               </button>
             ))}
-            <CurrencySelect value={currency} onChange={setCurrency} lang={lang} label={d.currencyLabel} />
           </div>
 
           {/* Amount grid */}
@@ -1006,7 +1049,8 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
           {/* Custom amount + validation */}
           <div>
             <div style={{ position: 'relative' }}>
-              <span className="donate-text-md" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: belowMinAmount ? ERR_RED : NAVY, fontSize: '15px', fontWeight: 500 }}>{sym}</span>
+              <CurrencySelect value={currency} onChange={setCurrency} lang={lang} label={d.currencyLabel} />
+              <span className="donate-text-md" style={{ position: 'absolute', left: `${CURRENCY_SEGMENT_WIDTH + 14}px`, top: '50%', transform: 'translateY(-50%)', color: belowMinAmount ? ERR_RED : NAVY, fontSize: '15px', fontWeight: 500, pointerEvents: 'none' }}>{sym}</span>
               <input
                 className="donate-text-md"
                 type="number"
@@ -1016,7 +1060,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
                 onChange={e => { setCustom(e.target.value); setSelected(null); setAmountError(false) }}
                 style={{
                   ...inputStyle,
-                  paddingLeft: '28px',
+                  paddingLeft: `${CURRENCY_SEGMENT_WIDTH + 30}px`,
                   paddingRight: belowMinAmount ? '38px' : undefined,
                   color: belowMinAmount ? ERR_RED : NAVY,
                   border: `1.5px solid ${(amountError || belowMinAmount) ? ERR_RED : ORIGINAL_BORDER}`,
