@@ -123,6 +123,10 @@ export default function SearchableDropdown({
 
   return (
     <div ref={ref} className="sdd-wrap">
+      {/* Anchor: the menu is positioned against the trigger only, so a
+          conditional field rendered below (belowTrigger) never pushes it down;
+          the open menu overlays that field instead. */}
+      <div className="sdd-anchor">
       {showInput ? (
         <input
           id={id}
@@ -157,7 +161,6 @@ export default function SearchableDropdown({
           {value ? labelOf(value) : <span className="sdd-placeholder">{placeholder}</span>}
         </div>
       )}
-      {belowTrigger}
       <div id={listboxId} className={`sdd-menu${open ? ' sdd-menu-open' : ''}`} role="listbox">
         {filtered.length === 0 ? (
           <div className="sdd-empty">{noMatchesText}</div>
@@ -176,6 +179,8 @@ export default function SearchableDropdown({
           ))
         )}
       </div>
+      </div>
+      {belowTrigger}
     </div>
   )
 }

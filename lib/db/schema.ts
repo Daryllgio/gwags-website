@@ -156,7 +156,10 @@ export const volunteerSubmissions = pgTable('volunteer_submissions', {
   submissionId: uuid('submission_id').primaryKey().references(() => submissions.id, { onDelete: 'cascade' }),
   firstName: text('first_name').notNull(),
   lastName: text('last_name').notNull(),
-  dateOfBirth: date('date_of_birth').notNull(),
+  // Nullable: the form no longer asks for a date of birth (replaced by the
+  // 18+ confirmation below). Kept for submissions made before that change.
+  dateOfBirth: date('date_of_birth'),
+  ageConfirmed: boolean('age_confirmed').notNull().default(false),
   gender: text('gender').notNull(),
   email: text('email').notNull(),
   phone: text('phone').notNull(),

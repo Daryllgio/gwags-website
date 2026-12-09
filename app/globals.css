@@ -5088,3 +5088,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 @media (hover: hover) {
   .donate-currency-option[aria-selected="false"]:hover { background: rgba(10,17,40,0.05) !important; }
 }
+
+/* Dropdown anchor: menu positions against the trigger, not the whole wrapper,
+   so conditional fields below a dropdown never push its menu down. */
+.sdd-anchor { position: relative; width: 100%; }

@@ -44,12 +44,14 @@ export const YEAR_OF_STUDY_LABELS_FR: Record<string, string> = {
   '5th Year or above': '5e année ou plus',
 }
 
-export const SCHOLARS_REFERRAL = ['Social media', 'Your university', 'Friend or family', 'Gwags website', 'Other']
+export const SCHOLARS_REFERRAL = ['Social media', 'University', 'Friend or family', 'Gwags website', 'Other']
 
 export const SCHOLARS_REFERRAL_LABELS_FR: Record<string, string> = {
   'Social media': 'Réseaux sociaux',
-  'Your university': 'Votre université',
-  'Friend or family': 'Ami ou famille',
+  'University': 'Université',
+  // Legacy value from before the options were shortened; kept so older drafts still display in French.
+  'Your university': 'Université',
+  'Friend or family': 'Amis ou famille',
   'Gwags website': 'Site web de Gwags',
   'Other': 'Autre',
 }
@@ -107,7 +109,7 @@ export const VOLUNTEER_REFERRAL = ['Social media', 'University', 'Friend or fami
 export const VOLUNTEER_REFERRAL_LABELS_FR: Record<string, string> = {
   'Social media': 'Réseaux sociaux',
   'University': 'Université',
-  'Friend or family': 'Proche',
+  'Friend or family': 'Amis ou famille',
   'Gwags website': 'Site web de Gwags',
   'Partner organization': 'Organisation partenaire',
   'Other': 'Autre',
@@ -117,49 +119,49 @@ export const VOLUNTEER_REFERRAL_LABELS_FR: Record<string, string> = {
 // French label), with "Other" pinned last so its reveal-a-text-field
 // behavior reads naturally at the bottom of the list.
 export const VOLUNTEER_SKILLS = [
-  'Accounting and Financial Management', 'Administrative Support', 'Community Health Education',
-  'Content Creation and Copywriting', 'Data Collection and Analysis', 'Event Planning and Coordination',
-  'Fundraising', 'Grant Writing', 'Graphic Design', 'Healthcare Services', 'Human Resources',
-  'Legal Research', 'Partnership Development', 'Photography', 'Policy Research and Analysis',
-  'Program Coordination', 'Public Relations and Media Outreach', 'Report Writing',
-  'Social Media Management', 'Translation and Interpretation', 'UX/UI Design',
-  'Video Production and Editing', 'Web Development', 'Workshop Facilitation', 'Other',
+  'Accounting and Financial Management', 'Administrative Management', 'Community Health Education',
+  'Content Creation and Copywriting', 'Data Collection and Analysis',
+  'Event Planning and Coordination', 'Fundraising', 'Grant Writing', 'Graphic Design',
+  'Human Resources', 'Legal Research', 'Partnership Development', 'Photography',
+  'Policy Research and Analysis', 'Project Management', 'Public Relations and Media Outreach',
+  'Report Writing', 'Social Media Management', 'UX/UI Design', 'Video Production and Editing',
+  'Web Development', 'Workshop Facilitation', 'Other',
 ]
 
 export const VOLUNTEER_SKILL_LABELS_FR: Record<string, string> = {
   'Accounting and Financial Management': 'Comptabilité et gestion financière',
-  'Administrative Support': 'Soutien administratif',
-  'Community Health Education': 'Éducation communautaire en santé',
+  'Administrative Management': 'Gestion administrative',
+  'Community Health Education': 'Éducation à la santé communautaire',
   'Content Creation and Copywriting': 'Création de contenu et rédaction',
   'Data Collection and Analysis': 'Collecte et analyse de données',
-  'Event Planning and Coordination': "Planification et coordination d'événements",
+  'Event Planning and Coordination': "Organisation et coordination d'événements",
   'Fundraising': 'Collecte de fonds',
   'Grant Writing': 'Rédaction de demandes de subvention',
-  'Graphic Design': 'Design graphique',
-  'Healthcare Services': 'Services de santé',
+  'Graphic Design': 'Graphisme',
   'Human Resources': 'Ressources humaines',
   'Legal Research': 'Recherche juridique',
   'Partnership Development': 'Développement de partenariats',
   'Photography': 'Photographie',
   'Policy Research and Analysis': 'Recherche et analyse de politiques publiques',
-  'Program Coordination': 'Coordination de programmes',
-  'Public Relations and Media Outreach': 'Relations publiques et relations avec les médias',
+  'Project Management': 'Gestion de projet',
+  'Public Relations and Media Outreach': 'Relations publiques et médias',
   'Report Writing': 'Rédaction de rapports',
   'Social Media Management': 'Gestion des réseaux sociaux',
-  'Translation and Interpretation': 'Traduction et interprétation',
-  'UX/UI Design': 'Conception UX/UI',
+  'UX/UI Design': 'Design UX/UI',
   'Video Production and Editing': 'Production et montage vidéo',
   'Web Development': 'Développement web',
   'Workshop Facilitation': "Animation d'ateliers",
   'Other': 'Autre',
 }
 
-export const RESEARCH_REFERRAL = ['Social media', 'My university', 'Friend or family', 'Gwags website', 'Professor or instructor', 'Other']
+export const RESEARCH_REFERRAL = ['Social media', 'University', 'Friend or family', 'Gwags website', 'Professor or instructor', 'Other']
 
 export const RESEARCH_REFERRAL_LABELS_FR: Record<string, string> = {
   'Social media': 'Réseaux sociaux',
-  'My university': 'Mon université',
-  'Friend or family': 'Ami(e) ou famille',
+  'University': 'Université',
+  // Legacy value from before the options were shortened; kept so older drafts still display in French.
+  'My university': 'Université',
+  'Friend or family': 'Amis ou famille',
   'Gwags website': 'Site web de Gwags',
   'Professor or instructor': 'Professeur ou enseignant',
   'Other': 'Autre',

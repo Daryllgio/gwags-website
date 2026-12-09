@@ -7,7 +7,6 @@ import Footer from '@/components/Footer'
 import SearchableDropdown from '@/components/SearchableDropdown'
 import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import RegionStateField from '@/components/RegionStateField'
-import DateField from '@/components/DateField'
 import CountryCodeField from '@/components/CountryCodeField'
 import FileUploadField from '@/components/FileUploadField'
 import { COUNTRIES, COUNTRY_LABELS_FR } from '@/lib/countries'
@@ -18,7 +17,7 @@ import {
   VOLUNTEER_REFERRAL, VOLUNTEER_REFERRAL_LABELS_FR,
   VOLUNTEER_SKILLS, VOLUNTEER_SKILL_LABELS_FR,
 } from '@/lib/formOptions'
-import { VOLUNTEER_LANGUAGES } from '@/lib/languages'
+import { VOLUNTEER_LANGUAGE_LABELS_FR, volunteerLanguageOptions } from '@/lib/languages'
 import { getDialCode } from '@/lib/locations'
 
 const NAVY = '#0A1128'
@@ -37,7 +36,7 @@ export default function VolunteerApplicationPage() {
     availability: '', referral: '', referralOther: '', skillsOther: '', honeypot: '',
   })
   const [idempotencyKey] = useState(() => crypto.randomUUID())
-  const [dateOfBirth, setDateOfBirth] = useState('')
+  const [ageConfirmed, setAgeConfirmed] = useState(false)
   const [languages, setLanguages] = useState<string[]>([])
   const [skills, setSkills] = useState<string[]>([])
   const [cv, setCv] = useState<File | null>(null)
@@ -58,6 +57,16 @@ export default function VolunteerApplicationPage() {
   const availabilityLabels = lang === 'fr' ? VOLUNTEER_AVAILABILITY_LABELS_FR : undefined
   const referralLabels = lang === 'fr' ? VOLUNTEER_REFERRAL_LABELS_FR : undefined
   const skillLabels = lang === 'fr' ? VOLUNTEER_SKILL_LABELS_FR : undefined
+  // Skills are stored in English; on the French form, sort by the French label
+  // so the list reads alphabetically. "Other" stays last.
+  const skillOptions = lang === 'fr'
+    ? [
+        ...VOLUNTEER_SKILLS.filter(k => k !== 'Other')
+          .sort((a, b) => (VOLUNTEER_SKILL_LABELS_FR[a] ?? a).localeCompare(VOLUNTEER_SKILL_LABELS_FR[b] ?? b, 'fr')),
+        'Other',
+      ]
+    : VOLUNTEER_SKILLS
+  const languageLabels = lang === 'fr' ? VOLUNTEER_LANGUAGE_LABELS_FR : undefined
 
   // Label for the single conditional field shown below Current Status —
   // depends on which status is selected; no field at all for Unemployed.
@@ -72,7 +81,7 @@ export default function VolunteerApplicationPage() {
     if (submittingRef.current) return
 
     const nextErrors: Record<string, boolean> = {}
-    if (!dateOfBirth) nextErrors.dateOfBirth = true
+    if (!ageConfirmed) nextErrors.ageConfirmed = true
     if (!form.gender) nextErrors.gender = true
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) nextErrors.email = true
     if (!form.country) nextErrors.country = true
@@ -98,7 +107,7 @@ export default function VolunteerApplicationPage() {
       fd.set('phone', `${getDialCode(form.phoneCountry)} ${form.phone}`.trim())
       fd.append('lang', lang)
       fd.append('idempotencyKey', idempotencyKey)
-      fd.append('dateOfBirth', dateOfBirth)
+      fd.append('ageConfirmed', 'true')
       fd.append('languages', JSON.stringify(languages))
       fd.append('skills', JSON.stringify(skills))
       if (cv) fd.append('cv', cv)
@@ -112,7 +121,7 @@ export default function VolunteerApplicationPage() {
         currentStatus: '', fieldOrProfession: '',
         availability: '', referral: '', referralOther: '', skillsOther: '', honeypot: '',
       })
-      setDateOfBirth('')
+      setAgeConfirmed(false)
       setLanguages([])
       setSkills([])
       setCv(null)
@@ -155,31 +164,20 @@ export default function VolunteerApplicationPage() {
                 </div>
               </div>
 
-              <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div className="form-field">
-                  <label className="form-label">{p.labels.dateOfBirth} <span>*</span></label>
-                  <DateField
-                    value={dateOfBirth}
-                    onChange={v => { setDateOfBirth(v); clearErr('dateOfBirth') }}
-                    lang={lang}
-                    error={err('dateOfBirth')}
-                    placeholder={c.datePlaceholder}
-                  />
-                </div>
-                <div className="form-field">
-                  <label className="form-label">{p.labels.gender} <span>*</span></label>
-                  <SearchableDropdown
-                    searchable={false}
-                    options={VOLUNTEER_GENDER}
-                    value={form.gender}
-                    onChange={v => { setForm(prev => ({ ...prev, gender: v })); clearErr('gender') }}
-                    error={err('gender')}
-                    labels={genderLabels}
-                    placeholder={p.genderPlaceholder}
-                    noMatchesText={c.noMatches}
-                  />
-                </div>
+              <div className="form-field">
+                <label className="form-label">{p.labels.gender} <span>*</span></label>
+                <SearchableDropdown
+                  searchable={false}
+                  options={VOLUNTEER_GENDER}
+                  value={form.gender}
+                  onChange={v => { setForm(prev => ({ ...prev, gender: v })); clearErr('gender') }}
+                  error={err('gender')}
+                  labels={genderLabels}
+                  placeholder={p.genderPlaceholder}
+                  noMatchesText={c.noMatches}
+                />
               </div>
+
 
               <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div className="form-field">
@@ -270,7 +268,7 @@ export default function VolunteerApplicationPage() {
                   placeholder={p.statusPlaceholder}
                   noMatchesText={c.noMatches}
                   belowTrigger={form.currentStatus && form.currentStatus !== 'Unemployed' && (
-                    <div style={{ marginTop: '10px' }}>
+                    <div style={{ marginTop: '24px' }}>
                       <label className="form-label">{conditionalStatusLabel} <span>*</span></label>
                       <input
                         required
@@ -287,13 +285,14 @@ export default function VolunteerApplicationPage() {
 
               <div className="form-field">
                 <label className="form-label">{p.labels.languages} <span>*</span></label>
-                <p className="form-select-hint">{p.multiSelectHint}</p>
+                <p className="form-select-hint">{p.languagesHint}</p>
                 <MultiSelectDropdown
                   searchable
-                  options={VOLUNTEER_LANGUAGES}
+                  options={volunteerLanguageOptions(lang)}
                   values={languages}
                   onChange={v => { setLanguages(v); clearErr('languages') }}
                   error={err('languages')}
+                  labels={languageLabels}
                   placeholder={c.selectPlaceholder}
                   searchPlaceholder={p.languagesSearchPlaceholder}
                   noMatchesText={c.noMatches}
@@ -309,10 +308,10 @@ export default function VolunteerApplicationPage() {
 
               <div className="form-field">
                 <label className="form-label">{p.labels.skills} <span>*</span></label>
-                <p className="form-select-hint">{p.multiSelectHint}</p>
+                <p className="form-select-hint">{p.skillsHint}</p>
                 <MultiSelectDropdown
                   searchable
-                  options={VOLUNTEER_SKILLS}
+                  options={skillOptions}
                   values={skills}
                   onChange={v => {
                     setSkills(v)
@@ -326,7 +325,7 @@ export default function VolunteerApplicationPage() {
                   noMatchesText={c.noMatches}
                   removeLabel={c.remove}
                   belowTrigger={skills.includes('Other') && (
-                    <div style={{ marginTop: '10px' }}>
+                    <div style={{ marginTop: '24px' }}>
                       <input
                         required
                         className="form-input"
@@ -396,7 +395,7 @@ export default function VolunteerApplicationPage() {
                   placeholder={c.selectPlaceholder}
                   noMatchesText={c.noMatches}
                   belowTrigger={form.referral === 'Other' && (
-                    <div style={{ marginTop: '10px' }}>
+                    <div style={{ marginTop: '24px' }}>
                       <input
                         required
                         className="form-input"
@@ -412,6 +411,20 @@ export default function VolunteerApplicationPage() {
                 {err('referral') && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '4px 0 0' }}>{p.referralRequired}</p>}
               </div>
             </div>
+
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+              <input
+                type="checkbox"
+                id="age-confirm"
+                checked={ageConfirmed}
+                onChange={e => { setAgeConfirmed(e.target.checked); if (e.target.checked) clearErr('ageConfirmed') }}
+                style={{ marginTop: '3px', accentColor: '#0A1128', width: '16px', height: '16px', cursor: 'pointer' }}
+              />
+              <label htmlFor="age-confirm" className="form-label" style={{ cursor: 'pointer', fontWeight: 400 }}>
+                {p.ageConfirmLabel} <span>*</span>
+              </label>
+            </div>
+            {err('ageConfirmed') && <p className="form-field-error" style={{ color: '#c0392b', fontSize: '13px', margin: '-16px 0 0' }}>{p.ageConfirmRequired}</p>}
 
             {status === 'error' && (
               <p className="form-error-msg" style={{ color: '#c0392b', fontSize: '15px', margin: 0 }}>{p.error}</p>

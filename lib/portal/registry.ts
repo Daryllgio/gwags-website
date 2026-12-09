@@ -11,7 +11,8 @@ import type { NetworkAnswers, PortalProgram, ScholarsAnswers } from './programs'
 
 export const PROGRAM_CONFIG: Record<PortalProgram, { isOpen: () => boolean; name: { en: string; fr: string }; uploadFormType: string }> = {
   scholars: { isOpen: isScholarsApplicationOpen, name: { en: 'Gwags Scholars Program application', fr: 'candidature au programme Gwags Scholars' }, uploadFormType: 'scholars-application' },
-  network: { isOpen: () => true, name: { en: 'Gwags Network application', fr: 'demande d’adhésion au Réseau Gwags' }, uploadFormType: 'network-affiliation' },
+  // Network now uses the one-page form at /network/join (it's an intake form, not a selective application), so its portal endpoints are closed.
+  network: { isOpen: () => false, name: { en: 'Gwags Network application', fr: 'demande d’adhésion au Réseau Gwags' }, uploadFormType: 'network-affiliation' },
 }
 
 const docInput = (category: string, d: { blobPathname: string; originalFilename: string; mimeType: string; fileSize: number }): DocumentInput =>

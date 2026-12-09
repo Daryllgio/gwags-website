@@ -111,6 +111,10 @@ export default function MultiSelectDropdown({
 
   return (
     <div ref={ref} className="msd-wrap">
+      {/* Anchor: the menu is positioned against the trigger only, so a
+          conditional field rendered below (belowTrigger) never pushes it down;
+          the open menu overlays that field instead. */}
+      <div className="sdd-anchor">
       {showInput ? (
         <input
           id={id}
@@ -162,7 +166,6 @@ export default function MultiSelectDropdown({
           )}
         </div>
       )}
-      {belowTrigger}
       <div id={listboxId} className={`sdd-menu${open ? ' sdd-menu-open' : ''}`} role="listbox" aria-multiselectable="true">
         {filtered.length === 0 ? (
           <div className="sdd-empty">{noMatchesText}</div>
@@ -182,6 +185,8 @@ export default function MultiSelectDropdown({
           ))
         )}
       </div>
+      </div>
+      {belowTrigger}
     </div>
   )
 }

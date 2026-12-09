@@ -158,6 +158,12 @@ function emailShell(bodyHtml: string): string {
   `.trim()
 }
 
+/* DISABLED — donor-facing emails (one-time thank-you, monthly payment
+   confirmation, payment-failed notice) are switched off until they are
+   polished, same as the form confirmation emails. Notifications to the Gwags
+   donations inbox still go out. Set to true to turn donor emails back on. */
+const DONOR_EMAILS_ENABLED = false
+
 async function sendMail(to: string, subject: string, bodyHtml: string, fromName: string) {
   const resend = getResendClient()
   const { error } = await resend.emails.send({
@@ -220,7 +226,7 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
   const name = paymentIntent.metadata?.donor_name || cust.name || 'Anonymous donor'
   const amount = formatMoney(paymentIntent.amount, paymentIntent.currency)
 
-  if (email) {
+  if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = oneTimeThankYouEmail(cust.lang, { name, amount })
     await sendMail(email, subject, html, 'Gwags Global Impact Institution')
       .catch(err => console.error('webhook: failed to send donor thank-you email:', err))
@@ -265,9 +271,9 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const name = invoice.customer_name || cust.name
   const amount = formatMoney(invoice.amount_paid, invoice.currency)
   const reference = invoice.number || invoice.id // internal notification only
-  const portalUrl = customerId ? await getPortalUrl(customerId) : null
+  const portalUrl = DONOR_EMAILS_ENABLED && customerId ? await getPortalUrl(customerId) : null
 
-  if (email) {
+  if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = monthlyPaymentEmail(lang, { amount, isInitial, portalUrl, name })
     await sendMail(email, subject, html, 'Gwags Global Impact Institution')
       .catch(err => console.error('webhook: failed to send monthly payment confirmation email:', err))
@@ -336,9 +342,9 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
     (invoice as unknown as { last_finalization_error?: { message?: string } }).last_finalization_error?.message
     || 'No specific failure reason was provided by Stripe.'
 
-  const portalUrl = customerId ? await getPortalUrl(customerId) : null
+  const portalUrl = DONOR_EMAILS_ENABLED && customerId ? await getPortalUrl(customerId) : null
 
-  if (email) {
+  if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = paymentFailedEmail(cust.lang, { name, portalUrl })
     await sendMail(email, subject, html, 'Gwags Global Impact Institution')
       .catch(err => console.error('webhook: failed to send payment-failed email:', err))

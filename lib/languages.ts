@@ -1,17 +1,152 @@
-import ISO6391 from 'iso-639-1'
+/* Language list for the volunteer form's "Languages" multi-select: the
+   official languages of sovereign states, plus major regional lingua francas
+   (Wolof, Hausa, Lingala, Fulfulde). English and French are pinned at the
+   top and "Other" at the bottom. Values are stored in English; the French
+   form shows VOLUNTEER_LANGUAGE_LABELS_FR, sorted by the French name. */
 
-/* Language option list for the volunteer form's "Languages spoken"
-   multi-select. Built from the iso-639-1 package so the full ISO 639-1 set
-   stays in sync with the package rather than a hand-maintained copy. Values
-   stored in form state / submitted to the API are the English language names
-   (the package's canonical `getName` output), matching how every other form
-   option list stores an English canonical string. The package provides only
-   English names, so the same label is shown in both languages. */
+export const VOLUNTEER_LANGUAGES: string[] = [
+  'English', 'French',
+  'Afrikaans', 'Albanian', 'Amharic', 'Arabic', 'Armenian', 'Aymara', 'Azerbaijani',
+  'Belarusian', 'Bengali', 'Bosnian', 'Bulgarian', 'Burmese',
+  'Cantonese', 'Catalan', 'Chichewa', 'Croatian', 'Czech',
+  'Danish', 'Dhivehi', 'Dutch', 'Dzongkha',
+  'Estonian',
+  'Fijian', 'Filipino', 'Finnish', 'Fulfulde',
+  'Georgian', 'German', 'Greek', 'Guarani', 'Gujarati',
+  'Haitian Creole', 'Hausa', 'Hebrew', 'Hindi', 'Hungarian',
+  'Icelandic', 'Indonesian', 'Irish', 'Italian',
+  'Japanese',
+  'Kazakh', 'Khmer', 'Kinyarwanda', 'Kirundi', 'Korean', 'Kurdish', 'Kyrgyz',
+  'Lao', 'Latvian', 'Lingala', 'Lithuanian', 'Luxembourgish',
+  'Macedonian', 'Malagasy', 'Malay', 'Malayalam', 'Maltese', 'Mandarin', 'Marathi', 'Mongolian',
+  'Nepali', 'Norwegian',
+  'Pashto', 'Persian', 'Polish', 'Portuguese', 'Punjabi',
+  'Quechua',
+  'Romanian', 'Russian',
+  'Samoan', 'Sango', 'Serbian', 'Sesotho', 'Sinhala', 'Slovak', 'Slovenian', 'Somali', 'Spanish', 'Swahili', 'Swati', 'Swedish',
+  'Tajik', 'Tamil', 'Telugu', 'Tetum', 'Thai', 'Tigrinya', 'Tok Pisin', 'Tongan', 'Tswana', 'Turkish', 'Turkmen',
+  'Ukrainian', 'Urdu', 'Uzbek',
+  'Vietnamese',
+  'Wolof',
+  'Zulu',
+  'Other',
+]
 
-const PINNED = ['English', 'French']
+export const VOLUNTEER_LANGUAGE_LABELS_FR: Record<string, string> = {
+  'English': 'Anglais',
+  'French': 'Français',
+  'Afrikaans': 'Afrikaans',
+  'Albanian': 'Albanais',
+  'Amharic': 'Amharique',
+  'Arabic': 'Arabe',
+  'Armenian': 'Arménien',
+  'Aymara': 'Aymara',
+  'Azerbaijani': 'Azerbaïdjanais',
+  'Belarusian': 'Biélorusse',
+  'Bengali': 'Bengali',
+  'Bosnian': 'Bosniaque',
+  'Bulgarian': 'Bulgare',
+  'Burmese': 'Birman',
+  'Cantonese': 'Cantonais',
+  'Catalan': 'Catalan',
+  'Chichewa': 'Chichewa',
+  'Croatian': 'Croate',
+  'Czech': 'Tchèque',
+  'Danish': 'Danois',
+  'Dhivehi': 'Divehi',
+  'Dutch': 'Néerlandais',
+  'Dzongkha': 'Dzongkha',
+  'Estonian': 'Estonien',
+  'Fijian': 'Fidjien',
+  'Filipino': 'Filipino',
+  'Finnish': 'Finnois',
+  'Fulfulde': 'Peul',
+  'Georgian': 'Géorgien',
+  'German': 'Allemand',
+  'Greek': 'Grec',
+  'Guarani': 'Guarani',
+  'Gujarati': 'Gujarati',
+  'Haitian Creole': 'Créole haïtien',
+  'Hausa': 'Haoussa',
+  'Hebrew': 'Hébreu',
+  'Hindi': 'Hindi',
+  'Hungarian': 'Hongrois',
+  'Icelandic': 'Islandais',
+  'Indonesian': 'Indonésien',
+  'Irish': 'Irlandais',
+  'Italian': 'Italien',
+  'Japanese': 'Japonais',
+  'Kazakh': 'Kazakh',
+  'Khmer': 'Khmer',
+  'Kinyarwanda': 'Kinyarwanda',
+  'Kirundi': 'Kirundi',
+  'Korean': 'Coréen',
+  'Kurdish': 'Kurde',
+  'Kyrgyz': 'Kirghiz',
+  'Lao': 'Lao',
+  'Latvian': 'Letton',
+  'Lingala': 'Lingala',
+  'Lithuanian': 'Lituanien',
+  'Luxembourgish': 'Luxembourgeois',
+  'Macedonian': 'Macédonien',
+  'Malagasy': 'Malgache',
+  'Malay': 'Malais',
+  'Malayalam': 'Malayalam',
+  'Maltese': 'Maltais',
+  'Mandarin': 'Mandarin',
+  'Marathi': 'Marathi',
+  'Mongolian': 'Mongol',
+  'Nepali': 'Népalais',
+  'Norwegian': 'Norvégien',
+  'Pashto': 'Pachto',
+  'Persian': 'Persan',
+  'Polish': 'Polonais',
+  'Portuguese': 'Portugais',
+  'Punjabi': 'Pendjabi',
+  'Quechua': 'Quechua',
+  'Romanian': 'Roumain',
+  'Russian': 'Russe',
+  'Samoan': 'Samoan',
+  'Sango': 'Sango',
+  'Serbian': 'Serbe',
+  'Sesotho': 'Sesotho',
+  'Sinhala': 'Cingalais',
+  'Slovak': 'Slovaque',
+  'Slovenian': 'Slovène',
+  'Somali': 'Somali',
+  'Spanish': 'Espagnol',
+  'Swahili': 'Swahili',
+  'Swati': 'Swati',
+  'Swedish': 'Suédois',
+  'Tajik': 'Tadjik',
+  'Tamil': 'Tamoul',
+  'Telugu': 'Télougou',
+  'Tetum': 'Tétoum',
+  'Thai': 'Thaï',
+  'Tigrinya': 'Tigrinya',
+  'Tok Pisin': 'Tok Pisin',
+  'Tongan': 'Tongien',
+  'Tswana': 'Tswana',
+  'Turkish': 'Turc',
+  'Turkmen': 'Turkmène',
+  'Ukrainian': 'Ukrainien',
+  'Urdu': 'Ourdou',
+  'Uzbek': 'Ouzbek',
+  'Vietnamese': 'Vietnamien',
+  'Wolof': 'Wolof',
+  'Zulu': 'Zoulou',
+  'Other': 'Autre',
+}
 
-export const VOLUNTEER_LANGUAGES: string[] = (() => {
-  const all = ISO6391.getAllNames().slice().sort((a, b) => a.localeCompare(b))
-  const rest = all.filter(name => !PINNED.includes(name))
-  return [...PINNED, ...rest]
-})()
+/** The option list in display order for a language: English and French
+   first, the rest alphabetical by the name shown, "Other" last. */
+export function volunteerLanguageOptions(lang: 'en' | 'fr'): string[] {
+  const pinned = ['English', 'French']
+  const rest = VOLUNTEER_LANGUAGES.filter(l => !pinned.includes(l) && l !== 'Other')
+  if (lang === 'fr') {
+    const label = (l: string) => VOLUNTEER_LANGUAGE_LABELS_FR[l] ?? l
+    rest.sort((a, b) => label(a).localeCompare(label(b), 'fr'))
+    return ['French', 'English', ...rest, 'Other']
+  }
+  return [...pinned, ...rest, 'Other']
+}

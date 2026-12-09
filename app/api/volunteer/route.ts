@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     // const lang = formData.get('lang') === 'fr' ? 'fr' : 'en'
     const firstName = cleanText(formData.get('firstName'), 100)
     const lastName = cleanText(formData.get('lastName'), 100)
-    const dateOfBirth = cleanText(formData.get('dateOfBirth'), 10)
+    const ageConfirmed = formData.get('ageConfirmed') === 'true'
     const gender = cleanText(formData.get('gender'), 50)
     const email = cleanText(formData.get('email'), 200)
     const phone = cleanText(formData.get('phone'), 40)
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
     // (Field of Study / Job Title / Occupation / Please Specify) — required
     // for every status except Unemployed, which has no conditional field.
     if (
-      !firstName || !lastName || !dateOfBirth || !gender || !email || !phone ||
+      !firstName || !lastName || !ageConfirmed || !gender || !email || !phone ||
       !country || !region || !city || !currentStatus ||
       (currentStatus !== 'Unemployed' && !fieldOrProfession) ||
       languages.length === 0 || skills.length === 0 || !availability || !referral
@@ -84,9 +84,6 @@ export async function POST(req: NextRequest) {
     }
     if (!isValidEmail(email)) {
       return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
-      return NextResponse.json({ error: 'Invalid date of birth' }, { status: 400 })
     }
 
     // Idempotency check happens before any upload, so a retried/duplicated
@@ -128,7 +125,7 @@ export async function POST(req: NextRequest) {
           await tx.insert(volunteerSubmissions).values({
             submissionId,
             firstName, lastName,
-            dateOfBirth,
+            ageConfirmed,
             gender, email, phone,
             country, region, city,
             currentStatus,
@@ -185,7 +182,7 @@ export async function POST(req: NextRequest) {
 
 Reference: ${result.referenceId}
 Name: ${firstName} ${lastName}
-Date of birth: ${dateOfBirth}
+Confirmed 18 or older: Yes
 Gender: ${gender}
 Email: ${email}
 Phone: ${phone}
@@ -195,7 +192,7 @@ City: ${city}
 
 Current status: ${currentStatus}${conditionalFieldLabel ? `
 ${conditionalFieldLabel}: ${fieldOrProfession}` : ''}
-Languages spoken: ${languagesDisplay}
+Languages: ${languagesDisplay}
 
 Skills: ${skillsDisplay}
 Availability per week: ${availability}
@@ -213,7 +210,7 @@ Submitted: ${timestamp}`,
 <h2>Gwags Volunteer Application</h2>
 <p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
 <p><strong>Name:</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
-<p><strong>Date of birth:</strong> ${escapeHtml(dateOfBirth)}</p>
+<p><strong>Confirmed 18 or older:</strong> Yes</p>
 <p><strong>Gender:</strong> ${escapeHtml(gender)}</p>
 <p><strong>Email:</strong> ${escapeHtml(email)}</p>
 <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
@@ -223,7 +220,7 @@ Submitted: ${timestamp}`,
 <hr />
 <p><strong>Current status:</strong> ${escapeHtml(currentStatus)}</p>
 ${conditionalFieldLabel ? `<p><strong>${escapeHtml(conditionalFieldLabel)}:</strong> ${escapeHtml(fieldOrProfession)}</p>` : ''}
-<p><strong>Languages spoken:</strong> ${escapeHtml(languagesDisplay)}</p>
+<p><strong>Languages:</strong> ${escapeHtml(languagesDisplay)}</p>
 <hr />
 <p><strong>Skills:</strong> ${escapeHtml(skillsDisplay)}</p>
 <p><strong>Availability per week:</strong> ${escapeHtml(availability)}</p>
