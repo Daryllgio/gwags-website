@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/components/LocaleLink'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { useLang } from '@/lib/useLang'
@@ -69,13 +70,13 @@ function PersonCard({ name, role, bio, href, showBio = true, showLink = true, li
 
       {/* View profile */}
       {showLink && href && (
-        <a
+        <Link
           href={href}
           className="mt-3 inline-block view-profile-link"
           style={{ color: NAVY, fontSize: '15px', fontWeight: 500, textDecoration: 'none' }}
         >
           {lang === 'fr' ? 'Voir le profil' : 'View profile'}
-        </a>
+        </Link>
       )}
     </div>
   )

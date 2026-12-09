@@ -10,6 +10,7 @@ import { verifySessionToken, RESEARCH_SESSION_COOKIE } from '@/lib/researchSessi
 import { upsertRecommender, setRecommenderToken } from '@/lib/db/researchRecommenders'
 import { createRecommenderToken } from '@/lib/researchRecommenderToken'
 import type { ResearchAnswers } from '@/lib/research/steps'
+import { localizePath } from '@/lib/i18n'
 
 export const runtime = 'nodejs'
 
@@ -47,7 +48,8 @@ export async function POST(req: NextRequest) {
   const applicantName = [info?.firstName, info?.lastName].filter(Boolean).join(' ') || draft.email
 
   const base = process.env.SITE_URL || req.nextUrl.origin
-  const link = `${base}/apply/research/recommend?token=${encodeURIComponent(token)}`
+  // The link opens in the applicant's language; the page has its own EN/FR switch.
+  const link = `${base}${localizePath(`/apply/research/recommend?token=${encodeURIComponent(token)}`, lang)}`
 
   const subject = lang === 'fr'
     ? `Demande de lettre de recommandation — ${applicantName}`

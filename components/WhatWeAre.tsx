@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import { Lang, t } from '@/lib/translations'
 
 interface WhatWeAreProps {

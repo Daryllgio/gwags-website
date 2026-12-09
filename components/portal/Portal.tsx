@@ -2,6 +2,7 @@
 /* Shared building blocks for the gated application portals (Research, Scholars,
    Network). Each program page owns its own steps and data; these components
    own the look and the sign-in flow so every portal behaves the same way. */
+import Link from '@/components/LocaleLink'
 import { useEffect, useState } from 'react'
 import { localizeError } from '@/lib/portal/errors'
 
@@ -121,7 +122,7 @@ export function PortalSidebar({ programName, steps, currentStep, active, onSelec
         <div className="arc-sidebar-bottom">
           <span className="arc-sidebar-res-heading">{resourcesLabel}</span>
           {/* New tab, so reading the program page never leaves the application. */}
-          {resources.map(r => <a key={r.href} href={r.href} target="_blank" rel="noopener noreferrer" className="arc-sidebar-res-link">{r.label}</a>)}
+          {resources.map(r => <Link key={r.href} href={r.href} target="_blank" rel="noopener noreferrer" className="arc-sidebar-res-link">{r.label}</Link>)}
         </div>
       )}
     </aside>

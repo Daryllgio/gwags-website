@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import { useLang } from '@/lib/useLang'
 import { t } from '@/lib/translations'
 import Nav from '@/components/Nav'

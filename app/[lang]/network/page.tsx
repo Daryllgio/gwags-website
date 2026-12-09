@@ -1,6 +1,6 @@
 'use client'
 import { useState, useMemo } from 'react'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import Image from 'next/image'
 import { useLang } from '@/lib/useLang'
 import Nav from '@/components/Nav'
@@ -36,9 +36,9 @@ function OrgCard({ slug, name, logo, description }: { slug: string; name: string
       <div className="nw-card-body">
         <Link href={href} className="nw-card-name">{name}</Link>
         <p className="nw-card-desc">{description}</p>
-        <a href={href} className="view-profile-link" style={{ color: NAVY, fontSize: '15.5px', fontWeight: 500 }}>
+        <Link href={href} className="view-profile-link" style={{ color: NAVY, fontSize: '15.5px', fontWeight: 500 }}>
           View profile
-        </a>
+        </Link>
       </div>
     </div>
   )

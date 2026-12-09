@@ -1,4 +1,5 @@
 'use client'
+import Link from '@/components/LocaleLink'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
 import type { PaymentRequest as StripePaymentRequest } from '@stripe/stripe-js'
@@ -1196,9 +1197,9 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
               </div>
               <label htmlFor="terms-accept" className="donate-text-md" style={{ fontSize: termsFontSize, color: NAVY, cursor: 'pointer', lineHeight: 1.5 }}>
                 {d.acceptTermsPrefix}{' '}
-                <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.termsLinkLabel}</a>
+                <Link href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.termsLinkLabel}</Link>
                 {' '}{d.andConnector}{' '}
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.privacyLinkLabel}</a>
+                <Link href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.privacyLinkLabel}</Link>
               </label>
             </div>
             {termsError && <p className="donate-text-xs-13" style={{ ...errStyle, marginTop: '4px' }}>{d.acceptTermsRequired}</p>}
@@ -1629,9 +1630,9 @@ function ExitReminder({ lang, onClose, onConfirmClose, onBack, theme = 'dark', h
                 </div>
                 <label htmlFor="exit-terms-accept" className="donate-text-md" style={{ fontSize: termsFontSize, color: textColor, cursor: 'pointer', lineHeight: 1.5 }}>
                   {d.acceptTermsPrefix}{' '}
-                  <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: textColor, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.termsLinkLabel}</a>
+                  <Link href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: textColor, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.termsLinkLabel}</Link>
                   {' '}{d.andConnector}{' '}
-                  <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: textColor, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.privacyLinkLabel}</a>
+                  <Link href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: textColor, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '2px' }}>{d.privacyLinkLabel}</Link>
                 </label>
               </div>
               {exitTermsError && <p className="donate-text-xs-13" style={{ color: errColor, fontSize: '13px', margin: '4px 0 0' }}>{d.acceptTermsRequired}</p>}

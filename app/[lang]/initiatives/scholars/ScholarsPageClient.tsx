@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { HeroSection, Divider, CarouselSection } from '@/components/InitiativePage'

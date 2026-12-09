@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { localizePath } from '@/lib/i18n'
 import { t } from '@/lib/translations'
 import { NETWORK_ORGS } from '@/lib/network'
 import { PEOPLE as LEADERSHIP_PEOPLE } from '@/lib/leadershipPeople'
@@ -45,7 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
   })
 
-  return [
+  const pages: MetadataRoute.Sitemap = [
     entry('/', 1, 'weekly'),
 
     // Top-level static pages
@@ -80,4 +81,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...healthOutreachSlugs.map((slug) => entry(`/initiatives/health-outreach/${slug}`, 0.5, 'yearly')),
     ...mbalLekeakaFundSlugs.map((slug) => entry(`/initiatives/mbal-lekeaka-fund/${slug}`, 0.5, 'yearly')),
   ]
+
+  // Every page exists in English (unprefixed) and French (/fr). Both are
+  // listed, each declaring the other as its alternate language version, so
+  // search engines index the French pages and show each reader the right one.
+  return pages.flatMap((page) => {
+    const path = page.url.slice(BASE_URL.length) || '/'
+    const en = `${BASE_URL}${localizePath(path, 'en')}`
+    const fr = `${BASE_URL}${localizePath(path, 'fr')}`
+    const alternates = { languages: { en, fr, 'x-default': en } }
+    return [
+      { ...page, url: en, alternates },
+      { ...page, url: fr, alternates },
+    ]
+  })
 }

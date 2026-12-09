@@ -1,6 +1,6 @@
 'use client'
 import { useLang } from '@/lib/useLang'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import { Lang, t } from '@/lib/translations'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'

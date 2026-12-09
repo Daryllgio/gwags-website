@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
 import { useLang } from '@/lib/useLang'

@@ -5,6 +5,7 @@ import { donationReminders } from '@/lib/db/schema'
 import { getStripe } from '@/lib/stripe'
 import { ONE_TIME_DONATION_DESCRIPTION } from '@/lib/donation'
 import { getResendClient, getFromAddress, renderBrandedEmail } from '@/lib/mail'
+import { localizePath } from '@/lib/i18n'
 
 export const runtime = 'nodejs'
 
@@ -111,7 +112,6 @@ export async function GET(req: NextRequest) {
 
   const now = new Date()
   const siteUrl = process.env.SITE_URL || req.nextUrl.origin
-  const donateUrl = `${siteUrl}/get-involved?action=donate`
 
   const due = await db
     .select({ id: donationReminders.id, email: donationReminders.email, lang: donationReminders.lang, createdAt: donationReminders.createdAt })
@@ -141,6 +141,8 @@ export async function GET(req: NextRequest) {
       }
 
       const lang = row.lang === 'fr' ? 'fr' : 'en'
+      // French reminders link to the French page.
+      const donateUrl = `${siteUrl}${localizePath('/get-involved?action=donate', lang)}`
       const { subject, html } = reminderEmail(lang, donateUrl)
       const resend = getResendClient()
       const { error } = await resend.emails.send({ from: getFromAddress(), to: row.email, subject, html })

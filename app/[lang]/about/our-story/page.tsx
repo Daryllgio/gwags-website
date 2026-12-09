@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, Fragment } from 'react'
 import { useLang } from '@/lib/useLang'
-import Link from 'next/link'
+import Link from '@/components/LocaleLink'
 import Image from 'next/image'
 import { Lang, t } from '@/lib/translations'
 import Nav from '@/components/Nav'

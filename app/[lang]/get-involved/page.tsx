@@ -1,8 +1,8 @@
 'use client'
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { useLang } from '@/lib/useLang'
+import Link from '@/components/LocaleLink'
+import { useLang, useLocalizePath } from '@/lib/useLang'
 import { t } from '@/lib/translations'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
@@ -50,6 +50,7 @@ function GetInvolvedContent() {
   const [donateManage, setDonateManage] = useState(false)
   const searchParams = useSearchParams()
   const router = useRouter()
+  const localize = useLocalizePath()
   const actionParam = searchParams.get('action')
   const portalParam = searchParams.get('portal')
   // Only `?portal=return` is ever produced by Stripe redirecting back from a
@@ -71,17 +72,17 @@ function GetInvolvedContent() {
     if (portalParam === 'return') {
       setPortalReturn(true)
       // Strip the param so a refresh/bookmark doesn't re-show the banner.
-      router.replace('/get-involved', { scroll: false })
+      router.replace(localize('/get-involved'), { scroll: false })
     }
-  }, [portalParam, router])
+  }, [portalParam, router, localize])
 
   const closeDonate = () => {
     setDonateOpen(false)
     setDonateManage(false)
     if (actionParam) {
-      router.replace('/get-involved', { scroll: false })
+      router.replace(localize('/get-involved'), { scroll: false })
     } else {
-      window.history.replaceState(null, '', '/get-involved')
+      window.history.replaceState(null, '', localize('/get-involved'))
     }
   }
 
@@ -146,7 +147,7 @@ function GetInvolvedContent() {
             <button
               onClick={() => {
                 setDonateOpen(true)
-                window.history.replaceState(null, '', '/donate')
+                window.history.replaceState(null, '', localize('/donate'))
               }}
               className="donate-btn"
               style={{
