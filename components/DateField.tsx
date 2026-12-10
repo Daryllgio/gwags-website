@@ -45,7 +45,8 @@ function formatDisplay(value: string) {
   return `${d}/${m}/${y}`
 }
 
-export default function DateField({ value, onChange, lang, error, id, placeholder = 'DD/MM/YYYY', minDate }: DateFieldProps) {
+export default function DateField({ value, onChange, lang, error, id, placeholder: placeholderProp, minDate }: DateFieldProps) {
+  const placeholder = placeholderProp ?? (lang === 'fr' ? 'JJ/MM/AAAA' : 'DD/MM/YYYY')
   const [open, setOpen] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('days')
   const ref = useRef<HTMLDivElement>(null)
@@ -194,7 +195,9 @@ export default function DateField({ value, onChange, lang, error, id, placeholde
               type="button"
               className="dtf-nav-btn"
               onClick={prevNav}
-              aria-label={viewMode === 'days' ? 'Previous month' : viewMode === 'months' ? 'Previous year' : 'Previous years'}
+              aria-label={lang === 'fr'
+                ? (viewMode === 'days' ? 'Mois précédent' : viewMode === 'months' ? 'Année précédente' : 'Années précédentes')
+                : (viewMode === 'days' ? 'Previous month' : viewMode === 'months' ? 'Previous year' : 'Previous years')}
             >
               ‹
             </button>
@@ -222,7 +225,9 @@ export default function DateField({ value, onChange, lang, error, id, placeholde
               type="button"
               className="dtf-nav-btn"
               onClick={nextNav}
-              aria-label={viewMode === 'days' ? 'Next month' : viewMode === 'months' ? 'Next year' : 'Next years'}
+              aria-label={lang === 'fr'
+                ? (viewMode === 'days' ? 'Mois suivant' : viewMode === 'months' ? 'Année suivante' : 'Années suivantes')
+                : (viewMode === 'days' ? 'Next month' : viewMode === 'months' ? 'Next year' : 'Next years')}
             >
               ›
             </button>

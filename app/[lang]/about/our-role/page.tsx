@@ -40,7 +40,7 @@ function HeroSection({ lang }: { lang: Lang }) {
           </p>
         </div>
 
-        <img src="/images/about/our-role.jpg" alt="Our Role" className="or-hero-img" style={{ display: 'block', width: '100%', height: '650px', objectFit: 'cover', borderRadius: '4px', margin: '60px auto 0' }} />
+        <img src="/images/about/our-role.jpg" alt={lang === 'fr' ? 'Notre rôle' : 'Our Role'} className="or-hero-img" style={{ display: 'block', width: '100%', height: '650px', objectFit: 'cover', borderRadius: '4px', margin: '60px auto 0' }} />
       </div>
     </section>
   )

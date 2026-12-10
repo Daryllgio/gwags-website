@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getResendClient, getFromAddress } from '@/lib/mail'
 import { t } from '@/lib/translations'
+import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, notifyWords, asLang } from '@/lib/notificationEmail'
 import { COUNTRY_LABELS_FR, SECTOR_LABELS_FR } from '@/lib/countries'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
@@ -119,7 +120,7 @@ export async function POST(req: NextRequest) {
           [L.labels.orgEmail, orgEmail],
           [L.labels.orgPhone, orgPhone || none],
           [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
-          [L.labels.region, region],
+          [L.labels.region, regionLabel(country, region, lang)],
           [L.labels.city, city],
           [L.labels.sector, optList(sectors, lang, SECTOR_LABELS_FR, sectorOther)],
           [L.labels.website, website || none],

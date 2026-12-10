@@ -17,6 +17,7 @@ const ISO_OVERRIDES: Record<string, string> = {
   'Cabo Verde': 'CV',
   'Congo (Republic)': 'CG',
   'Congo (Democratic Republic)': 'CD',
+  "Côte d'Ivoire": 'CI',
   'Eswatini': 'SZ',
   'Fiji': 'FJ',
   'Gambia': 'GM',

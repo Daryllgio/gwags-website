@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect, useId } from 'react'
+import { useLang } from '@/lib/useLang'
 
 interface SearchableDropdownProps {
   options: string[]
@@ -32,9 +33,13 @@ interface SearchableDropdownProps {
 }
 
 export default function SearchableDropdown({
-  options, value, onChange, placeholder = 'Type to search…', error = false, id, labels,
-  noMatchesText = 'No matches', searchable = true, disabled = false, belowTrigger,
+  options, value, onChange, placeholder: placeholderProp, error = false, id, labels,
+  noMatchesText: noMatchesProp, searchable = true, disabled = false, belowTrigger,
 }: SearchableDropdownProps) {
+  // Defaults follow the page language when a page doesn't pass its own text.
+  const [lang] = useLang()
+  const placeholder = placeholderProp ?? (lang === 'fr' ? 'Tapez pour rechercher…' : 'Type to search…')
+  const noMatchesText = noMatchesProp ?? (lang === 'fr' ? 'Aucun résultat' : 'No matches')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
@@ -44,23 +49,28 @@ export default function SearchableDropdown({
   const labelOf = (opt: string) => labels?.[opt] ?? opt
 
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
+    function handleClick(e: MouseEvent | TouchEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setOpen(false)
         setQuery('')
       }
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    document.addEventListener('touchstart', handleClick)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('touchstart', handleClick)
+    }
   }, [])
 
+  // Searchable dropdowns are a real text field at all times, so tapping them
+  // focuses it within the tap itself. iPhones and iPads only open the
+  // keyboard for focus that happens during the tap, which is why the old
+  // swap-to-an-input-then-focus approach left mobile users unable to type.
   const openDropdown = () => {
     if (disabled) return
     setQuery('')
     setOpen(true)
-    if (searchable) {
-      requestAnimationFrame(() => inputRef.current?.focus())
-    }
   }
 
   const closeDropdown = () => {
@@ -83,6 +93,8 @@ export default function SearchableDropdown({
   const handleSelect = (opt: string) => {
     onChange(opt)
     closeDropdown()
+    // Drop focus so the phone keyboard closes once a choice is made.
+    inputRef.current?.blur()
   }
 
   // Used by the trigger element — a <div> when closed, or always (never
@@ -103,10 +115,11 @@ export default function SearchableDropdown({
     }
   }
 
-  // Used only by the open, searchable <input>.
+  // Used by the searchable <input>.
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      if (!open) { openDropdown(); return }
       setHighlight(h => Math.min(h + 1, filtered.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
@@ -119,7 +132,7 @@ export default function SearchableDropdown({
     }
   }
 
-  const showInput = searchable && open
+  const showInput = searchable && !disabled
 
   return (
     <div ref={ref} className="sdd-wrap">
@@ -134,11 +147,14 @@ export default function SearchableDropdown({
           type="text"
           className="form-input sdd-input"
           style={error ? { borderColor: '#c0392b' } : undefined}
-          value={query}
-          onChange={e => setQuery(e.target.value)}
+          // Closed: shows the chosen option. Open: an empty search box, with
+          // the chosen option as its hint.
+          value={open ? query : (value ? labelOf(value) : '')}
+          onChange={e => { setQuery(e.target.value); if (!open) setOpen(true) }}
           onKeyDown={handleInputKeyDown}
-          onClick={closeDropdown}
-          placeholder={value ? labelOf(value) : placeholder}
+          onFocus={() => { if (!open) openDropdown() }}
+          onClick={() => { if (!open) openDropdown() }}
+          placeholder={open && value ? labelOf(value) : placeholder}
           autoComplete="off"
           role="combobox"
           aria-expanded={open}

@@ -1776,7 +1776,7 @@ function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInl
     <div style={{ display: exitMode ? 'none' : 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {!hidePhoto && (
       <div className="donation-photo" style={{ position: 'relative', background: '#E6E3DC', width: '100%', height: '200px', flexShrink: 0, overflow: 'hidden' }}>
-        <Image src="/images/donation/hero.jpg" alt="Gwags health outreach" fill style={{ objectFit: 'cover' }} />
+        <Image src="/images/donation/hero.jpg" alt={lang === 'fr' ? 'Programme de santé de Gwags' : 'Gwags health outreach'} fill style={{ objectFit: 'cover' }} />
         {/* Fix 3: same subtle focus overlay as desktop/landscape-tablet, applied
             to the photo once the text has dropped, for visual consistency. */}
         {!showText && <div style={{ position: 'absolute', inset: 0, background: FOCUS_OVERLAY, pointerEvents: 'none' }} />}
@@ -1987,7 +1987,7 @@ export default function DonationOverlay({ lang, onClose, initialManage = false }
             borderRight: '1px solid rgba(10,17,40,0.08)',
           }}>
             <div className="donation-photo" style={{ position: 'relative', background: '#E6E3DC', borderRadius: '8px', height: '220px', overflow: 'hidden' }}>
-              <Image src="/images/donation/hero.jpg" alt="Gwags health outreach" fill style={{ objectFit: 'cover', borderRadius: '8px' }} />
+              <Image src="/images/donation/hero.jpg" alt={lang === 'fr' ? 'Programme de santé de Gwags' : 'Gwags health outreach'} fill style={{ objectFit: 'cover', borderRadius: '8px' }} />
             </div>
             <p className="donate-text-md" style={{ color: NAVY, fontSize: '15px', lineHeight: 1.8, margin: 0 }}>
               {d.sideText}<a href="mailto:donate@gwags.org" className="donate-email-link"><strong>donate@gwags.org</strong></a>.

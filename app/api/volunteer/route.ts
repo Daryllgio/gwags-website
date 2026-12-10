@@ -8,6 +8,7 @@ import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput } from 
 import { volunteerSubmissions } from '@/lib/db/schema'
 import { attachmentsFor } from '@/lib/mailAttachments'
 import { t } from '@/lib/translations'
+import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, fileLine, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
 import { COUNTRY_LABELS_FR } from '@/lib/countries'
 import {
@@ -186,7 +187,7 @@ export async function POST(req: NextRequest) {
           [L.labels.email, email],
           [L.labels.phone, phone],
           [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
-          [L.labels.region, region],
+          [L.labels.region, regionLabel(country, region, lang)],
           [L.labels.city, city],
         ] },
         { heading: L.backgroundSectionHeading, rows: [

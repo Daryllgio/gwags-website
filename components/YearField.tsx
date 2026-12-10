@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { useLang } from '@/lib/useLang'
 
 const YEAR_GRID_SIZE = 12
 
@@ -12,7 +13,10 @@ interface YearFieldProps {
   placeholder?: string
 }
 
-export default function YearField({ value, onChange, error, id, placeholder = 'Select a year' }: YearFieldProps) {
+export default function YearField({ value, onChange, error, id, placeholder: placeholderProp }: YearFieldProps) {
+  // Defaults follow the page language when a page doesn't pass its own text.
+  const [lang] = useLang()
+  const placeholder = placeholderProp ?? (lang === 'fr' ? 'Sélectionnez une année' : 'Select a year')
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const today = new Date()
@@ -80,11 +84,11 @@ export default function YearField({ value, onChange, error, id, placeholder = 'S
       {open && (
         <div className="dtf-popup" role="dialog" onKeyDown={e => { if (e.key === 'Escape') closePicker() }}>
           <div className="dtf-header">
-            <button type="button" className="dtf-nav-btn" onClick={prevYearPage} aria-label="Previous years">‹</button>
+            <button type="button" className="dtf-nav-btn" onClick={prevYearPage} aria-label={lang === 'fr' ? 'Années précédentes' : 'Previous years'}>‹</button>
             <div className="dtf-header-center">
               <span className="dtf-header-label">{yearGridYears[0]}–{yearGridYears[yearGridYears.length - 1]}</span>
             </div>
-            <button type="button" className="dtf-nav-btn" onClick={nextYearPage} aria-label="Next years">›</button>
+            <button type="button" className="dtf-nav-btn" onClick={nextYearPage} aria-label={lang === 'fr' ? 'Années suivantes' : 'Next years'}>›</button>
           </div>
           <div className="dtf-month-grid">
             {yearGridYears.map(y => (

@@ -1,6 +1,8 @@
 'use client'
 import SearchableDropdown from './SearchableDropdown'
 import { getStatesForCountry } from '@/lib/locations'
+import { regionLabelsFr } from '@/lib/regionLabels'
+import { useLang } from '@/lib/useLang'
 
 interface RegionStateFieldProps {
   country: string
@@ -22,6 +24,8 @@ interface RegionStateFieldProps {
  * switching countries always remounts fresh — clearing any typed search text
  * left over from the previous country rather than carrying it forward. */
 export default function RegionStateField({ country, value, onChange, error, id, searchPlaceholder, noMatchesText, textPlaceholder, disabledPlaceholder }: RegionStateFieldProps) {
+  // French readers see French region names; the stored value stays the same.
+  const [lang] = useLang()
   if (!country) {
     return (
       <SearchableDropdown
@@ -37,7 +41,11 @@ export default function RegionStateField({ country, value, onChange, error, id, 
     )
   }
 
-  const states = getStatesForCountry(country)
+  const frLabels = lang === 'fr' ? regionLabelsFr(country) : undefined
+  // Sorted by the name the reader sees, so the French list is alphabetical too.
+  const states = frLabels
+    ? getStatesForCountry(country).slice().sort((a, b) => (frLabels[a] ?? a).localeCompare(frLabels[b] ?? b, 'fr'))
+    : getStatesForCountry(country)
 
   if (states.length > 0) {
     return (
@@ -45,6 +53,7 @@ export default function RegionStateField({ country, value, onChange, error, id, 
         key={country}
         id={id}
         options={states}
+        labels={frLabels}
         value={value}
         onChange={onChange}
         error={error}

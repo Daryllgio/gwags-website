@@ -733,8 +733,10 @@ input:-webkit-autofill:active {
   width: 100%;
   box-sizing: border-box;
 }
-.form-input:focus { border-color: rgba(10,17,40,0.55); background: rgba(10,17,40,0.03); }
-.form-input:disabled { opacity: 0.55; cursor: not-allowed; background: rgba(10,17,40,0.03); }
+/* Fields stay white when focused or open. background-color (not the
+   `background` shorthand) so a dropdown's chevron image is never erased. */
+.form-input:focus { border-color: rgba(10,17,40,0.55); background-color: #fff; }
+.form-input:disabled { opacity: 0.55; cursor: not-allowed; background-color: rgba(10,17,40,0.03); }
 .form-input:disabled::placeholder { color: rgba(10,17,40,0.4); }
 .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230A1128' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; }
 .form-textarea { resize: vertical; min-height: 120px; }
@@ -897,7 +899,7 @@ input:-webkit-autofill:active {
 .sdd-input-disabled {
   opacity: 0.55;
   cursor: not-allowed;
-  background: rgba(10,17,40,0.03);
+  background-color: rgba(10,17,40,0.03);
 }
 @media (max-width: 767px) {
   .sdd-menu { max-height: 240px; }
@@ -915,6 +917,22 @@ input:-webkit-autofill:active {
 .msd-wrap { position: relative; width: 100%; }
 .msd-display { min-height: 17px; cursor: pointer; }
 .msd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Searchable multi-select: the text field sits after the tags and takes the
+   remaining width; it looks like plain text inside the box. */
+.msd-search-box { cursor: text; }
+.msd-search-box .msd-chips { align-items: center; }
+.msd-inline-input {
+  flex: 1 1 80px;
+  min-width: 80px;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.msd-inline-input::placeholder { color: rgba(10,17,40,0.4); }
 .msd-chip {
   display: inline-flex;
   align-items: center;
@@ -4993,7 +5011,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 
 .arc-content .sdd-input,
 .arc-content .form-input {
-  background: #fff !important;
+  background-color: #fff !important;
   border: 1px solid rgba(10,17,40,0.18) !important;
   border-radius: 4px !important;
   padding: 11px 14px !important;
@@ -5004,7 +5022,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 .arc-content .sdd-input:focus,
 .arc-content .form-input:focus {
   border-color: #0A1128 !important;
-  background: #fff !important;
+  background-color: #fff !important;
 }
 
 /* ── Review and Submit summary ── */
@@ -5092,3 +5110,14 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 /* Dropdown anchor: menu positions against the trigger, not the whole wrapper,
    so conditional fields below a dropdown never push its menu down. */
 .sdd-anchor { position: relative; width: 100%; }
+
+/* Touch devices: iPhones zoom the page when a field with text under 16px is
+   focused. Searchable dropdowns are real text fields, so on phones and tablets
+   every form field uses 16px text. Desktop sizes are unchanged. */
+@media (hover: none) and (pointer: coarse) {
+  html body .form-input,
+  html body .msd-inline-input,
+  html body .arc-input,
+  html body .arc-content .form-input,
+  html body .arc-content .sdd-input { font-size: 16px !important; }
+}

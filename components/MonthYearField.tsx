@@ -93,7 +93,7 @@ export default function MonthYearField({ value, onChange, lang, error, placehold
         }}
       >
         <span>{displayValue(value) || placeholder || (lang === 'fr' ? 'MM / AAAA' : 'MM / YYYY')}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
+        <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}><path d="M1 1l5 5 5-5" stroke="#0A1128" strokeWidth="1.5" strokeLinecap="round" /></svg>
       </button>
       {open && (
         <div className="myf-dropdown">

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useEffect, useId } from 'react'
+import { useLang } from '@/lib/useLang'
 
 interface MultiSelectDropdownProps {
   options: string[]
@@ -25,9 +26,14 @@ interface MultiSelectDropdownProps {
 }
 
 export default function MultiSelectDropdown({
-  options, values, onChange, placeholder = 'Select…', error = false, id, labels, removeLabel = 'Remove',
-  searchable = false, searchPlaceholder, noMatchesText = 'No matches', belowTrigger,
+  options, values, onChange, placeholder: placeholderProp, error = false, id, labels, removeLabel: removeLabelProp,
+  searchable = false, searchPlaceholder, noMatchesText: noMatchesProp, belowTrigger,
 }: MultiSelectDropdownProps) {
+  // Defaults follow the page language when a page doesn't pass its own text.
+  const [lang] = useLang()
+  const placeholder = placeholderProp ?? (lang === 'fr' ? 'Sélectionner…' : 'Select…')
+  const removeLabel = removeLabelProp ?? (lang === 'fr' ? 'Retirer' : 'Remove')
+  const noMatchesText = noMatchesProp ?? (lang === 'fr' ? 'Aucun résultat' : 'No matches')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
@@ -37,20 +43,23 @@ export default function MultiSelectDropdown({
   const labelOf = (opt: string) => labels?.[opt] ?? opt
 
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
+    function handleClick(e: MouseEvent | TouchEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setOpen(false)
         setQuery('')
       }
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    document.addEventListener('touchstart', handleClick)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('touchstart', handleClick)
+    }
   }, [])
 
   const openDropdown = () => {
     setQuery('')
     setOpen(true)
-    if (searchable) requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   const closeDropdown = () => {
@@ -90,11 +99,12 @@ export default function MultiSelectDropdown({
     }
   }
 
-  // Used only by the open, searchable <input>. Enter toggles the highlighted
-  // option but keeps the menu open, since this is a multi-select.
+  // Used by the searchable <input>. Enter toggles the highlighted option but
+  // keeps the menu open, since this is a multi-select.
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      if (!open) { openDropdown(); return }
       setHighlight(h => Math.min(h + 1, filtered.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
@@ -107,7 +117,6 @@ export default function MultiSelectDropdown({
     }
   }
 
-  const showInput = searchable && open
 
   return (
     <div ref={ref} className="msd-wrap">
@@ -115,24 +124,47 @@ export default function MultiSelectDropdown({
           conditional field rendered below (belowTrigger) never pushes it down;
           the open menu overlays that field instead. */}
       <div className="sdd-anchor">
-      {showInput ? (
-        <input
-          id={id}
-          ref={inputRef}
-          type="text"
-          className="form-input sdd-input"
+      {searchable ? (
+        // Searchable: the chosen tags plus a real text field after them, always
+        // present. Tapping anywhere in the box focuses that field during the
+        // tap itself, which is what lets phones and tablets open the keyboard.
+        <div
+          className="form-input sdd-input msd-display msd-search-box"
           style={error ? { borderColor: '#c0392b' } : undefined}
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          onKeyDown={handleInputKeyDown}
-          onClick={closeDropdown}
-          placeholder={searchPlaceholder ?? placeholder}
-          autoComplete="off"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listboxId}
-          aria-autocomplete="list"
-        />
+          onClick={() => { inputRef.current?.focus(); if (!open) openDropdown() }}
+        >
+          <div className="msd-chips">
+              {values.map(v => (
+                <span key={v} className="msd-chip">
+                  {labelOf(v)}
+                  <button
+                    type="button"
+                    className="msd-chip-remove"
+                    onClick={e => { e.stopPropagation(); toggle(v) }}
+                    aria-label={`${removeLabel} ${labelOf(v)}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            <input
+              id={id}
+              ref={inputRef}
+              type="text"
+              className="msd-inline-input"
+              value={query}
+              onChange={e => { setQuery(e.target.value); if (!open) setOpen(true) }}
+              onKeyDown={handleInputKeyDown}
+              onFocus={() => { if (!open) openDropdown() }}
+              placeholder={values.length === 0 ? (open ? (searchPlaceholder ?? placeholder) : placeholder) : (open ? (searchPlaceholder ?? '') : '')}
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-autocomplete="list"
+            />
+          </div>
+        </div>
       ) : (
         <div
           id={id}

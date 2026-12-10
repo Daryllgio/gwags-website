@@ -21,6 +21,7 @@ function OrgIcon() {
 }
 
 function OrgCard({ slug, name, logo, description }: { slug: string; name: string; logo?: string; description: string }) {
+  const [lang] = useLang()
   const href = `/network/${slug}`
   return (
     <div className="nw-card">
@@ -37,7 +38,7 @@ function OrgCard({ slug, name, logo, description }: { slug: string; name: string
         <Link href={href} className="nw-card-name">{name}</Link>
         <p className="nw-card-desc">{description}</p>
         <Link href={href} className="view-profile-link" style={{ color: NAVY, fontSize: '15.5px', fontWeight: 500 }}>
-          View profile
+          {lang === 'fr' ? 'Voir le profil' : 'View profile'}
         </Link>
       </div>
     </div>

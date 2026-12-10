@@ -1,6 +1,7 @@
 'use client'
 import SearchableDropdown from './SearchableDropdown'
 import { SOCIAL_PLATFORMS } from '@/lib/formOptions'
+import { useLang } from '@/lib/useLang'
 
 export interface SocialRow {
   platform: string
@@ -18,7 +19,10 @@ interface SocialMediaRowsProps {
   max?: number
 }
 
-export default function SocialMediaRows({ rows, onChange, addLabel, removeLabel, platformPlaceholder, urlPlaceholder, noMatchesText = 'No matches', max = 4 }: SocialMediaRowsProps) {
+export default function SocialMediaRows({ rows, onChange, addLabel, removeLabel, platformPlaceholder, urlPlaceholder, noMatchesText: noMatchesProp, max = 4 }: SocialMediaRowsProps) {
+  // Defaults follow the page language when a page doesn't pass its own text.
+  const [lang] = useLang()
+  const noMatchesText = noMatchesProp ?? (lang === 'fr' ? 'Aucun résultat' : 'No matches')
   const usedPlatforms = new Set(rows.map(r => r.platform).filter(Boolean))
 
   function updateRow(i: number, patch: Partial<SocialRow>) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getResendClient, getFromAddress } from '@/lib/mail'
 import { t } from '@/lib/translations'
+import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, fileLine, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
 import { COUNTRY_LABELS_FR } from '@/lib/countries'
 import { FUND_SECTOR_LABELS_FR, NETWORK_REFERRAL_LABELS_FR } from '@/lib/formOptions'
@@ -196,7 +197,7 @@ export async function POST(req: NextRequest) {
           [L.labels.orgName, orgName],
           [L.labels.yearEstablished, yearEstablished],
           [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
-          [L.labels.region, region],
+          [L.labels.region, regionLabel(country, region, lang)],
           [L.labels.city, city],
           [L.labels.teamSize, teamSize],
           [L.labels.sector, optList(sectors, lang, FUND_SECTOR_LABELS_FR, sectorOther)],
