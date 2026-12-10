@@ -9,6 +9,9 @@ import { getDialCode } from '@/lib/locations'
 import type { PortalDraft } from './drafts'
 import type { NetworkAnswers, PortalProgram, ScholarsAnswers } from './programs'
 import { attachmentsFor, type StoredFile } from '@/lib/mailAttachments'
+import { t, type Lang } from '@/lib/translations'
+import { buildNotification, optLabel, optList, fileLine, notifyWords } from '@/lib/notificationEmail'
+import { SCHOLARS_REFERRAL_LABELS_FR, YEAR_OF_STUDY_LABELS_FR, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
 
 export const PROGRAM_CONFIG: Record<PortalProgram, { isOpen: () => boolean; name: { en: string; fr: string }; uploadFormType: string }> = {
   scholars: { isOpen: isScholarsApplicationOpen, name: { en: 'Gwags Scholars Program application', fr: 'candidature au programme Gwags Scholars' }, uploadFormType: 'scholars-application' },
@@ -38,10 +41,63 @@ async function notify(subject: string, heading: string, replyTo: string, rows: [
   }
 }
 
+/* Scholars notification, written in the language the application was filled
+   in, with the portal's own step names and field labels in the portal's order
+   (the same rows the applicant saw on the review page). */
+async function notifyScholars(lang: Lang, referenceId: string, email: string, a: ScholarsAnswers, transcript: StoredFile) {
+  const fr = lang === 'fr'
+  const s = t[lang].scholarsPortal
+  const f = t[lang].scholarsApplicationPage
+  const wd = notifyWords(lang)
+  const i = a.applicantInfo ?? {}, e = a.education ?? {}, el = a.eligibility ?? {}, w = a.writtenResponse ?? {}
+  const firstName = i.firstName!.trim(), lastName = i.lastName!.trim()
+  const monthYear = (x?: string) => {
+    if (!x || !/^\d{4}-\d{2}$/.test(x)) return x || wd.notProvided
+    return new Date(`${x}-15T12:00:00Z`).toLocaleDateString(fr ? 'fr-FR' : 'en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' })
+  }
+  try {
+    const attachments = await attachmentsFor([transcript])
+    const { text, html } = buildNotification(lang, fr ? 'Candidature au programme Gwags Scholars' : 'Gwags Scholars Program Application', referenceId, [
+      { heading: s.steps.eligibility, rows: [
+        [fr ? 'Conditions' : 'Conditions', fr ? 'Toutes les conditions confirmées' : 'All conditions confirmed'],
+        [f.labels.referral, optList(el.referrals ?? [], lang, SCHOLARS_REFERRAL_LABELS_FR, el.referralOther)],
+      ] },
+      { heading: s.steps.applicantInfo, rows: [
+        [f.labels.firstName, firstName],
+        [f.labels.lastName, lastName],
+        [f.labels.email, email],
+        [f.labels.phone, i.phone!],
+      ] },
+      { heading: s.steps.education, rows: [
+        [f.labels.university, e.university!],
+        [f.labels.fieldOfStudy, e.fieldOfStudy!],
+        [f.labels.yearOfStudy, optLabel(e.yearOfStudy!, lang, YEAR_OF_STUDY_LABELS_FR)],
+        [fr ? 'Date de début' : 'Start Date', monthYear(e.startDate)],
+        [fr ? 'Date de diplomation prévue' : 'Projected Graduation Date', monthYear(e.endDate)],
+        [fr ? 'Région' : 'Region', optLabel(e.region ?? '', lang, CAMEROON_REGIONS_LABELS_FR) || wd.notProvided],
+        [fr ? 'Ville' : 'City', e.city?.trim() || wd.notProvided],
+        [f.labels.transcript, fileLine(lang, transcript.originalFilename, attachments.length > 0, transcript.blobPathname)],
+      ] },
+      { heading: s.steps.writtenResponse, rows: [
+        [s.written.title, w.text!.trim()],
+        [s.written.ambassadorHeading, w.ambassadorInterest ? (fr ? 'Intéressé(e)' : 'Interested') : (fr ? 'Non sélectionné' : 'Not selected')],
+      ] },
+    ])
+    const { error } = await getResendClient().emails.send({
+      from: getFromAddress(), to: getProgramsEmail(), replyTo: email,
+      subject: `${fr ? 'Candidature Gwags Scholars' : 'Scholars Program Application'} — ${firstName} ${lastName}`,
+      attachments, text, html,
+    })
+    if (error) console.error('Scholars application: notification email error')
+  } catch (err) {
+    console.error('Scholars application: email step failed, submission already persisted:', err instanceof Error ? err.message : 'unknown')
+  }
+}
+
 /** Turns a complete draft into the permanent submission (same tables as the
  * original one-page forms) and marks the draft submitted. Returns null if a
  * concurrent request with the same idempotency key won the race. */
-export async function persistPortalSubmission(program: PortalProgram, draft: PortalDraft, idempotencyKey: string): Promise<{ referenceId: string } | null> {
+export async function persistPortalSubmission(program: PortalProgram, draft: PortalDraft, idempotencyKey: string, lang: Lang = 'en'): Promise<{ referenceId: string } | null> {
   const email = draft.email
   let result: { id: string; referenceId: string } | null
 
@@ -66,13 +122,7 @@ export async function persistPortalSubmission(program: PortalProgram, draft: Por
         await tx.update(portalDrafts).set({ status: 'submitted', submissionId, updatedAt: new Date() }).where(eq(portalDrafts.id, draft.id))
       },
     })
-    if (result) await notify(`Scholars Program Application — ${firstName} ${lastName}`, 'Gwags Scholars Program Application', email, [
-      ['Reference', result.referenceId], ['Name', `${firstName} ${lastName}`], ['Phone', i.phone!], ['Email', email],
-      ['University', e.university!], ['Field of study', e.fieldOfStudy!], ['Current year of study', e.yearOfStudy!], ['Start date', e.startDate!], ['Projected graduation date', e.endDate!], ['Location', `${e.city}, ${e.region}`],
-      ['How did you hear about this program', withOther(el.referrals, el.referralOther)],
-      ['Interested in Gwags Ambassador role', w.ambassadorInterest ? 'Yes' : 'No'],
-      ['Written response', w.text!], ['Academic transcript', `${transcript.originalFilename} (${transcript.blobPathname})`],
-    ], [transcript])
+    if (result) await notifyScholars(lang, result.referenceId, email, a, transcript)
   } else {
     const a = draft.answers as NetworkAnswers
     const o = a.organization ?? {}, c = a.contact ?? {}, b = a.about ?? {}

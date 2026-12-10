@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp } from '@/lib/mail'
+import { getResendClient, getFromAddress } from '@/lib/mail'
+import { t } from '@/lib/translations'
+import { buildNotification, optLabel, optList, fileLine, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
+import { COUNTRY_LABELS_FR } from '@/lib/countries'
+import { FUND_SECTOR_LABELS_FR, NETWORK_REFERRAL_LABELS_FR } from '@/lib/formOptions'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
 import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
@@ -51,7 +55,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing idempotency key' }, { status: 400 })
     }
 
-    // const lang = formData.get('lang') === 'fr' ? 'fr' : 'en'
+    const lang = asLang(formData.get('lang'))
     const orgName = cleanText(formData.get('orgName'), 200)
     const yearEstablished = cleanText(formData.get('yearEstablished'), 10)
     const country = cleanText(formData.get('country'), 100)
@@ -180,13 +184,47 @@ export async function POST(req: NextRequest) {
     // From here on, the application is durably persisted. Email failures are
     // notification-only problems — log them, never undo the submission.
     try {
-      const sectorDisplay = sectors.map(s => s === 'Other' ? (sectorOther || 'Other') : s).join(', ')
-      const referralDisplay = referral === 'Other' ? (referralOther || 'Other') : (referral || 'Not provided')
-      const socialDisplay = socialMedia.length > 0 ? socialMedia.map(r => `${r.platform}: ${r.url}`).join('\n') : 'Not provided'
-      const uploadsText = legalDocFile
-        ? `Legal status document:\n  Filename: ${legalDocFile.name}\n  Type: ${legalDocFile.type}\n  Size: ${legalDocFile.size} bytes\n  Blob pathname: ${legalDocPathname}`
-        : 'No legal status document uploaded'
-      const timestamp = formatTimestamp()
+      // Written in the language the form was filled in, with the form's
+      // labels, sections and option wording, in the form's order.
+      const L = t[lang].networkJoinPage
+      const fr = lang === 'fr'
+      const w = notifyWords(lang)
+      const attachments = await attachmentsFor(documents)
+
+      const { text, html } = buildNotification(lang, fr ? "Demande d'adhésion au Réseau Gwags" : 'Network Affiliation Submission', result.referenceId, [
+        { heading: L.orgSectionHeading, rows: [
+          [L.labels.orgName, orgName],
+          [L.labels.yearEstablished, yearEstablished],
+          [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
+          [L.labels.region, region],
+          [L.labels.city, city],
+          [L.labels.teamSize, teamSize],
+          [L.labels.sector, optList(sectors, lang, FUND_SECTOR_LABELS_FR, sectorOther)],
+          [L.labels.legalStatusQuestion, legalStatus === 'yes' ? w.yes : w.no],
+          ...(legalDocFile
+            ? [[fr ? 'Document de statut juridique' : 'Legal status document', fileLine(lang, legalDocFile.name, attachments.length > 0, legalDocPathname)] as Row]
+            : []),
+          [L.labels.orgEmail, orgEmail || w.notProvided],
+          [L.labels.orgPhone, orgPhone || w.notProvided],
+          [L.labels.website, website || w.notProvided],
+          [L.labels.socialMedia, socialMedia.length > 0 ? socialMedia.map(r => `${r.platform}: ${r.url}`).join('\n') : w.notProvided],
+        ] },
+        { heading: L.contactSectionHeading, rows: [
+          [L.labels.contactFirstName, contactFirstName],
+          [L.labels.contactLastName, contactLastName],
+          [L.labels.contactRole, contactRole],
+          [L.labels.contactPhone, contactPhone],
+          [L.labels.contactEmail, contactEmail],
+        ] },
+        { heading: L.orgProfileSectionHeading, rows: [
+          [L.labels.q1, q1],
+          [L.labels.q2, q2],
+          [L.labels.q3, q3],
+        ] },
+        { heading: L.additionalInfoHeading, rows: [
+          [L.labels.referral, referral ? optList([referral], lang, NETWORK_REFERRAL_LABELS_FR, referralOther) : w.notProvided],
+        ] },
+      ])
 
       const resend = getResendClient()
 
@@ -194,73 +232,10 @@ export async function POST(req: NextRequest) {
         from: getFromAddress(),
         to: getProgramsEmail(),
         replyTo: contactEmail,
-        subject: `Network Affiliation Submission — ${orgName}`,
-        attachments: await attachmentsFor(documents),
-        text: `NETWORK AFFILIATION SUBMISSION
-
-Reference: ${result.referenceId}
-Organization: ${orgName}
-Year established: ${yearEstablished}
-Country: ${country}
-Region/State: ${region}
-City: ${city}
-Sector(s): ${sectorDisplay}
-Holds legal status: ${legalStatus === 'yes' ? 'Yes' : 'No'}
-Organization email: ${orgEmail || 'Not provided'}
-Organization phone: ${orgPhone || 'Not provided'}
-Website: ${website || 'Not provided'}
-Social media:
-${socialDisplay}
-
-Contact: ${contactFirstName} ${contactLastName} (${contactRole})
-Contact email: ${contactEmail}
-Contact phone: ${contactPhone}
-Organization size: ${teamSize}
-
-Mission and core activities:
-${q1}
-
-Communities/populations served:
-${q2}
-
-Why join the network:
-${q3}
-
-How did you hear about the network: ${referralDisplay}
-
-${uploadsText}
-
-Submitted: ${timestamp}`,
-        html: `
-<h2>Network Affiliation Submission</h2>
-<p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
-<p><strong>Organization:</strong> ${escapeHtml(orgName)}</p>
-<p><strong>Year established:</strong> ${escapeHtml(yearEstablished)}</p>
-<p><strong>Country:</strong> ${escapeHtml(country)}</p>
-<p><strong>Region/State:</strong> ${escapeHtml(region)}</p>
-<p><strong>City:</strong> ${escapeHtml(city)}</p>
-<p><strong>Sector(s):</strong> ${escapeHtml(sectorDisplay)}</p>
-<p><strong>Holds legal status:</strong> ${legalStatus === 'yes' ? 'Yes' : 'No'}</p>
-<p><strong>Organization email:</strong> ${escapeHtml(orgEmail || 'Not provided')}</p>
-<p><strong>Organization phone:</strong> ${escapeHtml(orgPhone || 'Not provided')}</p>
-<p><strong>Website:</strong> ${escapeHtml(website || 'Not provided')}</p>
-<p><strong>Social media:</strong><br>${escapeHtml(socialDisplay).replace(/\n/g, '<br>')}</p>
-<hr />
-<p><strong>Contact:</strong> ${escapeHtml(contactFirstName)} ${escapeHtml(contactLastName)} (${escapeHtml(contactRole)})</p>
-<p><strong>Contact email:</strong> ${escapeHtml(contactEmail)}</p>
-<p><strong>Contact phone:</strong> ${escapeHtml(contactPhone)}</p>
-<p><strong>Organization size:</strong> ${escapeHtml(teamSize)}</p>
-<hr />
-<p><strong>Mission and core activities:</strong></p><p>${escapeHtml(q1).replace(/\n/g, '<br>')}</p>
-<p><strong>Communities/populations served:</strong></p><p>${escapeHtml(q2).replace(/\n/g, '<br>')}</p>
-<p><strong>Why join the network:</strong></p><p>${escapeHtml(q3).replace(/\n/g, '<br>')}</p>
-<hr />
-<p><strong>How did you hear about the network:</strong> ${escapeHtml(referralDisplay)}</p>
-<hr />
-<p><strong>Uploaded file:</strong></p>
-<p>${escapeHtml(uploadsText).replace(/\n/g, '<br>')}</p>
-<hr />
-<p style="color:#888;font-size:12px;">Submitted: ${timestamp}</p>`,
+        subject: `${fr ? "Demande d'adhésion au Réseau Gwags" : 'Network Affiliation Submission'} — ${orgName}`,
+        attachments,
+        text,
+        html,
       })
       if (adminError) console.error('Network affiliation notification email error')
 

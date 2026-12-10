@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp } from '@/lib/mail'
+import { getResendClient, getFromAddress } from '@/lib/mail'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
 import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
@@ -8,6 +8,13 @@ import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput } from 
 import { volunteerSubmissions } from '@/lib/db/schema'
 import { attachmentsFor } from '@/lib/mailAttachments'
 import { t } from '@/lib/translations'
+import { buildNotification, optLabel, optList, fileLine, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
+import { COUNTRY_LABELS_FR } from '@/lib/countries'
+import {
+  VOLUNTEER_GENDER_LABELS_FR, VOLUNTEER_STATUS_LABELS_FR, VOLUNTEER_AVAILABILITY_LABELS_FR,
+  VOLUNTEER_REFERRAL_LABELS_FR, VOLUNTEER_SKILL_LABELS_FR,
+} from '@/lib/formOptions'
+import { VOLUNTEER_LANGUAGE_LABELS_FR } from '@/lib/languages'
 
 const FORM_TYPE = 'volunteer'
 const MAX_CV_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB — larger than the shared 5 MB default
@@ -53,7 +60,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing idempotency key' }, { status: 400 })
     }
 
-    // const lang = formData.get('lang') === 'fr' ? 'fr' : 'en'
+    const lang = asLang(formData.get('lang'))
     const firstName = cleanText(formData.get('firstName'), 100)
     const lastName = cleanText(formData.get('lastName'), 100)
     const ageConfirmed = formData.get('ageConfirmed') === 'true'
@@ -158,14 +165,10 @@ export async function POST(req: NextRequest) {
     // From here on, the application is durably persisted. Email failures are
     // notification-only problems — log them, never undo the submission.
     try {
-      const skillsDisplay = skills.map(s => s === 'Other' ? (skillsOther || 'Other') : s).join(', ')
-      const referralDisplay = referral === 'Other' ? (referralOther || 'Other') : referral
-      const languagesDisplay = languages.join(', ')
-      const timestamp = formatTimestamp()
-
-      // Labels and sections are the form's own English text (t.en), in the
-      // form's order, so the email reads exactly like the form that was filled.
-      const L = t.en.volunteerApplicationPage
+      // The email is written in the language the form was filled in, with the
+      // form's own labels, sections and option wording.
+      const L = t[lang].volunteerApplicationPage
+      const fr = lang === 'fr'
       const conditionalFieldLabel =
         currentStatus === 'Student' ? L.fieldOfStudyLabel
         : currentStatus === 'Employed' ? L.jobTitleLabel
@@ -174,44 +177,33 @@ export async function POST(req: NextRequest) {
         : null
 
       const attachments = await attachmentsFor(documents)
-      // The file normally arrives attached; its storage path is only shown if
-      // it couldn't be attached, so it can still be found in Vercel.
-      const cvDisplay = attachments.length > 0
-        ? `${cvFile.name} (attached)`
-        : `${cvFile.name} (not attached; stored at ${uploadResult.pathname})`
 
-      const sections: [string, [string, string][]][] = [
-        [L.aboutSectionHeading, [
+      const { text, html } = buildNotification(lang, fr ? 'Candidature bénévole Gwags' : 'Gwags Volunteer Application', result.referenceId, [
+        { heading: L.aboutSectionHeading, rows: [
           [L.labels.firstName, firstName],
           [L.labels.lastName, lastName],
-          [L.labels.gender, gender],
+          [L.labels.gender, optLabel(gender, lang, VOLUNTEER_GENDER_LABELS_FR)],
           [L.labels.email, email],
           [L.labels.phone, phone],
-          [L.labels.country, country],
+          [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
           [L.labels.region, region],
           [L.labels.city, city],
-        ]],
-        [L.backgroundSectionHeading, [
-          [L.labels.currentStatus, currentStatus],
-          ...(conditionalFieldLabel ? [[conditionalFieldLabel, fieldOrProfession] as [string, string]] : []),
-          [L.labels.languages, languagesDisplay],
-        ]],
-        [L.volunteeringSectionHeading, [
-          [L.labels.skills, skillsDisplay],
-          [L.labels.availability, availability],
-        ]],
-        [L.additionalInfoSectionHeading, [
-          [L.labels.cv, cvDisplay],
-          [L.labels.referral, referralDisplay],
-          [L.ageConfirmLabel, 'Yes'],
-        ]],
-      ]
-      const textBody = sections
-        .map(([heading, rows]) => `${heading.toUpperCase()}\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}`)
-        .join('\n\n')
-      const htmlBody = sections
-        .map(([heading, rows]) => `<h3 style="margin:20px 0 8px;">${escapeHtml(heading)}</h3>\n${rows.map(([k, v]) => `<p style="margin:0 0 6px;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`).join('\n')}`)
-        .join('\n')
+        ] },
+        { heading: L.backgroundSectionHeading, rows: [
+          [L.labels.currentStatus, optLabel(currentStatus, lang, VOLUNTEER_STATUS_LABELS_FR)],
+          ...(conditionalFieldLabel ? [[conditionalFieldLabel, fieldOrProfession] as Row] : []),
+          [L.labels.languages, optList(languages, lang, VOLUNTEER_LANGUAGE_LABELS_FR)],
+        ] },
+        { heading: L.volunteeringSectionHeading, rows: [
+          [L.labels.skills, optList(skills, lang, VOLUNTEER_SKILL_LABELS_FR, skillsOther)],
+          [L.labels.availability, optLabel(availability, lang, VOLUNTEER_AVAILABILITY_LABELS_FR)],
+        ] },
+        { heading: L.additionalInfoSectionHeading, rows: [
+          [L.labels.cv, fileLine(lang, cvFile.name, attachments.length > 0, uploadResult.pathname)],
+          [L.labels.referral, optList([referral], lang, VOLUNTEER_REFERRAL_LABELS_FR, referralOther)],
+          [L.ageConfirmLabel, notifyWords(lang).yes],
+        ] },
+      ])
 
       const resend = getResendClient()
 
@@ -219,21 +211,10 @@ export async function POST(req: NextRequest) {
         from: getFromAddress(),
         to: getProgramsEmail(),
         replyTo: email,
-        subject: `Volunteer Application — ${firstName} ${lastName}`,
+        subject: `${fr ? 'Candidature bénévole' : 'Volunteer Application'} — ${firstName} ${lastName}`,
         attachments,
-        text: `GWAGS VOLUNTEER APPLICATION
-
-Reference: ${result.referenceId}
-
-${textBody}
-
-Submitted: ${timestamp}`,
-        html: `
-<h2>Gwags Volunteer Application</h2>
-<p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
-${htmlBody}
-<hr />
-<p style="color:#888;font-size:12px;">Submitted: ${timestamp}</p>`,
+        text,
+        html,
       })
       if (adminError) console.error('Volunteer application notification email error')
 

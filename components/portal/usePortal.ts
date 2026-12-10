@@ -96,7 +96,7 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
     if (submittingRef.current) return
     submittingRef.current = true; setSubmitting(true); setSubmitErrors([]); setGeneral('')
     try {
-      const res = await fetch(`${api}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey }) })
+      const res = await fetch(`${api}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey, lang: opts.lang }) })
       const j = await res.json().catch(() => ({}))
       if (res.ok) setDraft(d => d ? { ...d, status: 'submitted', referenceId: j.referenceId } : d)
       else if (j.incomplete) setSubmitErrors(j.incomplete)

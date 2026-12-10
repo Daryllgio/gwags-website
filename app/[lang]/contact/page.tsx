@@ -60,6 +60,7 @@ export default function ContactPage() {
         body: JSON.stringify({
           ...form,
           phone: form.phone ? `${getDialCode(form.phoneCountry)} ${form.phone}`.trim() : '',
+          lang,
         }),
       })
       if (!res.ok) throw new Error()

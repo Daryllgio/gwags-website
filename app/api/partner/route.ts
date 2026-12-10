@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp } from '@/lib/mail'
+import { getResendClient, getFromAddress } from '@/lib/mail'
+import { t } from '@/lib/translations'
+import { buildNotification, optLabel, optList, notifyWords, asLang } from '@/lib/notificationEmail'
+import { COUNTRY_LABELS_FR, SECTOR_LABELS_FR } from '@/lib/countries'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
 import { getContactEmail } from '@/lib/emailRouting'
@@ -97,65 +100,45 @@ export async function POST(req: NextRequest) {
     // From here on, the submission is durably persisted. Email failures are
     // notification-only problems — log them, never undo the submission.
     try {
-      const timestamp = formatTimestamp()
-      const phoneDisplay = orgPhone || 'Not provided'
-      const websiteDisplay = website || 'Not provided'
-      const sectorDisplay = sectors.map(s => s === 'Other' ? (sectorOther || 'Other') : s).join(', ')
-      const socialDisplay = socialMedia.length > 0 ? socialMedia.map(r => `${r.platform}: ${r.url}`).join('\n') : 'Not provided'
+      // Written in the language the form was filled in, with the form's
+      // labels, sections and option wording, in the form's order.
+      const lang = asLang(body.lang)
+      const L = t[lang].partnerPage
+      const fr = lang === 'fr'
+      const none = notifyWords(lang).notProvided
+      const { text, html } = buildNotification(lang, fr ? 'Demande de partenariat' : 'Partnership Inquiry', result.referenceId, [
+        { heading: L.contactSectionHeading, rows: [
+          [L.labels.contactFirstName, contactFirstName],
+          [L.labels.contactLastName, contactLastName],
+          [L.labels.contactRole, contactRole],
+          [L.labels.contactPhone, contactPhone],
+          [L.labels.contactEmail, contactEmail],
+        ] },
+        { heading: L.orgSectionHeading, rows: [
+          [L.labels.orgName, orgName],
+          [L.labels.orgEmail, orgEmail],
+          [L.labels.orgPhone, orgPhone || none],
+          [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
+          [L.labels.region, region],
+          [L.labels.city, city],
+          [L.labels.sector, optList(sectors, lang, SECTOR_LABELS_FR, sectorOther)],
+          [L.labels.website, website || none],
+          [L.labels.socialMedia, socialMedia.length > 0 ? socialMedia.map(r => `${r.platform}: ${r.url}`).join('\n') : none],
+          [L.labels.orgDesc, orgDesc],
+        ] },
+        { heading: L.interestSectionHeading, rows: [
+          [L.labels.message, message],
+        ] },
+      ])
 
       const resend = getResendClient()
       const { error } = await resend.emails.send({
         from: getFromAddress(),
         to: getContactEmail(),
         replyTo: contactEmail,
-        subject: `Partnership Inquiry — ${orgName}`,
-        text: `PARTNERSHIP INQUIRY
-
-Reference: ${result.referenceId}
-Contact: ${contactFirstName} ${contactLastName} (${contactRole})
-Contact email: ${contactEmail}
-Contact phone: ${contactPhone}
-Organization: ${orgName}
-Organization email: ${orgEmail}
-Organization phone: ${phoneDisplay}
-Website: ${websiteDisplay}
-Social media:
-${socialDisplay}
-Country: ${country}
-Region/State: ${region}
-City: ${city}
-Sector(s): ${sectorDisplay}
-
-Organization Description:
-${orgDesc}
-
-Message:
-${message}
-
-Submitted: ${timestamp}`,
-        html: `
-<h2>Partnership Inquiry</h2>
-<p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
-<p><strong>Contact:</strong> ${escapeHtml(contactFirstName)} ${escapeHtml(contactLastName)} (${escapeHtml(contactRole)})</p>
-<p><strong>Contact email:</strong> ${escapeHtml(contactEmail)}</p>
-<p><strong>Contact phone:</strong> ${escapeHtml(contactPhone)}</p>
-<p><strong>Organization:</strong> ${escapeHtml(orgName)}</p>
-<p><strong>Organization email:</strong> ${escapeHtml(orgEmail)}</p>
-<p><strong>Organization phone:</strong> ${escapeHtml(phoneDisplay)}</p>
-<p><strong>Website:</strong> ${escapeHtml(websiteDisplay)}</p>
-<p><strong>Social media:</strong><br>${escapeHtml(socialDisplay).replace(/\n/g, '<br>')}</p>
-<p><strong>Country:</strong> ${escapeHtml(country)}</p>
-<p><strong>Region/State:</strong> ${escapeHtml(region)}</p>
-<p><strong>City:</strong> ${escapeHtml(city)}</p>
-<p><strong>Sector(s):</strong> ${escapeHtml(sectorDisplay)}</p>
-<hr />
-<p><strong>Organization Description:</strong></p>
-<p>${escapeHtml(orgDesc).replace(/\n/g, '<br>')}</p>
-<hr />
-<p><strong>Message:</strong></p>
-<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
-<hr />
-<p style="color:#888;font-size:12px;">Submitted: ${timestamp}</p>`,
+        subject: `${fr ? 'Demande de partenariat' : 'Partnership Inquiry'} — ${orgName}`,
+        text,
+        html,
       })
       if (error) console.error('Partner notification email error:', error)
     } catch (emailErr) {

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp } from '@/lib/mail'
+import { getResendClient, getFromAddress } from '@/lib/mail'
+import { t } from '@/lib/translations'
+import { buildNotification, optLabel, notifyWords, asLang } from '@/lib/notificationEmail'
+import { COUNTRY_LABELS_FR } from '@/lib/countries'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
 import { getContactEmail } from '@/lib/emailRouting'
@@ -33,41 +36,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
     }
 
-    const timestamp = formatTimestamp()
-    const phoneDisplay = phone || 'Not provided'
+    // Written in the language the form was filled in, with the form's labels.
+    const lang = asLang(body.lang)
+    const L = t[lang].contactPage
+    const fr = lang === 'fr'
+    const { text, html } = buildNotification(lang, fr ? 'Nouveau message de contact' : 'New Contact Inquiry', null, [
+      { rows: [
+        [L.labels.firstName, firstName],
+        [L.labels.lastName, lastName],
+        [L.labels.email, email],
+        [L.labels.phone, phone || notifyWords(lang).notProvided],
+        [L.labels.country, optLabel(country, lang, COUNTRY_LABELS_FR)],
+        [L.labels.region, region],
+        [L.labels.city, city],
+        [L.labels.message, message],
+      ] },
+    ])
 
     const resend = getResendClient()
     const { error } = await resend.emails.send({
       from: getFromAddress(),
       to: getContactEmail(),
       replyTo: email,
-      subject: `New Contact Inquiry from ${firstName} ${lastName}`,
-      text: `New Contact Inquiry
-
-Name: ${firstName} ${lastName}
-Email: ${email}
-Phone: ${phoneDisplay}
-Country: ${country}
-Region/State: ${region}
-City: ${city}
-
-Message:
-${message}
-
-Submitted: ${timestamp}`,
-      html: `
-<h2>New Contact Inquiry</h2>
-<p><strong>Name:</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
-<p><strong>Email:</strong> ${escapeHtml(email)}</p>
-<p><strong>Phone:</strong> ${escapeHtml(phoneDisplay)}</p>
-<p><strong>Country:</strong> ${escapeHtml(country)}</p>
-<p><strong>Region/State:</strong> ${escapeHtml(region)}</p>
-<p><strong>City:</strong> ${escapeHtml(city)}</p>
-<hr />
-<p><strong>Message:</strong></p>
-<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
-<hr />
-<p style="color:#888;font-size:12px;">Submitted: ${timestamp}</p>`,
+      subject: fr ? `Nouveau message de ${firstName} ${lastName}` : `New Contact Inquiry from ${firstName} ${lastName}`,
+      text,
+      html,
     })
 
     if (error) {

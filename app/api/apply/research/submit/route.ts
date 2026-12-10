@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { attachmentsFor } from '@/lib/mailAttachments'
+import { asLang } from '@/lib/notificationEmail'
 import { eq } from 'drizzle-orm'
 import { getResendClient, getFromAddress, renderBrandedEmail, escapeHtml } from '@/lib/mail'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
@@ -116,16 +117,20 @@ export async function POST(req: NextRequest) {
 
   // Internal notification (DB is the system of record; email is just a ping).
   try {
+    // In the language the application was filled in.
+    const lang = asLang(body.lang)
+    const fr = lang === 'fr'
+    const sep = fr ? ' : ' : ': ' // French puts a space before the colon
     const html = renderBrandedEmail(`
-      <p style="margin:0 0 12px;"><strong>New research application</strong></p>
-      <p style="margin:0 0 6px;">Reference: ${escapeHtml(result.referenceId)}</p>
-      <p style="margin:0 0 6px;">Applicant: ${escapeHtml(applicantName)} (${escapeHtml(draft.email)})</p>
-      <p style="margin:0;">University: ${escapeHtml(info.university || '')}</p>
+      <p style="margin:0 0 12px;"><strong>${fr ? 'Nouvelle candidature au programme de recherche' : 'New research application'}</strong></p>
+      <p style="margin:0 0 6px;">${fr ? 'Référence' : 'Reference'}${sep}${escapeHtml(result.referenceId)}</p>
+      <p style="margin:0 0 6px;">${fr ? 'Candidat(e)' : 'Applicant'}${sep}${escapeHtml(applicantName)} (${escapeHtml(draft.email)})</p>
+      <p style="margin:0;">${fr ? 'Université' : 'University'}${sep}${escapeHtml(info.university || '')}</p>
     `)
     await getResendClient().emails.send({
       from: getFromAddress(),
       to: getProgramsEmail(),
-      subject: `New research application — ${applicantName}`,
+      subject: `${fr ? 'Nouvelle candidature recherche' : 'New research application'} — ${applicantName}`,
       html,
       // Transcript and recommendation letter, so reviewers don't need Vercel access.
       attachments: await attachmentsFor(documents),

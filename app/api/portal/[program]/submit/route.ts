@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, { params }: { params: { program: st
   if (incomplete.length > 0) return json({ error: 'Some steps are incomplete.', incomplete }, 400)
 
   try {
-    const result = await persistPortalSubmission(program, draft, idempotencyKey)
+    const result = await persistPortalSubmission(program, draft, idempotencyKey, body.lang === 'fr' ? 'fr' : 'en')
     if (!result) {
       const raced = await findSubmissionByIdempotencyKey(idempotencyKey)
       return json({ ok: true, referenceId: raced?.referenceId })

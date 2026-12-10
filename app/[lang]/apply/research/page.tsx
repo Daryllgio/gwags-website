@@ -157,7 +157,7 @@ export default function ResearchApplicationPage() {
 
   async function submitApplication() {
     if (submittingRef.current) return; submittingRef.current = true; setSubmitting(true); setSubmitErrors([])
-    try { const res = await fetch('/api/apply/research/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey }) }); const j = await res.json().catch(() => ({})); if (res.ok) setSubmitResult({ ref: j.referenceId }); else if (j.incomplete) setSubmitErrors(j.incomplete); else setSubmitErrors([{ step: 'review', errors: [localizeError(j.error, lang, p.review.error)] }]) } catch { setSubmitErrors([{ step: 'review', errors: [p.review.error] }]) } finally { setSubmitting(false); submittingRef.current = false }
+    try { const res = await fetch('/api/apply/research/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey, lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) setSubmitResult({ ref: j.referenceId }); else if (j.incomplete) setSubmitErrors(j.incomplete); else setSubmitErrors([{ step: 'review', errors: [localizeError(j.error, lang, p.review.error)] }]) } catch { setSubmitErrors([{ step: 'review', errors: [p.review.error] }]) } finally { setSubmitting(false); submittingRef.current = false }
   }
 
   const stepLabels = [p.steps.eligibility, p.steps.applicantInfo, p.steps.education, p.steps.statements, p.steps.recommender, p.steps.review]
