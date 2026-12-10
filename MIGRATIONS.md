@@ -63,22 +63,33 @@ PROD_DATABASE_URL="$PROD_DATABASE_URL" npm run db:migrate:prod
 PROD_DATABASE_URL="$PROD_DATABASE_URL" npm run db:status   # → "up to date ✓"
 ```
 
-## Correct deploy order
+## Production deploys migrate automatically
 
-Because Vercel deploys do not migrate, **migrate first, then deploy** whenever a
-release introduces schema changes:
+`npm run build` runs `scripts/migrate-on-deploy.mjs` before `next build`. On a
+Vercel **production** build (`VERCEL_ENV=production`) it applies any pending
+migrations to the production database first, using the environment's
+`DATABASE_URL_UNPOOLED`. If a migration fails, the build fails and Vercel keeps
+the current version live. Local builds and preview deployments skip it.
 
-1. `npm run db:status` against production → review pending.
-2. `npm run db:migrate:prod` → production schema now matches the release.
-3. Push / promote the deployment on Vercel.
+This replaced the earlier manual-only rule after a release went live without
+its migration and broke the volunteer form until the migration was applied.
 
-Deploying code before its migration leaves production running against a schema
-it doesn't have (the failure mode this process exists to prevent).
+It shares the `drizzle.__drizzle_migrations` table with `npm run
+db:migrate:prod`, so the manual commands above still work (for example to
+check `db:status` or to migrate ahead of a deploy).
 
-## Why builds don't auto-migrate
+### Rules this relies on
 
-`build` is plain `next build`. We intentionally do **not** run `drizzle-kit
-migrate` during the Vercel build because build/deploy runs are not the right
-place to mutate a shared production database (concurrent builds, previews,
-rollbacks, and partial failures make it unsafe). Migrations are a separate,
-reviewed, explicit step as above.
+- **Migrations must be backward compatible.** The database is migrated before
+  the new code is live, and an instant rollback on Vercel brings back old code
+  without undoing the migration. Old code must keep working against the new
+  schema: add columns and tables, make columns nullable; do not rename or drop
+  in the same release. Drop or rename in a later release, once no live code
+  uses the old column.
+- **Keep each migration small.** The deploy-time runner applies statements one
+  by one, not in a transaction, so a failure halfway through a long migration
+  can leave it partly applied. Check `db:status` and the Neon console if a
+  deploy fails at the migration step.
+- **Two production builds at the same time** may both try the same migration;
+  the second one fails on the already-applied change and that build stops.
+  Redeploy it once the first has finished.
