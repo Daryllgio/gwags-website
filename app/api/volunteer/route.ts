@@ -7,6 +7,7 @@ import { getProgramsEmail } from '@/lib/emailRouting'
 import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput } from '@/lib/db/submissions'
 import { volunteerSubmissions } from '@/lib/db/schema'
 import { attachmentsFor } from '@/lib/mailAttachments'
+import { t } from '@/lib/translations'
 
 const FORM_TYPE = 'volunteer'
 const MAX_CV_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB — larger than the shared 5 MB default
@@ -162,15 +163,55 @@ export async function POST(req: NextRequest) {
       const languagesDisplay = languages.join(', ')
       const timestamp = formatTimestamp()
 
-      // The conditional field below Current Status has a different label
-      // per status (and no field at all for Unemployed) — mirror that here
-      // so the internal notification clearly identifies what the value means.
+      // Labels and sections are the form's own English text (t.en), in the
+      // form's order, so the email reads exactly like the form that was filled.
+      const L = t.en.volunteerApplicationPage
       const conditionalFieldLabel =
-        currentStatus === 'Student' ? 'Field of Study'
-        : currentStatus === 'Employed' ? 'Job Title'
-        : currentStatus === 'Self-employed' ? 'Occupation'
-        : currentStatus === 'Other' ? 'Please Specify'
+        currentStatus === 'Student' ? L.fieldOfStudyLabel
+        : currentStatus === 'Employed' ? L.jobTitleLabel
+        : currentStatus === 'Self-employed' ? L.occupationLabel
+        : currentStatus === 'Other' ? L.pleaseSpecifyLabel
         : null
+
+      const attachments = await attachmentsFor(documents)
+      // The file normally arrives attached; its storage path is only shown if
+      // it couldn't be attached, so it can still be found in Vercel.
+      const cvDisplay = attachments.length > 0
+        ? `${cvFile.name} (attached)`
+        : `${cvFile.name} (not attached; stored at ${uploadResult.pathname})`
+
+      const sections: [string, [string, string][]][] = [
+        [L.aboutSectionHeading, [
+          [L.labels.firstName, firstName],
+          [L.labels.lastName, lastName],
+          [L.labels.gender, gender],
+          [L.labels.email, email],
+          [L.labels.phone, phone],
+          [L.labels.country, country],
+          [L.labels.region, region],
+          [L.labels.city, city],
+        ]],
+        [L.backgroundSectionHeading, [
+          [L.labels.currentStatus, currentStatus],
+          ...(conditionalFieldLabel ? [[conditionalFieldLabel, fieldOrProfession] as [string, string]] : []),
+          [L.labels.languages, languagesDisplay],
+        ]],
+        [L.volunteeringSectionHeading, [
+          [L.labels.skills, skillsDisplay],
+          [L.labels.availability, availability],
+        ]],
+        [L.additionalInfoSectionHeading, [
+          [L.labels.cv, cvDisplay],
+          [L.labels.referral, referralDisplay],
+          [L.ageConfirmLabel, 'Yes'],
+        ]],
+      ]
+      const textBody = sections
+        .map(([heading, rows]) => `${heading.toUpperCase()}\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}`)
+        .join('\n\n')
+      const htmlBody = sections
+        .map(([heading, rows]) => `<h3 style="margin:20px 0 8px;">${escapeHtml(heading)}</h3>\n${rows.map(([k, v]) => `<p style="margin:0 0 6px;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`).join('\n')}`)
+        .join('\n')
 
       const resend = getResendClient()
 
@@ -179,58 +220,18 @@ export async function POST(req: NextRequest) {
         to: getProgramsEmail(),
         replyTo: email,
         subject: `Volunteer Application — ${firstName} ${lastName}`,
-        attachments: await attachmentsFor(documents),
+        attachments,
         text: `GWAGS VOLUNTEER APPLICATION
 
 Reference: ${result.referenceId}
-Name: ${firstName} ${lastName}
-Confirmed 18 or older: Yes
-Gender: ${gender}
-Email: ${email}
-Phone: ${phone}
-Country: ${country}
-Region/State: ${region}
-City: ${city}
 
-Current status: ${currentStatus}${conditionalFieldLabel ? `
-${conditionalFieldLabel}: ${fieldOrProfession}` : ''}
-Languages: ${languagesDisplay}
-
-Skills: ${skillsDisplay}
-Availability per week: ${availability}
-
-How did you hear about Gwags: ${referralDisplay}
-
-CV / résumé:
-  Filename: ${cvFile.name}
-  Type: ${cvFile.type}
-  Size: ${cvFile.size} bytes
-  Blob pathname: ${uploadResult.pathname}
+${textBody}
 
 Submitted: ${timestamp}`,
         html: `
 <h2>Gwags Volunteer Application</h2>
 <p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
-<p><strong>Name:</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
-<p><strong>Confirmed 18 or older:</strong> Yes</p>
-<p><strong>Gender:</strong> ${escapeHtml(gender)}</p>
-<p><strong>Email:</strong> ${escapeHtml(email)}</p>
-<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
-<p><strong>Country:</strong> ${escapeHtml(country)}</p>
-<p><strong>Region/State:</strong> ${escapeHtml(region)}</p>
-<p><strong>City:</strong> ${escapeHtml(city)}</p>
-<hr />
-<p><strong>Current status:</strong> ${escapeHtml(currentStatus)}</p>
-${conditionalFieldLabel ? `<p><strong>${escapeHtml(conditionalFieldLabel)}:</strong> ${escapeHtml(fieldOrProfession)}</p>` : ''}
-<p><strong>Languages:</strong> ${escapeHtml(languagesDisplay)}</p>
-<hr />
-<p><strong>Skills:</strong> ${escapeHtml(skillsDisplay)}</p>
-<p><strong>Availability per week:</strong> ${escapeHtml(availability)}</p>
-<hr />
-<p><strong>How did you hear about Gwags:</strong> ${escapeHtml(referralDisplay)}</p>
-<hr />
-<p><strong>CV / résumé:</strong></p>
-<p>Filename: ${escapeHtml(cvFile.name)}<br>Type: ${escapeHtml(cvFile.type)}<br>Size: ${cvFile.size} bytes<br>Blob pathname: ${escapeHtml(uploadResult.pathname)}</p>
+${htmlBody}
 <hr />
 <p style="color:#888;font-size:12px;">Submitted: ${timestamp}</p>`,
       })
