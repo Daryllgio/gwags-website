@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef, useEffect, useId } from 'react'
 import { useLang } from '@/lib/useLang'
+import { searchOptions } from '@/lib/search'
 
 interface MultiSelectDropdownProps {
   options: string[]
@@ -76,9 +77,7 @@ export default function MultiSelectDropdown({
     onChange(values.includes(opt) ? values.filter(v => v !== opt) : [...values, opt])
   }
 
-  const filtered = searchable && query.trim() !== ''
-    ? options.filter(o => labelOf(o).toLowerCase().includes(query.toLowerCase()))
-    : options
+  const filtered = searchable ? searchOptions(options, query, labelOf) : options
 
   useEffect(() => { setHighlight(0) }, [query, open])
 

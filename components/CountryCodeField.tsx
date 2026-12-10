@@ -1,8 +1,9 @@
 'use client'
-import { useState, useRef, useEffect, useId } from 'react'
+import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import { COUNTRIES, COUNTRY_LABELS_FR } from '@/lib/countries'
 import { getDialCode } from '@/lib/locations'
 import { Lang } from '@/lib/translations'
+import { searchOptions } from '@/lib/search'
 
 interface CountryCodeFieldProps {
   /** Country name (canonical English value from COUNTRIES), or '' if unset. */
@@ -32,6 +33,12 @@ export default function CountryCodeField({ value, onChange, lang, error, id, pla
   const listboxId = useId()
 
   const nameOf = (countryName: string) => (lang === 'fr' ? COUNTRY_LABELS_FR[countryName] ?? countryName : countryName)
+  // Alphabetical by the name the reader sees (French order on French pages).
+  const countries = useMemo(
+    () => (lang === 'fr' ? [...COUNTRIES].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'fr', { sensitivity: 'base' })) : COUNTRIES),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
+  )
 
   useEffect(() => {
     function handleClick(e: MouseEvent | TouchEvent) {
@@ -60,14 +67,12 @@ export default function CountryCodeField({ value, onChange, lang, error, id, pla
     setQuery('')
   }
 
-  const filtered = query.trim() !== ''
-    ? COUNTRIES.filter(c => {
-        const q = query.trim().toLowerCase()
-        const qDigits = q.replace(/^\+/, '')
-        const codeDigits = getDialCode(c).replace(/^\+/, '')
-        return nameOf(c).toLowerCase().includes(q) || codeDigits.startsWith(qDigits)
-      })
-    : COUNTRIES
+  // Typing a number ("237" or "+237") searches dial codes; typing letters
+  // searches country names the same way as every other dropdown.
+  const digits = query.trim().replace(/^\+/, '')
+  const filtered = /^\d+$/.test(digits)
+    ? countries.filter(c => getDialCode(c).replace(/^\+/, '').startsWith(digits))
+    : searchOptions(countries, query, nameOf)
 
   useEffect(() => { setHighlight(0) }, [query, open])
 

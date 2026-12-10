@@ -1,6 +1,7 @@
 'use client'
-import { useState, useRef, useEffect, useId } from 'react'
+import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import { useLang } from '@/lib/useLang'
+import { searchOptions } from '@/lib/search'
 
 interface SearchableDropdownProps {
   options: string[]
@@ -84,9 +85,16 @@ export default function SearchableDropdown({
     else openDropdown()
   }
 
-  const filtered = searchable && query.trim() !== ''
-    ? options.filter(o => labelOf(o).toLowerCase().includes(query.toLowerCase()))
-    : options
+  // Searchable lists (countries, regions) are shown in alphabetical order of
+  // the names the reader sees, so the French list is in French order too.
+  // Short fixed lists keep the order they were given in.
+  const ordered = useMemo(
+    () => (searchable && labels
+      ? [...options].sort((a, b) => (labels[a] ?? a).localeCompare(labels[b] ?? b, lang, { sensitivity: 'base' }))
+      : options),
+    [options, labels, searchable, lang],
+  )
+  const filtered = searchable ? searchOptions(ordered, query, labelOf) : options
 
   useEffect(() => { setHighlight(0) }, [query, open])
 
