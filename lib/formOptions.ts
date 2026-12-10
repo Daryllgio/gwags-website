@@ -77,11 +77,11 @@ export const NETWORK_REFERRAL_LABELS_FR: Record<string, string> = {
 
 // ── Volunteer application options ──
 
-export const VOLUNTEER_GENDER = ['Woman', 'Man', 'Prefer not to say']
+export const VOLUNTEER_GENDER = ['Male', 'Female', 'Prefer not to say']
 
 export const VOLUNTEER_GENDER_LABELS_FR: Record<string, string> = {
-  'Woman': 'Femme',
-  'Man': 'Homme',
+  'Male': 'Homme',
+  'Female': 'Femme',
   'Prefer not to say': 'Je préfère ne pas répondre',
 }
 
