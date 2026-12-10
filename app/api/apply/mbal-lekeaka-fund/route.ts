@@ -6,6 +6,7 @@ import { uploadFormFile, deleteFormFile, UploadFormFileResult } from '@/lib/form
 import { getProgramsEmail } from '@/lib/emailRouting'
 import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput, SocialLinkInput } from '@/lib/db/submissions'
 import { mbalLekeakaFundApplications } from '@/lib/db/schema'
+import { attachmentsFor } from '@/lib/mailAttachments'
 
 const FORM_TYPE = 'mbal-lekeaka-fund-application'
 
@@ -229,6 +230,7 @@ export async function POST(req: NextRequest) {
         to: getProgramsEmail(),
         replyTo: contactEmail,
         subject: `Mbal Lekeaka Fund Application — ${orgName}`,
+        attachments: await attachmentsFor(documents),
         text: `MBAL LEKEAKA FUND APPLICATION
 
 Reference: ${result.referenceId}

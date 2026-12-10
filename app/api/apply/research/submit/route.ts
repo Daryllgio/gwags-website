@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { attachmentsFor } from '@/lib/mailAttachments'
 import { eq } from 'drizzle-orm'
 import { getResendClient, getFromAddress, renderBrandedEmail, escapeHtml } from '@/lib/mail'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
@@ -126,6 +127,8 @@ export async function POST(req: NextRequest) {
       to: getProgramsEmail(),
       subject: `New research application — ${applicantName}`,
       html,
+      // Transcript and recommendation letter, so reviewers don't need Vercel access.
+      attachments: await attachmentsFor(documents),
     })
   } catch (err) {
     // Never fail the submission because the notification email failed.

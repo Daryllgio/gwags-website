@@ -8,6 +8,7 @@ import { isScholarsApplicationOpen } from '@/lib/featureFlags'
 import { getDialCode } from '@/lib/locations'
 import type { PortalDraft } from './drafts'
 import type { NetworkAnswers, PortalProgram, ScholarsAnswers } from './programs'
+import { attachmentsFor, type StoredFile } from '@/lib/mailAttachments'
 
 export const PROGRAM_CONFIG: Record<PortalProgram, { isOpen: () => boolean; name: { en: string; fr: string }; uploadFormType: string }> = {
   scholars: { isOpen: isScholarsApplicationOpen, name: { en: 'Gwags Scholars Program application', fr: 'candidature au programme Gwags Scholars' }, uploadFormType: 'scholars-application' },
@@ -21,11 +22,13 @@ const withOther = (list: string[] = [], other?: string) => list.map(x => (x === 
 const html = (rows: [string, string][]) => rows.map(([k, v]) => `<p><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')
 const text = (rows: [string, string][]) => rows.map(([k, v]) => (v.includes('\n') ? `${k}:\n${v}` : `${k}: ${v}`)).join('\n')
 
-async function notify(subject: string, heading: string, replyTo: string, rows: [string, string][]) {
+async function notify(subject: string, heading: string, replyTo: string, rows: [string, string][], files: StoredFile[] = []) {
   // The submission is already stored; an email failure must never undo it.
   try {
     const { error } = await getResendClient().emails.send({
       from: getFromAddress(), to: getProgramsEmail(), replyTo, subject,
+      // Uploaded files travel with the email so reviewers don't need Vercel access.
+      attachments: await attachmentsFor(files),
       text: `${heading.toUpperCase()}\n\n${text(rows)}\n\nSubmitted: ${formatTimestamp()}`,
       html: `<h2>${escapeHtml(heading)}</h2>\n${html(rows)}\n<p style="color:#888;font-size:12px;">Submitted: ${formatTimestamp()}</p>`,
     })
@@ -69,7 +72,7 @@ export async function persistPortalSubmission(program: PortalProgram, draft: Por
       ['How did you hear about this program', withOther(el.referrals, el.referralOther)],
       ['Interested in Gwags Ambassador role', w.ambassadorInterest ? 'Yes' : 'No'],
       ['Written response', w.text!], ['Academic transcript', `${transcript.originalFilename} (${transcript.blobPathname})`],
-    ])
+    ], [transcript])
   } else {
     const a = draft.answers as NetworkAnswers
     const o = a.organization ?? {}, c = a.contact ?? {}, b = a.about ?? {}
@@ -107,7 +110,7 @@ export async function persistPortalSubmission(program: PortalProgram, draft: Por
       ['Organization size', o.teamSize!], ['Mission and core activities', b.q1!], ['Communities/populations served', b.q2!],
       ['Why join the network', b.q3!], ['How did you hear about the network', withOther(b.referrals, b.referralOther)],
       ['Legal status document', legalDoc ? `${legalDoc.originalFilename} (${legalDoc.blobPathname})` : 'Not uploaded'],
-    ])
+    ], legalDoc ? [legalDoc] : [])
   }
   return result ? { referenceId: result.referenceId } : null
 }

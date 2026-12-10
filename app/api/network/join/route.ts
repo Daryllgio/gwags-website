@@ -6,6 +6,7 @@ import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
 import { getProgramsEmail } from '@/lib/emailRouting'
 import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput, SocialLinkInput } from '@/lib/db/submissions'
 import { networkAffiliationApplications } from '@/lib/db/schema'
+import { attachmentsFor } from '@/lib/mailAttachments'
 
 const FORM_TYPE = 'network-affiliation'
 
@@ -194,6 +195,7 @@ export async function POST(req: NextRequest) {
         to: getProgramsEmail(),
         replyTo: contactEmail,
         subject: `Network Affiliation Submission — ${orgName}`,
+        attachments: await attachmentsFor(documents),
         text: `NETWORK AFFILIATION SUBMISSION
 
 Reference: ${result.referenceId}

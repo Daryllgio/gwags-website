@@ -6,6 +6,7 @@ import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
 import { getProgramsEmail } from '@/lib/emailRouting'
 import { createSubmission, findSubmissionByIdempotencyKey, DocumentInput } from '@/lib/db/submissions'
 import { volunteerSubmissions } from '@/lib/db/schema'
+import { attachmentsFor } from '@/lib/mailAttachments'
 
 const FORM_TYPE = 'volunteer'
 const MAX_CV_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB — larger than the shared 5 MB default
@@ -178,6 +179,7 @@ export async function POST(req: NextRequest) {
         to: getProgramsEmail(),
         replyTo: email,
         subject: `Volunteer Application — ${firstName} ${lastName}`,
+        attachments: await attachmentsFor(documents),
         text: `GWAGS VOLUNTEER APPLICATION
 
 Reference: ${result.referenceId}
