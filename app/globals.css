@@ -5043,7 +5043,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 
 /* ── Portal: sign-out notice, mobile steps, review toggles ── */
 .arc-gate-notice { max-width: 460px; width: 100%; box-sizing: border-box; background: #fff; border: 1px solid #2d7a2d; border-left: 5px solid #2d7a2d; color: #0A1128; border-radius: 6px; padding: 14px 18px; font-size: 16px; line-height: 1.5; margin: 0; }
-.arc-mobile-steps { display: none; margin: 0 0 24px; }
+.arc-mobile-steps { display: none; margin: 0 0 31px; }
 .arc-mobile-steps-count { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(10,17,40,0.5); margin: 0 0 10px; }
 .arc-mobile-steps-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .arc-mobile-steps-row::-webkit-scrollbar { display: none; }
@@ -5136,16 +5136,6 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
    so conditional fields below a dropdown never push its menu down. */
 .sdd-anchor { position: relative; width: 100%; }
 
-/* Touch devices: iPhones zoom the page when a field with text under 16px is
-   focused. Searchable dropdowns are real text fields, so on phones and tablets
-   every form field uses 16px text. Desktop sizes are unchanged. */
-@media (hover: none) and (pointer: coarse) {
-  html body .form-input,
-  html body .msd-inline-input,
-  html body .arc-input,
-  html body .arc-content .form-input,
-  html body .arc-content .sdd-input { font-size: 16px !important; }
-}
 
 /* Verification code box keeps its large size on every device; the portal's
    field-size rules would otherwise shrink it. */
