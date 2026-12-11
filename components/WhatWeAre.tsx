@@ -22,7 +22,7 @@ export default function WhatWeAre({ lang }: WhatWeAreProps) {
           <p className="body-text" style={{ color: '#4A4A4A', fontSize: '18px', lineHeight: 1.82, marginBottom: '16px' }}>{w.p1}</p>
           <p className="body-text" style={{ color: '#4A4A4A', fontSize: '18px', lineHeight: 1.82, marginBottom: w.p3 ? '16px' : '28px' }}>{w.p2}</p>
           {w.p3 && <p className="body-text" style={{ color: '#4A4A4A', fontSize: '18px', lineHeight: 1.82, marginBottom: '28px' }}>{w.p3}</p>}
-          <Link href="/about/our-role#vision-mission" className="wwa-vision-link">
+          <Link href="/about/how-we-work#vision-mission" className="wwa-vision-link">
             {w.link}
           </Link>
         </div>

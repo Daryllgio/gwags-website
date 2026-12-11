@@ -51,7 +51,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // Top-level static pages
     entry('/about/how-we-work', 0.8, 'monthly'),
-    entry('/about/our-role', 0.8, 'monthly'),
     entry('/about/our-story', 0.8, 'monthly'),
     entry('/about/leadership', 0.8, 'monthly'),
     entry('/get-involved', 0.8, 'monthly'),

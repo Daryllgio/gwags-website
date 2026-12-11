@@ -57,8 +57,14 @@ export default function Nav({ lang, onToggleLang }: NavProps) {
     return () => window.removeEventListener('resize', measure)
   }, [])
 
+  // Restores the page position only when the mobile menu actually closes.
+  // Without this guard it also ran when the menu bar first appeared on a page
+  // and scrolled to the top, cancelling links to a section (#vision-mission)
+  // and the browser's own back-button scroll position.
+  const wasMenuOpenRef = useRef(false)
   useEffect(() => {
     if (menuOpen) {
+      wasMenuOpenRef.current = true
       scrollPosRef.current = window.scrollY
       document.body.style.position = 'fixed'
       document.body.style.top = `-${scrollPosRef.current}px`
@@ -69,7 +75,10 @@ export default function Nav({ lang, onToggleLang }: NavProps) {
       document.body.style.top = ''
       document.body.style.width = ''
       document.body.style.overflow = ''
-      window.scrollTo(0, scrollPosRef.current)
+      if (wasMenuOpenRef.current) {
+        wasMenuOpenRef.current = false
+        window.scrollTo(0, scrollPosRef.current)
+      }
     }
     return () => {
       document.body.style.position = ''

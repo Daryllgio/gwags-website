@@ -82,6 +82,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
     role: 'Chief Communications Officer',
     roleFr: 'Directrice de la Communication',
     bio: "The Chief Communications Officer leads Gwags's external engagement, institutional communications, and the development of strategic partnerships.",
+    linkedin: 'https://www.linkedin.com/in/ornella-ebolo-aa5639449/',
     image: '/images/leadership/ornella-ebolo.jpg',
     imagePosition: 'center 16%',
   },

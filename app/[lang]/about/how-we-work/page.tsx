@@ -1,4 +1,5 @@
 'use client'
+import { useEffect } from 'react'
 import { useLang } from '@/lib/useLang'
 import Link from '@/components/LocaleLink'
 import Image from 'next/image'
@@ -8,10 +9,25 @@ import Footer from '@/components/Footer'
 export default function HowWeWorkPage() {
   const [lang, toggleLang] = useLang()
 
+  // Opening the page with a section in the address (#vision-mission, used by
+  // the homepage link and the old /about/our-role address) scrolls to that
+  // section once the page has rendered. The section is then removed from the
+  // address, so reloading or sharing the page starts at the top as usual.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    const t = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ block: 'start' })
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    }, 50)
+    return () => window.clearTimeout(t)
+  }, [])
+
   return (
     <main>
       <Nav lang={lang} onToggleLang={toggleLang} />
       <HeroSection lang={lang} />
+      <VisionMissionSection lang={lang} />
       <SplitSection lang={lang} />
       <InitiativeStrip lang={lang} />
       <CoordinationSection lang={lang} />
@@ -22,25 +38,62 @@ export default function HowWeWorkPage() {
   )
 }
 
-/* ── Hero ── */
+/* ── Hero ──
+   Same layout and photo as the former Our Role page hero (white background,
+   text block, wide photo below), with the How We Work text. */
 function HeroSection({ lang }: { lang: Lang }) {
   const p = t[lang].howWeWork.hero
   return (
-    <section className="hww-hero-section" style={{ background: '#0A1128' }}>
-      <div className="hww-hero-grid">
-        <div className="hww-hero-text">
-          <p className="eyebrow" style={{ color: '#D4AF37', letterSpacing: '0.22em', margin: '0 0 24px 0' }}>
+    <section className="or-hero">
+      <div className="or-hero-inner">
+        <div style={{ maxWidth: '760px' }}>
+          <p className="eyebrow" style={{ color: '#0A1128', letterSpacing: '0.22em', margin: '0 0 24px 0' }}>
             {p.eyebrow}
           </p>
-          <h1 className="hww-hero-h1" style={{ color: '#ffffff', fontSize: '40px', fontWeight: 400, fontFamily: 'Georgia, serif', lineHeight: 1.18, margin: '0 0 28px 0' }}>
+          <h1 className="or-hero-h1" style={{ color: '#0A1128', fontSize: '40px', fontWeight: 400, fontFamily: 'Georgia, serif', lineHeight: 1.18, margin: '0 0 28px 0' }}>
             {p.h1}
           </h1>
-          <p className="body-text" style={{ color: 'rgba(255,255,255,0.85)', fontSize: '18px', lineHeight: 1.8, margin: 0 }}>
+          <p className="body-text" style={{ color: '#0A1128', fontSize: '18px', lineHeight: 1.8, maxWidth: '600px', margin: 0 }}>
             {p.body}
           </p>
         </div>
-        <div className="hww-hero-img" style={{ position: 'relative', width: '100%' }}>
-          <Image src="/images/general/IMG_4469.jpg" alt={p.h1} fill className="hww-hero-photo" style={{ objectFit: 'cover' }} />
+
+        <img src="/images/about/our-role.jpg" alt={p.h1} className="or-hero-img" style={{ display: 'block', width: '100%', height: '650px', objectFit: 'cover', borderRadius: '4px', margin: '60px auto 0' }} />
+      </div>
+    </section>
+  )
+}
+
+/* ── Vision and Mission ──
+   Linked directly from the homepage ("Our vision and mission") and from the
+   old /about/our-role address, both of which land on #vision-mission. */
+function VisionMissionSection({ lang }: { lang: Lang }) {
+  const p = t[lang].howWeWork.visionMission
+  return (
+    <section id="vision-mission" className="or-vm-section">
+      <div className="or-vm-grid">
+        <div className="or-vm-block">
+          <p className="eyebrow" style={{ color: '#D4AF37', letterSpacing: '0.2em', margin: '0 0 12px 0' }}>
+            {p.vision.label}
+          </p>
+          <p className="or-vm-main" style={{ fontSize: '19px', color: '#0A1128', fontFamily: 'Georgia, serif', fontWeight: 500, lineHeight: 1.6, margin: '0 0 16px 0' }}>
+            {p.vision.main}
+          </p>
+          <p className="body-text" style={{ fontSize: '18px', color: '#4A4A4A', lineHeight: 1.8, margin: 0 }}>
+            {p.vision.expansion}
+          </p>
+        </div>
+
+        <div className="or-vm-block">
+          <p className="eyebrow" style={{ color: '#D4AF37', letterSpacing: '0.2em', margin: '0 0 12px 0' }}>
+            {p.mission.label}
+          </p>
+          <p className="or-vm-main" style={{ fontSize: '19px', color: '#0A1128', fontFamily: 'Georgia, serif', fontWeight: 500, lineHeight: 1.6, margin: '0 0 16px 0' }}>
+            {p.mission.main}
+          </p>
+          <p className="body-text" style={{ fontSize: '18px', color: '#4A4A4A', lineHeight: 1.8, margin: 0 }}>
+            {p.mission.expansion}
+          </p>
         </div>
       </div>
     </section>

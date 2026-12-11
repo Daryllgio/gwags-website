@@ -39,7 +39,7 @@ export default function SearchableDropdown({
 }: SearchableDropdownProps) {
   // Defaults follow the page language when a page doesn't pass its own text.
   const [lang] = useLang()
-  const placeholder = placeholderProp ?? (lang === 'fr' ? 'Tapez pour rechercher…' : 'Type to search…')
+  const placeholder = placeholderProp ?? (lang === 'fr' ? 'Rechercher…' : 'Search…')
   const noMatchesText = noMatchesProp ?? (lang === 'fr' ? 'Aucun résultat' : 'No matches')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')

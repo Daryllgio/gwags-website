@@ -1832,6 +1832,8 @@ input:-webkit-autofill:active {
 .or-vm-section {
   background: #FAFAF8;
   padding: 80px;
+  /* Lands below the sticky nav when opened via #vision-mission. */
+  scroll-margin-top: 80px;
 }
 
 .or-vm-grid {
