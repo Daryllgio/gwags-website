@@ -4912,7 +4912,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
 .arc-content { flex: 1; max-width: 680px; width: 100%; margin: -44px auto 0; padding: 0 32px 60px; position: relative; }
 
 /* ── Page typography ── */
-.arc-page-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #0A1128; margin: 0 0 8px; line-height: 1.15; }
+.arc-page-title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 27px; font-weight: 700; color: #0A1128; margin: 0 0 8px; line-height: 1.15; }
 .arc-page-sub { font-size: 16px; color: #555; line-height: 1.6; margin: 0 0 28px; }
 .arc-section-heading { font-size: 18px; font-weight: 700; color: #0A1128; margin: 32px 0 14px; line-height: 1.25; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 .arc-body-text { font-size: 16px; color: #333; line-height: 1.65; margin: 0 0 14px; }
@@ -5062,7 +5062,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
   .arc-sidebar-program, .arc-sidebar-step { font-size: 14px; }
   .arc-header-logo, .arc-header-sep { font-size: 19px; }
   .arc-header-title, .arc-header-email { font-size: 14px; }
-  .arc-page-title { font-size: 24px !important; }
+  .arc-page-title { font-size: 23px !important; }
   .arc-rv-sub { font-size: 17px; }
   .arc-sidebar-res-heading { font-size: 12px; }
   .arc-sidebar-res-link { font-size: 14px; }
@@ -5073,7 +5073,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
   .arc-gate-sub { font-size: 15px; }
 }
 @media (max-width: 767px) {
-  .arc-page-title { font-size: 22px !important; }
+  .arc-page-title { font-size: 21px !important; }
   .arc-hint { font-size: 13px; }
   .arc-text-btn { font-size: 14px; }
   .arc-field-error, .arc-uploaded { font-size: 13px; }
@@ -5094,7 +5094,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
   .arc-rv-row, .arc-rv-text, .arc-rv-essay p { font-size: 14px; }
 }
 @media (max-width: 480px) {
-  .arc-page-title { font-size: 20px !important; }
+  .arc-page-title { font-size: 19px !important; }
   .arc-page-sub, .arc-body-text, .arc-content .arc-check, .arc-gate-sub, .arc-rv-row, .arc-rv-text { font-size: 14px; }
   .arc-input, .arc-content .form-input, .arc-content .sdd-input { font-size: 14px !important; }
   .arc-section-heading { font-size: 15px !important; margin-top: 26px; }
@@ -5110,7 +5110,7 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
   .arc-content { padding: 0 18px 40px; }
 }
 @media (max-width: 375px) {
-  .arc-page-title { font-size: 18px !important; }
+  .arc-page-title { font-size: 17px !important; }
   .arc-gate-heading { font-size: 18px; }
   .arc-header-logo, .arc-header-sep { font-size: 16px; }
   .arc-btn-draft, .arc-btn-continue, .arc-btn-primary { font-size: 14px; }
