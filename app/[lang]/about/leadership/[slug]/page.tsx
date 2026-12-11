@@ -36,7 +36,7 @@ export default function ProfilePage({ params }: { params: { slug: string } }) {
         <div style={{ padding: '80px 40px', textAlign: 'center' }}>
           <p style={{ color: NAVY, fontSize: '20px' }}>{t[lang].common.profileNotFound}</p>
           <Link href="/about/leadership" style={{ color: GOLD, fontSize: '16px', textDecoration: 'none', marginTop: '16px', display: 'inline-block' }}>
-            ← {lang === 'fr' ? 'Retour à la Gouvernance' : 'Back to Leadership'}
+            ← {lang === 'fr' ? 'Retour à la gouvernance' : 'Back to Leadership'}
           </Link>
         </div>
         <Footer lang={lang} />

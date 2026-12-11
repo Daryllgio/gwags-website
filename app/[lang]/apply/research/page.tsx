@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useLang } from '@/lib/useLang'
+import { useLang, langSwitch } from '@/lib/useLang'
 import { t, type Lang } from '@/lib/translations'
 import WordCountTextarea from '@/components/WordCountTextarea'
 import FileUploadField from '@/components/FileUploadField'
@@ -29,39 +29,56 @@ interface DraftData {
   recommender: RecommenderState
 }
 
+/* Switching EN/FR changes the URL, which remounts the page. This cache keeps
+   the portal's state across that remount so the switch is instant: no loading
+   screen, no fresh fetch, and answers typed but not yet saved are kept. */
+type Snapshot = {
+  phase: 'gate' | 'app'; signedOut: boolean; data: DraftData | null; active: number; fromReview: boolean
+  elig: Partial<Record<EligibilityCondition, 'yes' | 'no'>>; referrals: string[]; referralOther: string
+  info: ApplicantInfo; education: EducationRecord[]; statements: StatementsData; transcriptName: string
+  rec: { firstName: string; lastName: string; email: string }; submitResult: { ref?: string } | null
+}
+let cache: Snapshot | null = null
+
 export default function ResearchApplicationPage() {
   const [lang, toggleLang] = useLang()
   const p = t[lang].researchApplicationPage
   const c = t[lang].common
   const pc = t[lang].portal
 
-  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>('loading')
-  const [signedOut, setSignedOut] = useState(false)
+  // Only reuse state when this mount comes from a language switch.
+  const cached = Date.now() - langSwitch.at < 5000 ? cache : null
+  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>(cached?.phase ?? 'loading')
+  const [signedOut, setSignedOut] = useState(cached?.signedOut ?? false)
 
-  const [data, setData] = useState<DraftData | null>(null)
-  const [active, setActive] = useState(0)
+  const [data, setData] = useState<DraftData | null>(cached?.data ?? null)
+  const [active, setActive] = useState(cached?.active ?? 0)
 
-  const [elig, setElig] = useState<Partial<Record<EligibilityCondition, 'yes' | 'no'>>>({})
+  const [elig, setElig] = useState<Partial<Record<EligibilityCondition, 'yes' | 'no'>>>(cached?.elig ?? {})
   const [ineligible, setIneligible] = useState(false)
   const [emailError] = useState('')
-  const [referrals, setReferrals] = useState<string[]>([])
-  const [referralOther, setReferralOther] = useState('')
-  const [info, setInfo] = useState<ApplicantInfo>({})
-  const [education, setEducation] = useState<EducationRecord[]>([{}])
-  const [statements, setStatements] = useState<StatementsData>({})
-  const [transcriptName, setTranscriptName] = useState('')
-  const [rec, setRec] = useState({ firstName: '', lastName: '', email: '' })
+  const [referrals, setReferrals] = useState<string[]>(cached?.referrals ?? [])
+  const [referralOther, setReferralOther] = useState(cached?.referralOther ?? '')
+  const [info, setInfo] = useState<ApplicantInfo>(cached?.info ?? {})
+  const [education, setEducation] = useState<EducationRecord[]>(cached?.education ?? [{}])
+  const [statements, setStatements] = useState<StatementsData>(cached?.statements ?? {})
+  const [transcriptName, setTranscriptName] = useState(cached?.transcriptName ?? '')
+  const [rec, setRec] = useState(cached?.rec ?? { firstName: '', lastName: '', email: '' })
 
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [fromReview, setFromReview] = useState(false)
+  const [fromReview, setFromReview] = useState(cached?.fromReview ?? false)
   const [submitting, setSubmitting] = useState(false)
-  const [submitResult, setSubmitResult] = useState<{ ref?: string } | null>(null)
+  const [submitResult, setSubmitResult] = useState<{ ref?: string } | null>(cached?.submitResult ?? null)
   const [submitErrors, setSubmitErrors] = useState<{ step: string; errors: string[] }[]>([])
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const submittingRef = useRef(false)
 
-  useEffect(() => { void loadDraft(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!cached) void loadDraft(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (phase === 'loading') return
+    cache = { phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, transcriptName, rec, submitResult }
+  }, [phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, transcriptName, rec, submitResult])
 
   function hydrate(d: DraftData) {
     setData(d); setElig(d.eligibility?.conditions ?? {})
@@ -165,7 +182,7 @@ export default function ResearchApplicationPage() {
   const recDone = data?.recommender?.status === 'submitted'
 
   /* ── Gate (email + code) ─────────────────────────────────────────── */
-  if (phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}><p style={{ color: '#888' }}>...</p></GatePage>
+  if (phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}>{null}</GatePage>
   if (phase === 'gate') return (
     <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}>
       <PortalGate apiBase="/api/apply/research" lang={lang} labels={p.gate} errorText={p.review.error} notice={signedOut} onVerified={() => { setSignedOut(false); return loadDraft() }} />
@@ -248,7 +265,7 @@ export default function ResearchApplicationPage() {
                   </ArcField>
                 </div>
                 <SectionHeading>{lang === 'en' ? 'Language Preference' : 'Pr\u00e9f\u00e9rence linguistique'}</SectionHeading>
-                <p className="arc-body-text">{lang === 'en' ? 'The program operates in both English and French. Your language preference will be considered when matching you to a host laboratory.' : 'Le programme fonctionne en anglais et en fran\u00e7ais. Votre pr\u00e9f\u00e9rence linguistique sera prise en compte lors de votre affectation \u00e0 un laboratoire d\u2019accueil.'}</p>
+                <p className="arc-body-text">{lang === 'en' ? 'The program operates in both English and French. Your language preference will be considered when matching you to a host laboratory.' : 'Le programme se d\u00e9roule en anglais et en fran\u00e7ais. Votre pr\u00e9f\u00e9rence linguistique sera prise en compte lors de votre affectation \u00e0 un laboratoire d\u2019accueil.'}</p>
                 <ArcField label={lang === 'en' ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} req error={errors.preferredLanguage}>
                   <SearchableDropdown error={!!errors.preferredLanguage} searchable={false} options={['English', 'French']} labels={lang === 'fr' ? { English: 'Anglais', French: 'Fran\u00e7ais' } : undefined} value={info.preferredLanguage ?? ''} onChange={v => setInfo({ ...info, preferredLanguage: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
                 </ArcField>
@@ -271,7 +288,7 @@ export default function ResearchApplicationPage() {
                   <ArcField label={lang === 'en' ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.start}>
                     <MonthYearField value={education[0]?.startDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, startDate: v } : x))} lang={lang as Lang} />
                   </ArcField>
-                  <ArcField label={lang === 'en' ? 'Projected Graduation Date' : 'Date de diplomation pr\u00e9vue'} req error={errors.graduation}>
+                  <ArcField label={lang === 'en' ? 'Projected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.graduation}>
                     <MonthYearField value={education[0]?.endDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, endDate: v } : x))} lang={lang as Lang} minValue={education[0]?.startDate} />
                   </ArcField>
                 </div>
@@ -367,18 +384,18 @@ export default function ResearchApplicationPage() {
                     <ReviewBlock title={title} editLabel={pc.edit} onEdit={() => { setFromReview(true); goTo(step) }}>{children}</ReviewBlock>
                   )
                   const recName = [data?.recommender?.firstName ?? rec.firstName, data?.recommender?.lastName ?? rec.lastName].filter(Boolean).join(' ')
-                  const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invit\u00e9, lettre non encore re\u00e7ue') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9')
+                  const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invitation envoy\u00e9e, lettre en attente') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9(e)')
                   return (<>
                     <Block step={0} title={p.steps.eligibility}>
                       <dl className="arc-rv-list">
-                        <Row k={en ? 'Conditions' : 'Conditions'} val={ELIGIBILITY_CONDITIONS.every(k => elig[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirm\u00e9es') : (en ? 'Not all conditions confirmed' : 'Conditions non toutes confirm\u00e9es')} />
+                        <Row k={en ? 'Conditions' : 'Conditions'} val={ELIGIBILITY_CONDITIONS.every(k => elig[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirm\u00e9es') : (en ? 'Not all conditions confirmed' : 'Certaines conditions ne sont pas confirm\u00e9es')} />
                         <Row k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} val={referrals.length ? referrals.map(ref).join(', ') : dash} />
                       </dl>
                     </Block>
                     <Block step={1} title={p.steps.applicantInfo}>
                       <dl className="arc-rv-list">
                         <Row k={en ? 'Name' : 'Nom'} val={v([info.firstName, info.lastName].filter(Boolean).join(' '))} />
-                        <Row k={en ? 'Email' : 'Courriel'} val={v(data?.email)} />
+                        <Row k={en ? 'Email' : 'Adresse e-mail'} val={v(data?.email)} />
                         <Row k={en ? 'Phone Number' : 'T\u00e9l\u00e9phone'} val={v(info.phone)} />
                         <Row k={en ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} val={langLabel(info.preferredLanguage)} />
                       </dl>
@@ -417,7 +434,7 @@ export default function ResearchApplicationPage() {
                     <Block step={4} title={p.steps.recommender}>
                       <dl className="arc-rv-list">
                         <Row k={en ? 'Name' : 'Nom'} val={v(recName)} />
-                        <Row k={en ? 'Email' : 'Courriel'} val={v(data?.recommender?.email ?? rec.email)} />
+                        <Row k={en ? 'Email' : 'Adresse e-mail'} val={v(data?.recommender?.email ?? rec.email)} />
                         <Row k={en ? 'Status' : 'Statut'} val={recStatus} />
                       </dl>
                     </Block>

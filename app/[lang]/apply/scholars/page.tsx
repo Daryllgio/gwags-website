@@ -98,7 +98,7 @@ export default function ScholarsApplicationPage() {
           <ArcField label={en ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.startDate}>
             <MonthYearField value={edu.startDate ?? ''} onChange={val => setPart('education', { startDate: val })} lang={lang} />
           </ArcField>
-          <ArcField label={en ? 'Projected Graduation Date' : 'Date de diplomation pr\u00e9vue'} req error={errors.endDate}>
+          <ArcField label={en ? 'Projected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.endDate}>
             <MonthYearField value={edu.endDate ?? ''} onChange={val => setPart('education', { endDate: val })} lang={lang} minValue={edu.startDate} />
           </ArcField>
         </div>
@@ -136,7 +136,7 @@ export default function ScholarsApplicationPage() {
         <p className="arc-page-sub">{pc.review.intro}</p>
         <ReviewBlock title={s.steps.eligibility} editLabel={pc.edit} onEdit={() => P.edit(0)}>
           <dl className="arc-rv-list">
-            <ReviewRow k="Conditions" v={SCHOLARS_CONDITIONS.every(k => el.conditions?.[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirmées') : (en ? 'Not all conditions confirmed' : 'Conditions non toutes confirmées')} />
+            <ReviewRow k="Conditions" v={SCHOLARS_CONDITIONS.every(k => el.conditions?.[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirmées') : (en ? 'Not all conditions confirmed' : 'Certaines conditions ne sont pas confirmées')} />
             <ReviewRow k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
           </dl>
         </ReviewBlock>

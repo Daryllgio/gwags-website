@@ -31,6 +31,10 @@ export function LangProvider({ lang, children }: { lang: Lang; children: React.R
   return createElement(LangContext.Provider, { value: lang }, children)
 }
 
+/** When the language was last switched, so a page remounted by the switch
+   can tell it apart from a fresh visit (the portal reuses its state). */
+export const langSwitch = { at: 0 }
+
 /** Current language, plus a function that switches to the other one by
    navigating to the same page under the other language's URL. */
 export function useLang(): [Lang, () => void] {
@@ -42,6 +46,7 @@ export function useLang(): [Lang, () => void] {
     // Remembered for a year so unprefixed links open in the chosen language.
     document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
     const { pathname, search, hash } = window.location
+    langSwitch.at = Date.now()
     router.push(localizePath(pathname + search + hash, next), { scroll: false })
   }, [lang, router])
 

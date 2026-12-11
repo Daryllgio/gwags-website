@@ -1,9 +1,16 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { localizeError } from '@/lib/portal/errors'
+import { langSwitch } from '@/lib/useLang'
 import { PROGRAM_STEPS, STEP_KEYS, type FieldError, type PortalAnswers, type PortalProgram } from '@/lib/portal/programs'
 
 type Draft = { email: string; currentStep: number; status: string; referenceId?: string }
+
+/* Switching EN/FR changes the URL, which remounts the page. This cache keeps
+   the portal's state across that remount so the switch is instant: no loading
+   screen, no fresh fetch, and answers typed but not yet saved are kept. */
+type Snapshot = { phase: 'gate' | 'app'; signedOut: boolean; draft: Draft | null; answers: PortalAnswers; active: number; fromReview: boolean }
+const cache: Partial<Record<PortalProgram, Snapshot>> = {}
 
 /* All the moving parts of a portal page that don't depend on the program:
    loading the draft, saving a step, signing out on Save Draft, returning to
@@ -14,15 +21,17 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   const steps = PROGRAM_STEPS[program]
   const reviewIdx = steps.length
 
-  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>('loading')
-  const [signedOut, setSignedOut] = useState(false)
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [answers, setAnswers] = useState<PortalAnswers>({})
-  const [active, setActive] = useState(0)
+  // Only reuse state when this mount comes from a language switch.
+  const cached = Date.now() - langSwitch.at < 5000 ? cache[program] : undefined
+  const [phase, setPhase] = useState<'loading' | 'gate' | 'app'>(cached?.phase ?? 'loading')
+  const [signedOut, setSignedOut] = useState(cached?.signedOut ?? false)
+  const [draft, setDraft] = useState<Draft | null>(cached?.draft ?? null)
+  const [answers, setAnswers] = useState<PortalAnswers>(cached?.answers ?? {})
+  const [active, setActive] = useState(cached?.active ?? 0)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [ineligible, setIneligible] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [fromReview, setFromReview] = useState(false)
+  const [fromReview, setFromReview] = useState(cached?.fromReview ?? false)
   const [submitting, setSubmitting] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<{ step: string; errors: FieldError[] }[]>([])
   const [general, setGeneral] = useState('')
@@ -30,7 +39,11 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   const submittingRef = useRef(false)
   const err = (m?: string) => localizeError(m, opts.lang, opts.errorText)
 
-  useEffect(() => { void load(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!cached) void load(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (phase === 'loading') return
+    cache[program] = { phase, signedOut, draft, answers, active, fromReview }
+  }, [program, phase, signedOut, draft, answers, active, fromReview])
 
   async function load(initial = false) {
     try {

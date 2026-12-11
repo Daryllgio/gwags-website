@@ -72,9 +72,9 @@ export function PortalGate({ apiBase, lang, labels, errorText, notice, onVerifie
     } catch { setError(errorText) } finally { setBusy(false) }
   }
 
-  return (
+  return (<>
+    {notice && step === 'email' && <p className="arc-gate-notice" role="status">{labels.savedNotice}</p>}
     <div className="arc-gate-card">
-      {notice && step === 'email' && <p className="arc-gate-notice">{labels.savedNotice}</p>}
       <h2 className="arc-gate-heading">{labels.title}</h2>
       <p className="arc-gate-sub">{step === 'email' ? labels.intro : `${labels.codeIntro} ${email}.`}</p>
       {step === 'email' ? (<>
@@ -94,7 +94,7 @@ export function PortalGate({ apiBase, lang, labels, errorText, notice, onVerifie
         <p className="arc-hint">{labels.checkSpam}</p>
       </>)}
     </div>
-  )
+  </>)
 }
 
 /* ── Step navigation ───────────────────────────────────────────────── */
@@ -213,7 +213,7 @@ export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels
   P: PortalLike; lang: string; toggleLang: () => void; copy: PortalCopy; programName: string
   stepLabels: string[]; resources: { label: string; href: string }[]; gateStepLabel?: boolean; children: React.ReactNode
 }) {
-  if (P.phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={copy.title}><p style={{ color: '#888' }}>...</p></GatePage>
+  if (P.phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={copy.title}>{null}</GatePage>
   if (P.phase === 'gate') return (
     <GatePage lang={lang} toggleLang={toggleLang} portalTitle={copy.title}>
       <PortalGate apiBase={P.api} lang={lang} labels={copy.gate} errorText={copy.review.error} notice={P.signedOut} onVerified={P.afterVerify} />

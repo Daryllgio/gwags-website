@@ -98,7 +98,7 @@ function translateFilterLabel(opt: string, lang: 'en' | 'fr') {
   if (lang !== 'fr') return opt
   if (opt === 'All') return 'Tous'
   if (opt === 'Governance Board') return "Conseil d'Administration"
-  if (opt === 'Executive Team') return 'Comité Exécutif'
+  if (opt === 'Executive Team') return 'Comité exécutif'
   return opt
 }
 
@@ -209,7 +209,7 @@ export default function LeadershipPage() {
           </h1>
           <p className="leading-relaxed self-center lp-subtitle" style={{ color: NAVY, fontSize: '18px' }}>
             {lang === 'fr'
-              ? "Notre Conseil d'Administration et notre Comité Exécutif réunissent des compétences en direction stratégique, en gestion de programmes, en opérations et en engagement communautaire. Leur action est portée par la mission de l'institution : bâtir l'infrastructure permettant aux organisations de générer un impact durable."
+              ? "Notre Conseil d'Administration et notre Comité exécutif réunissent des compétences en direction stratégique, en gestion de programmes, en opérations et en engagement communautaire. Leur action est portée par la mission de l'institution : bâtir l'infrastructure permettant aux organisations de générer un impact durable."
               : "Our governance and executive teams bring together expertise across organizational leadership, program delivery, operations, and community engagement. Our leaders are guided by the institution's mission to build the infrastructure that enables organizations to create impact at scale."}
           </p>
         </div>
@@ -274,7 +274,7 @@ export default function LeadershipPage() {
         {/* Executive Team */}
         {showExec && (
           <section className="mb-16">
-            <SectionTitle>{lang === 'fr' ? 'Comité Exécutif' : 'Executive Team'}</SectionTitle>
+            <SectionTitle>{lang === 'fr' ? 'Comité exécutif' : 'Executive Team'}</SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredExec.map((p, i) => <PersonCard key={i} {...p} showLink={false} role={lang === 'fr' && (p as { roleFr?: string }).roleFr ? (p as { roleFr?: string }).roleFr! : p.role} bio={lang === 'fr' && (p as { bioFr?: string }).bioFr ? (p as { bioFr?: string }).bioFr! : p.bio} />)}
             </div>
@@ -284,7 +284,7 @@ export default function LeadershipPage() {
         {/* Historical Leadership */}
         {showHistorical && (
           <section className="mb-16">
-            <SectionTitle>{lang === 'fr' ? 'Anciens Dirigeants' : 'Historical Leadership'}</SectionTitle>
+            <SectionTitle>{lang === 'fr' ? 'Anciens dirigeants' : 'Historical Leadership'}</SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredHistorical.map(p => (
                 <PersonCard key={p.name} name={p.name} role={p.role} bio={p.bio} href={p.href} showLink={false} linkedinUrl={p.linkedinUrl} image={p.image} imagePosition={p.imagePosition} />

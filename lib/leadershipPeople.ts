@@ -10,7 +10,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
       "His work across these roles reflects a consistent interest in how technology, institutional design, and governance can be leveraged to address systemic barriers to opportunity. This perspective extends beyond Gwags and underpins a deeper commitment to public service and national development, with the conviction that the transformation of nations begins with the strength of their institutions and the investment in their people. Originally from Douala, Cameroon, Giovanny intends to return to serve.",
     ],
     bioFr: [
-      "Giovanny est Président du Conseil d'administration et Directeur Exécutif par intérim de Gwags Global Impact Institution. Il définit l'orientation stratégique de l'institution, supervise sa gouvernance et a conduit son évolution depuis une initiative étudiante à Douala, au Cameroun, jusqu'à une institution incorporée à l'international intervenant dans plusieurs secteurs.",
+      "Giovanny est Président du Conseil d'administration et directeur exécutif par intérim de Gwags Global Impact Institution. Il définit l'orientation stratégique de l'institution, supervise sa gouvernance et a conduit son évolution depuis une initiative étudiante à Douala, au Cameroun, jusqu'à une institution enregistrée dans plusieurs pays et active dans plusieurs secteurs.",
       "Sous sa direction, Gwags s'est constituée en organisme à but non lucratif aux États-Unis et au Cameroun, a développé et déployé son portefeuille de programmes, tissé des partenariats intersectoriels et mené à bien sa transformation institutionnelle, passant de la Fondation Gwags à Gwags Global Impact Institution. Il a également piloté le développement de l'infrastructure numérique de l'institution.",
       "Son parcours professionnel et académique s'inscrit dans la même diversité. Il exerce en tant que développeur logiciel chez Ciena et a assumé des responsabilités en gestion de projets techniques à Carleton Blueprint, où il a encadré des équipes de développement au service d'organismes à but non lucratif. À l'Université Carleton, il a été assistant d'enseignement pour des cours d'informatique, assistant de recherche sur les stratégies d'attaque adaptatives en apprentissage par renforcement, et animateur d'ateliers en économie.",
       "L'ensemble de ce parcours traduit un intérêt soutenu pour la manière dont la technologie, l'architecture institutionnelle et la gouvernance peuvent contribuer à lever les obstacles systémiques à l'accès aux opportunités. Cette conviction dépasse le cadre de Gwags et nourrit un engagement profond envers le service public et le développement des nations, fondé sur l'idée que leur transformation passe par la solidité de leurs institutions et l'investissement dans leurs populations. Originaire de Douala, au Cameroun, Giovanny compte y retourner pour servir.",
@@ -21,7 +21,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
   'vianney-tanifor': {
     name: 'Vianney Tanifor',
     role: 'Board Member',
-    roleFr: "Membre du Conseil d'Administration",
+    roleFr: "Membre du Conseil d'administration",
     bio: [
       "Vianney Tanifor serves on the Governance Board of Gwags Global Impact Institution, where he leads the Audit & Finance Committee. His work is shaped by a broader commitment to medicine, public health, research, and public policy, with a particular interest in strengthening healthcare systems and advancing sustainable development in Cameroon. Through Gwags, he has worked across institutional governance, health initiatives, program implementation, and partnerships aimed at expanding opportunities and improving community well-being.",
       "Vianney studies Biological Sciences and Political Science at the University of Maryland, Baltimore County, where his academic and research experiences have deepened his interest in the relationship between disease, healthcare delivery, and the policies that shape access to care. He is especially interested in neuroinfectious disease and in how scientific evidence can inform stronger health systems, better policy, and more effective responses to the health challenges facing underserved communities.",
@@ -29,7 +29,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
       "Vianney hopes to build a career that bridges medicine, research, public service, and policy. His long-term interests center on contributing to better health outcomes not only through clinical and scientific work, but also through the institutions, policies, and systems that determine how healthcare is delivered and who is able to access it.",
     ],
     bioFr: [
-      "Vianney Tanifor siège au Conseil d'Administration de Gwags Global Impact Institution, où il préside le Comité d'Audit et des Finances. Son parcours s'inscrit dans un engagement plus large envers la médecine, la santé publique, la recherche et les politiques publiques, avec un intérêt particulier pour le renforcement des systèmes de santé et le développement durable au Cameroun. Au sein de Gwags, il a contribué à la gouvernance institutionnelle, aux initiatives de santé, à la mise en œuvre de programmes et à des partenariats visant à élargir les opportunités et à améliorer le bien-être des communautés.",
+      "Vianney Tanifor siège au Conseil d'administration de Gwags Global Impact Institution, où il préside le Comité d'audit et des finances. Son parcours s'inscrit dans un engagement plus large envers la médecine, la santé publique, la recherche et les politiques publiques, avec un intérêt particulier pour le renforcement des systèmes de santé et le développement durable au Cameroun. Au sein de Gwags, il a contribué à la gouvernance institutionnelle, aux initiatives de santé, à la mise en œuvre de programmes et à des partenariats visant à élargir les opportunités et à améliorer le bien-être des communautés.",
       "Vianney poursuit des études en sciences biologiques et en sciences politiques à l'Université du Maryland, comté de Baltimore, où ses expériences académiques et de recherche ont approfondi son intérêt pour les liens entre la maladie, la prestation des soins de santé et les politiques qui déterminent l'accès aux soins. Il s'intéresse particulièrement aux maladies neuro-infectieuses et à la manière dont les données scientifiques peuvent contribuer à des systèmes de santé plus solides, de meilleures politiques et des réponses plus efficaces aux défis sanitaires auxquels font face les communautés défavorisées.",
       "Son engagement au sein de Gwags lui a permis de mettre ces intérêts en pratique. Lors d'une importante campagne de santé au Cameroun, il a participé aux soins chirurgicaux, contribué au financement et à la mise en œuvre du projet, et aidé à collecter des données sanitaires actuellement en cours d'analyse pour mieux comprendre les tendances épidémiologiques dans les communautés desservies. À Genève, il a présenté les travaux de Gwags et a été invité à discuter des enjeux de santé au Cameroun. Il a également collaboré avec l'Organisation mondiale de la Santé pour soutenir des ateliers de développement des compétences destinés aux étudiants en médecine au Cameroun.",
       "Vianney aspire à bâtir une carrière à la croisée de la médecine, de la recherche, du service public et des politiques publiques. Ses ambitions à long terme portent sur l'amélioration des résultats en matière de santé, non seulement par le travail clinique et scientifique, mais aussi par les institutions, les politiques et les systèmes qui déterminent comment les soins sont dispensés et qui peut y accéder.",
@@ -71,7 +71,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
   'placeholder-director-operations': {
     name: 'Shifu Hammadina',
     role: 'Chief Program Officer',
-    roleFr: 'Directeur des Programmes',
+    roleFr: 'Directeur des programmes',
     bio: "Shifu leads the design, execution, and evaluation of all Gwags programs, translating the institution's strategy into measurable field impact.",
     bioFr: "Shifu dirige la conception, l'exécution et l'évaluation de l'ensemble des programmes de Gwags, traduisant la stratégie de l'institution en impact mesurable sur le terrain.",
     linkedin: 'https://www.linkedin.com/in/shifu-afayi-h-3708412a3/',
@@ -80,7 +80,7 @@ export const PEOPLE: Record<string, { name: string; role: string; roleFr?: strin
   'placeholder-director-communications': {
     name: 'Ornella Ebolo',
     role: 'Chief Communications Officer',
-    roleFr: 'Directrice de la Communication',
+    roleFr: 'Directrice de la communication',
     bio: "The Chief Communications Officer leads Gwags's external engagement, institutional communications, and the development of strategic partnerships.",
     linkedin: 'https://www.linkedin.com/in/ornella-ebolo-aa5639449/',
     image: '/images/leadership/ornella-ebolo.jpg',
