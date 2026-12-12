@@ -152,7 +152,7 @@ export function MobileSteps({ steps, currentStep, active, onSelect, stepWord, of
 }
 
 /* ── Fields and headings ───────────────────────────────────────────── */
-export function SectionHeading({ children }: { children: React.ReactNode }) { return <h2 className="arc-section-heading">{children}</h2> }
+export function SectionHeading({ children, id }: { children: React.ReactNode; id?: string }) { return <h2 className="arc-section-heading" id={id}>{children}</h2> }
 export function Req() { return <span className="arc-req">*</span> }
 export function ArcField({ label, req, error, children }: { label: string; req?: boolean; error?: string; children: React.ReactNode }) {
   return (
@@ -204,10 +204,10 @@ export function LockIcon() { return <svg width="16" height="16" viewBox="0 0 24 
    current step's fields as children. */
 type PortalLike = ReturnType<typeof import('./usePortal').usePortal>
 type PortalCopy = {
-  title: string; resources: string; step: string; of: string; incomplete: string
+  title: string; resources: string; returnToProgram: string; step: string; of: string; incomplete: string
   gate: GateLabels
   nav: { saveDraft: string; saveContinue: string; saveEligibility: string; saveReturn: string }
-  review: { submit: string; submitting: string; success: string; successNote: string; error: string; incompleteHeading: string }
+  review: { submit: string; submitting: string; success: string; successBody: string; error: string; incompleteHeading: string }
 }
 export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels, resources, gateStepLabel, children }: {
   P: PortalLike; lang: string; toggleLang: () => void; copy: PortalCopy; programName: string
@@ -230,12 +230,13 @@ export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels
         <main className="arc-main">
           <div className="arc-gradient-top" />
           <div className="arc-content">
-            {P.submitted ? (
-              <div className="arc-success">
-                <p style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{copy.review.success}</p>
-                {P.draft?.referenceId && <p style={{ margin: '12px 0 0' }}>{copy.review.successNote}: <strong>{P.draft.referenceId}</strong></p>}
+            {P.submitted ? (<>
+              <div className="arc-submitted">
+                <h1 className="arc-page-title">{copy.review.success}</h1>
+                <p className="arc-body-text">{copy.review.successBody.replace('{program}', programName)}</p>
+                {resources[0] && <Link href={resources[0].href} className="arc-btn-continue arc-return-btn">{copy.returnToProgram}</Link>}
               </div>
-            ) : (<>
+            </>) : (<>
               <MobileSteps steps={stepLabels} currentStep={currentStep} active={P.active} onSelect={P.select} stepWord={copy.step} ofWord={copy.of} />
               {children}
               {onReview && P.submitErrors.length > 0 && (

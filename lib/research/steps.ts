@@ -151,7 +151,7 @@ export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig:
     if (!nonEmpty(current.city)) errors.push('City is required.')
     if (!nonEmpty(current.region)) errors.push('Region is required.')
     if (!current || !nonEmpty(current.startDate)) errors.push('Start date is required.')
-    if (!current || !nonEmpty(current.endDate)) errors.push('Projected graduation date is required.')
+    if (!current || !nonEmpty(current.endDate)) errors.push('Expected graduation date is required.')
     // Prior records (1+): all fields required since the applicant chose to add them.
     recs.slice(1).forEach((r, i) => {
       const n = i + 1

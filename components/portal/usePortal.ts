@@ -32,6 +32,9 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   const [ineligible, setIneligible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [fromReview, setFromReview] = useState(cached?.fromReview ?? false)
+  // Set when a Review "Edit" link points at a section inside a step; the scroll
+  // happens after that step has rendered.
+  const [pendingAnchor, setPendingAnchor] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitErrors, setSubmitErrors] = useState<{ step: string; errors: FieldError[] }[]>([])
   const [general, setGeneral] = useState('')
@@ -44,6 +47,15 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
     if (phase === 'loading') return
     cache[program] = { phase, signedOut, draft, answers, active, fromReview }
   }, [program, phase, signedOut, draft, answers, active, fromReview])
+
+  useEffect(() => {
+    if (!pendingAnchor) return
+    const el = document.getElementById(pendingAnchor)
+    // 'instant' because the site scrolls smoothly: an animated jump here would
+    // fight the jump to the top of the step.
+    if (el) el.scrollIntoView({ block: 'start', behavior: 'instant' })
+    setPendingAnchor(null)
+  }, [pendingAnchor, active])
 
   async function load(initial = false) {
     try {
@@ -61,9 +73,13 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
     setAnswers(a => ({ ...a, [key]: { ...(a[key] as object ?? {}), ...patch } }))
   }
 
-  function goTo(i: number) { setErrors({}); setGeneral(''); setIneligible(false); setActive(i); window.scrollTo(0, 0) }
+  function goTo(i: number, anchor?: string) {
+    setErrors({}); setGeneral(''); setIneligible(false); setActive(i)
+    if (!anchor) window.scrollTo(0, 0)
+    setPendingAnchor(anchor ?? null)
+  }
   function select(i: number) { setFromReview(false); goTo(i) }
-  function edit(i: number) { setFromReview(true); goTo(i) }
+  function edit(i: number, anchor?: string) { setFromReview(true); goTo(i, anchor) }
 
   async function signOut() {
     await fetch(`${api}/logout`, { method: 'POST' }).catch(() => {})

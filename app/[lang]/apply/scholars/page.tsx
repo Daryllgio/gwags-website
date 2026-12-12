@@ -98,7 +98,7 @@ export default function ScholarsApplicationPage() {
           <ArcField label={en ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.startDate}>
             <MonthYearField value={edu.startDate ?? ''} onChange={val => setPart('education', { startDate: val })} lang={lang} />
           </ArcField>
-          <ArcField label={en ? 'Projected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.endDate}>
+          <ArcField label={en ? 'Expected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.endDate}>
             <MonthYearField value={edu.endDate ?? ''} onChange={val => setPart('education', { endDate: val })} lang={lang} minValue={edu.startDate} />
           </ArcField>
         </div>
@@ -121,10 +121,10 @@ export default function ScholarsApplicationPage() {
         <h1 className="arc-page-title">{s.steps.writtenResponse}</h1>
         <p className="arc-page-sub">{pc.saveNotice}</p>
         <SectionHeading>{s.written.title} <Req /></SectionHeading>
-        <p className="arc-body-text">{s.written.prompt} <strong>({en ? 'Limit' : 'Limite'}: {SCHOLARS_RESPONSE_LIMIT} {c.words})</strong></p>
+        <p className="arc-body-text">{s.written.prompt} <span style={{ fontWeight: 500 }}>({en ? 'Limit' : 'Limite'}: {SCHOLARS_RESPONSE_LIMIT} {c.words})</span></p>
         <WordCountTextarea value={w.text ?? ''} onChange={val => setPart('writtenResponse', { text: val })} maxWords={SCHOLARS_RESPONSE_LIMIT} wordsLabel={c.words} rows={12} error={!!errors.text} />
         {errors.text && <p className="arc-field-error">{errors.text}</p>}
-        <SectionHeading>{s.written.ambassadorHeading}</SectionHeading>
+        <SectionHeading id="ambassador">{s.written.ambassadorHeading}</SectionHeading>
         <label className="arc-check">
           <input type="checkbox" checked={!!w.ambassadorInterest} onChange={e => setPart('writtenResponse', { ambassadorInterest: e.target.checked })} />
           <span>{f.ambassadorCommitment}</span>
@@ -136,13 +136,13 @@ export default function ScholarsApplicationPage() {
         <p className="arc-page-sub">{pc.review.intro}</p>
         <ReviewBlock title={s.steps.eligibility} editLabel={pc.edit} onEdit={() => P.edit(0)}>
           <dl className="arc-rv-list">
-            <ReviewRow k="Conditions" v={SCHOLARS_CONDITIONS.every(k => el.conditions?.[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirmées') : (en ? 'Not all conditions confirmed' : 'Certaines conditions ne sont pas confirmées')} />
-            <ReviewRow k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
+            <ReviewRow k={f.labels.referral} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
           </dl>
         </ReviewBlock>
         <ReviewBlock title={s.steps.applicantInfo} editLabel={pc.edit} onEdit={() => P.edit(1)}>
           <dl className="arc-rv-list">
-            <ReviewRow k={en ? 'Name' : 'Nom'} v={v([info.firstName, info.lastName].filter(Boolean).join(' '))} />
+            <ReviewRow k={f.labels.firstName} v={v(info.firstName)} />
+            <ReviewRow k={f.labels.lastName} v={v(info.lastName)} />
             <ReviewRow k={f.labels.email} v={v(P.draft?.email)} />
             <ReviewRow k={f.labels.phone} v={v(info.phone)} />
           </dl>
@@ -152,17 +152,21 @@ export default function ScholarsApplicationPage() {
             <ReviewRow k={f.labels.university} v={v(edu.university)} />
             <ReviewRow k={f.labels.fieldOfStudy} v={v(edu.fieldOfStudy)} />
             <ReviewRow k={f.labels.yearOfStudy} v={yearLabel(edu.yearOfStudy)} />
-            <ReviewRow k="Dates" v={`${mmyy(edu.startDate)} \u2013 ${mmyy(edu.endDate)}`} />
-            <ReviewRow k={en ? 'Location' : 'Lieu'} v={[edu.city, edu.region && !en ? CAMEROON_REGIONS_LABELS_FR[edu.region] ?? edu.region : edu.region].filter(Boolean).join(', ') || dash} />
+            <ReviewRow k={en ? 'Start Date' : 'Date de d\u00e9but'} v={mmyy(edu.startDate)} />
+            <ReviewRow k={en ? 'Expected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} v={mmyy(edu.endDate)} />
+            <ReviewRow k={en ? 'Region' : 'R\u00e9gion'} v={v(edu.region && !en ? CAMEROON_REGIONS_LABELS_FR[edu.region] ?? edu.region : edu.region)} />
+            <ReviewRow k={en ? 'City' : 'Ville'} v={v(edu.city)} />
             <ReviewRow k={f.labels.transcript} v={v(transcriptName)} />
           </dl>
         </ReviewBlock>
         <ReviewBlock title={s.steps.writtenResponse} editLabel={pc.edit} onEdit={() => P.edit(3)}>
           <h3 className="arc-rv-sub">{s.written.title}</h3>
+          <p className="arc-rv-prompt">{s.written.prompt}</p>
           <ExpandableText text={w.text} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
-          <dl className="arc-rv-list">
-            <ReviewRow k={s.written.ambassadorHeading} v={w.ambassadorInterest ? (en ? 'Interested' : 'Intéressé(e)') : (en ? 'Not selected' : 'Non sélectionné')} />
-          </dl>
+        </ReviewBlock>
+        <ReviewBlock title={s.written.ambassadorHeading} editLabel={pc.edit} onEdit={() => P.edit(3, 'ambassador')}>
+          <p className="arc-rv-prompt">{f.ambassadorCommitment}</p>
+          <p className="arc-rv-text">{w.ambassadorInterest ? c.yes : c.no}</p>
         </ReviewBlock>
       </>)}
     </PortalFrame>

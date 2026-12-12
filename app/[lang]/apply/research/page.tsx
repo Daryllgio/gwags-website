@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useLang, langSwitch } from '@/lib/useLang'
+import Link from '@/components/LocaleLink'
 import { t, type Lang } from '@/lib/translations'
 import WordCountTextarea from '@/components/WordCountTextarea'
 import FileUploadField from '@/components/FileUploadField'
@@ -140,7 +141,7 @@ export default function ResearchApplicationPage() {
             'institution': 'institution', 'degree': 'degree', 'organization': 'organization',
             'interest': 'interest', 'learn': 'learn', 'collaborate': 'collaborate', 'future': 'future',
             'transcript': 'transcript', 'education': 'education', 'eligibility': 'eligibility',
-            'city': 'city', 'region': 'region', 'start date': 'start', 'projected graduation': 'graduation',
+            'city': 'city', 'region': 'region', 'start date': 'start', 'expected graduation': 'graduation',
             'referral details': 'referralOther', 'referral': 'referral',
           }
           const REQ = lang === 'en' ? 'This field is required.' : 'Ce champ est obligatoire.'
@@ -204,12 +205,13 @@ export default function ResearchApplicationPage() {
           <div className="arc-gradient-top" />
           <div className="arc-content">
             {!submitResult && <MobileSteps steps={stepLabels} currentStep={currentStep} active={active} onSelect={i => { setFromReview(false); goTo(i) }} stepWord={pc.step} ofWord={pc.of} />}
-            {submitResult ? (
-              <div className="arc-success">
-                <p style={{ margin: 0, fontWeight: 600, fontSize: 18 }}>{p.review.success}</p>
-                {submitResult.ref && <p style={{ margin: '12px 0 0' }}>{p.review.successNote}: <strong>{submitResult.ref}</strong></p>}
+            {submitResult ? (<>
+              <div className="arc-submitted">
+                <h1 className="arc-page-title">{p.review.success}</h1>
+                <p className="arc-body-text">{p.review.successBody.replace('{program}', lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags')}</p>
+                <Link href="/initiatives/research" className="arc-btn-continue arc-return-btn">{pc.returnToProgram}</Link>
               </div>
-            ) : (<>
+            </>) : (<>
               {/* Step 0: Eligibility */}
               {active === 0 && (<>
                 <h1 className="arc-page-title">{p.steps.eligibility}</h1>
@@ -288,7 +290,7 @@ export default function ResearchApplicationPage() {
                   <ArcField label={lang === 'en' ? 'Start Date' : 'Date de d\u00e9but'} req error={errors.start}>
                     <MonthYearField value={education[0]?.startDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, startDate: v } : x))} lang={lang as Lang} />
                   </ArcField>
-                  <ArcField label={lang === 'en' ? 'Projected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.graduation}>
+                  <ArcField label={lang === 'en' ? 'Expected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} req error={errors.graduation}>
                     <MonthYearField value={education[0]?.endDate ?? ''} onChange={v => setEducation(education.map((x, j) => j === 0 ? { ...x, endDate: v } : x))} lang={lang as Lang} minValue={education[0]?.startDate} />
                   </ArcField>
                 </div>
@@ -339,7 +341,7 @@ export default function ResearchApplicationPage() {
                 {(Object.keys(STATEMENT_LIMITS) as StatementKey[]).map(key => (
                   <div key={key} className="arc-statement-block">
                     <SectionHeading>{p.statements.titles[key]} <span className="arc-req">*</span></SectionHeading>
-                    <p className="arc-body-text">{p.statements.prompts[key]} <strong>({lang === 'en' ? 'Limit' : 'Limite'}: {STATEMENT_LIMITS[key]} {c.words})</strong></p>
+                    <p className="arc-body-text">{p.statements.prompts[key]} <span style={{ fontWeight: 500 }}>({lang === 'en' ? 'Limit' : 'Limite'}: {STATEMENT_LIMITS[key]} {c.words})</span></p>
                     <WordCountTextarea value={statements[key] ?? ''} onChange={v => setStatements({ ...statements, [key]: v })} maxWords={STATEMENT_LIMITS[key]} wordsLabel={c.words} rows={8} error={!!errors[key]} />
                     {errors[key] && <p className="arc-field-error">{errors[key]}</p>}
                   </div>
@@ -383,20 +385,19 @@ export default function ResearchApplicationPage() {
                   const Block = ({ step, title, children }: { step: number; title: string; children: React.ReactNode }) => (
                     <ReviewBlock title={title} editLabel={pc.edit} onEdit={() => { setFromReview(true); goTo(step) }}>{children}</ReviewBlock>
                   )
-                  const recName = [data?.recommender?.firstName ?? rec.firstName, data?.recommender?.lastName ?? rec.lastName].filter(Boolean).join(' ')
                   const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invitation envoy\u00e9e, lettre en attente') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9(e)')
                   return (<>
                     <Block step={0} title={p.steps.eligibility}>
                       <dl className="arc-rv-list">
-                        <Row k={en ? 'Conditions' : 'Conditions'} val={ELIGIBILITY_CONDITIONS.every(k => elig[k] === 'yes') ? (en ? 'All conditions confirmed' : 'Toutes les conditions confirm\u00e9es') : (en ? 'Not all conditions confirmed' : 'Certaines conditions ne sont pas confirm\u00e9es')} />
-                        <Row k={en ? 'How you heard about the program' : 'Comment vous avez connu le programme'} val={referrals.length ? referrals.map(ref).join(', ') : dash} />
+                        <Row k={en ? 'How did you hear about this program?' : 'Comment avez-vous connu ce programme\u00a0?'} val={referrals.length ? referrals.map(ref).join(', ') : dash} />
                       </dl>
                     </Block>
                     <Block step={1} title={p.steps.applicantInfo}>
                       <dl className="arc-rv-list">
-                        <Row k={en ? 'Name' : 'Nom'} val={v([info.firstName, info.lastName].filter(Boolean).join(' '))} />
-                        <Row k={en ? 'Email' : 'Adresse e-mail'} val={v(data?.email)} />
-                        <Row k={en ? 'Phone Number' : 'T\u00e9l\u00e9phone'} val={v(info.phone)} />
+                        <Row k={p.applicant.firstName} val={v(info.firstName)} />
+                        <Row k={p.applicant.lastName} val={v(info.lastName)} />
+                        <Row k={en ? 'Email Address' : 'Adresse e-mail'} val={v(data?.email)} />
+                        <Row k={p.applicant.phone} val={v(info.phone)} />
                         <Row k={en ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} val={langLabel(info.preferredLanguage)} />
                       </dl>
                     </Block>
@@ -406,8 +407,10 @@ export default function ResearchApplicationPage() {
                         <Row k={en ? 'University Name' : "Nom de l\u2019universit\u00e9"} val={v(info.university)} />
                         <Row k={p.education.fieldOfStudy} val={v(info.fieldOfStudy)} />
                         <Row k={p.applicant.yearOfStudy} val={year(info.yearOfStudy)} />
-                        <Row k={en ? 'Dates' : 'Dates'} val={`${mmyy(education[0]?.startDate)} \u2013 ${mmyy(education[0]?.endDate)}`} />
-                        <Row k={en ? 'Location' : 'Lieu'} val={[info.city, info.region ? region(info.region) : ''].filter(Boolean).join(', ') || dash} />
+                        <Row k={en ? 'Start Date' : 'Date de d\u00e9but'} val={mmyy(education[0]?.startDate)} />
+                        <Row k={en ? 'Expected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} val={mmyy(education[0]?.endDate)} />
+                        <Row k={en ? 'Region' : 'R\u00e9gion'} val={v(info.region ? region(info.region) : '')} />
+                        <Row k={en ? 'City' : 'Ville'} val={v(info.city)} />
                       </dl>
                       {education.slice(1).map((r, i) => (
                         <div key={i}>
@@ -415,13 +418,14 @@ export default function ResearchApplicationPage() {
                           <dl className="arc-rv-list">
                             <Row k={en ? 'University Name' : "Nom de l\u2019universit\u00e9"} val={v(r.institution)} />
                             <Row k={p.education.fieldOfStudy} val={v(r.fieldOfStudy)} />
-                            <Row k={en ? 'Dates' : 'Dates'} val={`${mmyy(r.startDate)} \u2013 ${mmyy(r.endDate)}`} />
-                            <Row k={en ? 'Location' : 'Lieu'} val={[r.city, r.region ? region(r.region) : ''].filter(Boolean).join(', ') || dash} />
+                            <Row k={p.education.startDate} val={mmyy(r.startDate)} />
+                            <Row k={p.education.endDate} val={mmyy(r.endDate)} />
+                            <Row k={en ? 'Region' : 'R\u00e9gion'} val={v(r.region ? region(r.region) : '')} />
+                            <Row k={en ? 'City' : 'Ville'} val={v(r.city)} />
                           </dl>
                         </div>
                       ))}
-                      <h3 className="arc-rv-sub">{p.education.transcript}</h3>
-                      <dl className="arc-rv-list"><Row k={en ? 'File' : 'Fichier'} val={v(transcriptName)} /></dl>
+                      <dl className="arc-rv-list"><Row k={p.education.transcript} val={v(transcriptName)} /></dl>
                     </Block>
                     <Block step={3} title={p.steps.statements}>
                       {(Object.keys(STATEMENT_LIMITS) as (keyof typeof STATEMENT_LIMITS)[]).map(key => (
@@ -433,8 +437,9 @@ export default function ResearchApplicationPage() {
                     </Block>
                     <Block step={4} title={p.steps.recommender}>
                       <dl className="arc-rv-list">
-                        <Row k={en ? 'Name' : 'Nom'} val={v(recName)} />
-                        <Row k={en ? 'Email' : 'Adresse e-mail'} val={v(data?.recommender?.email ?? rec.email)} />
+                        <Row k={p.recommender.firstName} val={v(data?.recommender?.firstName ?? rec.firstName)} />
+                        <Row k={p.recommender.lastName} val={v(data?.recommender?.lastName ?? rec.lastName)} />
+                        <Row k={p.recommender.email} val={v(data?.recommender?.email ?? rec.email)} />
                         <Row k={en ? 'Status' : 'Statut'} val={recStatus} />
                       </dl>
                     </Block>

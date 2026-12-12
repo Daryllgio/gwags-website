@@ -73,7 +73,7 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
         [f.labels.fieldOfStudy, e.fieldOfStudy!],
         [f.labels.yearOfStudy, optLabel(e.yearOfStudy!, lang, YEAR_OF_STUDY_LABELS_FR)],
         [fr ? 'Date de début' : 'Start Date', monthYear(e.startDate)],
-        [fr ? 'Date prévue d’obtention du diplôme' : 'Projected Graduation Date', monthYear(e.endDate)],
+        [fr ? 'Date prévue d’obtention du diplôme' : 'Expected Graduation Date', monthYear(e.endDate)],
         [fr ? 'Région' : 'Region', optLabel(e.region ?? '', lang, CAMEROON_REGIONS_LABELS_FR) || wd.notProvided],
         [fr ? 'Ville' : 'City', e.city?.trim() || wd.notProvided],
         [f.labels.transcript, fileLine(lang, transcript.originalFilename, attachments.length > 0, transcript.blobPathname)],
