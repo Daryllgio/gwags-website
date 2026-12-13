@@ -41,7 +41,7 @@ export async function POST(req: NextRequest, { params }: { params: { program: st
   const subject = lang === 'fr' ? `Votre code de connexion — ${name}` : `Your sign-in code — ${name}`
   const intro = lang === 'fr' ? `Utilisez ce code pour accéder à votre ${name} :` : `Use this code to access your ${name}:`
   const note = lang === 'fr'
-    ? `Ce code expire dans ${minutes} minutes. Si vous n'avez pas demandé ce code, vous pouvez ignorer ce message.`
+    ? `Ce code expire dans ${minutes} minutes. Si vous n’avez pas demandé ce code, vous pouvez ignorer ce message.`
     : `This code expires in ${minutes} minutes. If you did not request it, you can ignore this email.`
   try {
     await getResendClient().emails.send({

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import { problemReports } from '@/lib/db/schema'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp, renderBrandedEmail } from '@/lib/mail'
+import { getResendClient, getFromAddress, formatTimestamp } from '@/lib/mail'
+import { buildNotification } from '@/lib/notificationEmail'
 import { getDonationsEmail } from '@/lib/emailRouting'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
@@ -70,14 +71,9 @@ Submitted: ${timestamp}
 
 Problem description:
 ${description}`,
-        html: renderBrandedEmail(`
-          <h2 style="font-size:18px;margin:0 0 16px;">New problem report</h2>
-          <p style="margin:0 0 6px;"><strong>Reference:</strong> ${escapeHtml(referenceId)}</p>
-          <p style="margin:0 0 6px;"><strong>Submitted:</strong> ${escapeHtml(timestamp)}</p>
-          <hr style="border:none;border-top:1px solid rgba(10,17,40,0.12);margin:16px 0;" />
-          <p style="margin:0 0 8px;"><strong>Problem description:</strong></p>
-          <p style="margin:0;white-space:pre-wrap;">${escapeHtml(description)}</p>
-        `),
+        html: buildNotification('en', 'New problem report', referenceId, [
+          { rows: [['Problem description', description], ...(email ? [['Reported by', email] as [string, string]] : [])] },
+        ]).html,
       })
       if (error) throw new Error(error.message)
       await db.update(problemReports).set({ notificationStatus: 'sent', updatedAt: new Date() }).where(eq(problemReports.id, reportId))

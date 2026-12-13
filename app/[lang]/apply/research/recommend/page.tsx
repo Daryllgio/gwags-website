@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useLang } from '@/lib/useLang'
 import { t } from '@/lib/translations'
 import FileUploadField from '@/components/FileUploadField'
-import { PortalHeader, Req } from '@/components/portal/Portal'
+import { PortalHeader } from '@/components/portal/Portal'
 import { localizeError } from '@/lib/portal/errors'
 
 const ACCEPT = '.pdf,.doc,.docx'
@@ -62,10 +62,8 @@ function RecommendInner() {
             {applicantName && <p className="arc-rec-applicant"><span>{p.forApplicant}</span>{applicantName}</p>}
             <p className="arc-gate-sub">{p.greeting}{recName ? ` ${recName}` : ''}. {p.intro}</p>
             {already && <p className="arc-status-pending" style={{ margin: 0 }}>{p.alreadyNote}</p>}
-            <div>
-              <label className="arc-label">{p.fileLabel} <Req /></label>
-              <FileUploadField file={file} onChange={setFile} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX" maxSizeBytes={MAX_FILE} maxSizeLabel={lang === 'fr' ? '5 Mo' : '5MB'} chooseLabel={lang === 'fr' ? 'Choisir un fichier' : 'Choose a file'} removeLabel={lang === 'fr' ? 'Retirer' : 'Remove'} invalidTypeError={lang === 'fr' ? 'Type de fichier non autorisé.' : 'File type not permitted.'} tooLargeError={lang === 'fr' ? 'Le fichier dépasse 5 Mo.' : 'File exceeds 5MB.'} />
-            </div>
+            <FileUploadField file={null} onChange={setFile} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX" maxSizeBytes={MAX_FILE} maxSizeLabel={lang === 'fr' ? '5 Mo' : '5MB'} chooseLabel={file || already ? (lang === 'fr' ? 'Remplacer le fichier' : 'Replace file') : (lang === 'fr' ? 'Choisir un fichier' : 'Choose a file')} removeLabel={lang === 'fr' ? 'Retirer' : 'Remove'} invalidTypeError={lang === 'fr' ? 'Type de fichier non autorisé.' : 'File type not permitted.'} tooLargeError={lang === 'fr' ? 'Le fichier dépasse 5 Mo.' : 'File exceeds 5MB.'} />
+            {file && <p className="arc-uploaded">{'✓'} {file.name}</p>}
             {error && <p className="arc-error">{error}</p>}
             <button className="arc-btn-primary" disabled={busy || !file} onClick={upload}>{busy ? p.submitting : p.submit}</button>
           </>)}

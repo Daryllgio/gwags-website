@@ -16,23 +16,30 @@ export async function getRecommenderById(id: string): Promise<ResearchRecommende
 }
 
 /** One recommender per draft. Creates it, or updates name/email + re-arms the
- * token on re-invite (which invalidates the previous link via the new jti). */
+ * token on re-invite (which invalidates the previous link via the new jti).
+ * Naming a different person (different email) discards any letter the previous
+ * person uploaded and puts the status back to pending; re-sending to the same
+ * person keeps their letter. `previous` is the row as it was before the change,
+ * so callers can delete the old file and describe the change. */
 export async function upsertRecommender(
   draftId: string,
   data: { firstName: string; lastName: string; email: string },
-): Promise<ResearchRecommender> {
+): Promise<{ row: ResearchRecommender; previous: ResearchRecommender | null }> {
   const existing = await getRecommenderByDraft(draftId)
   if (existing) {
+    const samePerson = existing.email.trim().toLowerCase() === data.email.trim().toLowerCase()
     const [row] = await db.update(researchRecommenders)
-      .set({ firstName: data.firstName, lastName: data.lastName, email: data.email })
+      .set(samePerson
+        ? { firstName: data.firstName, lastName: data.lastName, email: data.email }
+        : { firstName: data.firstName, lastName: data.lastName, email: data.email, status: 'pending', blobPathname: null, originalFilename: null, mimeType: null, fileSize: null, submittedAt: null })
       .where(eq(researchRecommenders.id, existing.id))
       .returning()
-    return row
+    return { row, previous: existing }
   }
   const [row] = await db.insert(researchRecommenders)
     .values({ draftId, firstName: data.firstName, lastName: data.lastName, email: data.email, tokenJti: 'pending' })
     .returning()
-  return row
+  return { row, previous: null }
 }
 
 export async function setRecommenderToken(id: string, jti: string): Promise<void> {

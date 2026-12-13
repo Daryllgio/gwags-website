@@ -38,7 +38,8 @@ export default function ScholarsApplicationPage() {
 
   return (
     <PortalFrame P={P} lang={lang} toggleLang={toggleLang} copy={pc} programName={s.program} stepLabels={stepLabels} gateStepLabel
-      resources={[{ label: pc.programPage, href: '/initiatives/scholars' }]}>
+      resources={[{ label: pc.programPage, href: '/initiatives/scholars' }]}
+      attention={!transcriptName && (P.draft?.currentStep ?? 0) > 2 ? [2] : []}>
 
       {active === 0 && (<>
         <h1 className="arc-page-title">{s.steps.eligibility}</h1>
@@ -110,6 +111,7 @@ export default function ScholarsApplicationPage() {
         </div>
         <SectionHeading>{f.labels.transcript} <Req /></SectionHeading>
         <p className="arc-hint">{s.education.transcriptHelp}</p>
+        {!transcriptName && <p className="arc-hint arc-defer-note"><strong>{pc.noteLabel}</strong> {pc.transcriptNote}</p>}
         <FileUploadField file={null} onChange={file => P.upload('transcript', file)} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX, JPG, PNG" maxSizeBytes={MAX_FILE} maxSizeLabel="5MB"
           chooseLabel={transcriptName ? (en ? 'Replace file' : 'Remplacer le fichier') : (en ? 'Choose a file' : 'Choisir un fichier')} removeLabel={c.remove}
           invalidTypeError={c.fileInvalidType} tooLargeError={c.fileTooLarge} />
@@ -132,10 +134,13 @@ export default function ScholarsApplicationPage() {
       </>)}
 
       {active === 4 && (<>
-        <h1 className="arc-page-title">{pc.review.heading}</h1>
-        <p className="arc-page-sub">{pc.review.intro}</p>
+        {!P.submitted && (<>
+          <h1 className="arc-page-title">{pc.review.heading}</h1>
+          <p className="arc-page-sub">{pc.review.intro}</p>
+        </>)}
         <ReviewBlock title={s.steps.eligibility} editLabel={pc.edit} onEdit={() => P.edit(0)}>
           <dl className="arc-rv-list">
+            <ReviewRow k="Conditions" v={en ? 'All conditions confirmed' : 'Toutes les conditions confirmées'} />
             <ReviewRow k={f.labels.referral} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
           </dl>
         </ReviewBlock>
@@ -156,12 +161,12 @@ export default function ScholarsApplicationPage() {
             <ReviewRow k={en ? 'Expected Graduation Date' : 'Date pr\u00e9vue d\u2019obtention du dipl\u00f4me'} v={mmyy(edu.endDate)} />
             <ReviewRow k={en ? 'Region' : 'R\u00e9gion'} v={v(edu.region && !en ? CAMEROON_REGIONS_LABELS_FR[edu.region] ?? edu.region : edu.region)} />
             <ReviewRow k={en ? 'City' : 'Ville'} v={v(edu.city)} />
-            <ReviewRow k={f.labels.transcript} v={v(transcriptName)} />
+            <ReviewRow k={f.labels.transcript} v={transcriptName || <span className="arc-rv-missing">{pc.notUploaded}</span>} />
           </dl>
         </ReviewBlock>
         <ReviewBlock title={s.steps.writtenResponse} editLabel={pc.edit} onEdit={() => P.edit(3)}>
           <h3 className="arc-rv-sub">{s.written.title}</h3>
-          <p className="arc-rv-prompt">{s.written.prompt}</p>
+          <p className="arc-rv-prompt arc-rv-prompt-written">{s.written.prompt}</p>
           <ExpandableText text={w.text} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
         </ReviewBlock>
         <ReviewBlock title={s.written.ambassadorHeading} editLabel={pc.edit} onEdit={() => P.edit(3, 'ambassador')}>

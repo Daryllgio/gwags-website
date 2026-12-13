@@ -55,7 +55,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { program: s
   if (idx > draft.currentStep) return json({ error: 'This step is locked. Complete the earlier steps first.' }, 403)
 
   const answers = { ...(draft.answers as PortalAnswers), [STEP_KEYS[program][step]]: body.data } as PortalAnswers
-  const errors = validatePortalStep(program, step, answers)
+  const errors = validatePortalStep(program, step, answers, { deferTranscript: true })
   const ok = errors.length === 0
 
   let currentStep = draft.currentStep

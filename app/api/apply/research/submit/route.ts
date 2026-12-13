@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { attachmentsFor } from '@/lib/mailAttachments'
 import { asLang } from '@/lib/notificationEmail'
 import { eq } from 'drizzle-orm'
-import { getResendClient, getFromAddress, renderBrandedEmail, escapeHtml } from '@/lib/mail'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText } from '@/lib/validate'
 import { isResearchApplicationOpen } from '@/lib/featureFlags'
-import { getProgramsEmail } from '@/lib/emailRouting'
 import { db } from '@/lib/db/client'
 import { researchApplicationDrafts, researchApplications, submissions } from '@/lib/db/schema'
 import { createSubmission, findSubmissionByIdempotencyKey } from '@/lib/db/submissions'
 import { verifySessionToken, RESEARCH_SESSION_COOKIE } from '@/lib/researchSession'
 import { getRecommenderByDraft } from '@/lib/db/researchRecommenders'
+import { syncLetterToSubmission } from '@/lib/research/letter'
+import { notifyResearchTeam } from '@/lib/research/notify'
 import {
   RESEARCH_STEPS, validateStep, isEligible,
   type ResearchAnswers, type EligibilityData, type ResearchStep,
@@ -56,13 +55,23 @@ export async function POST(req: NextRequest) {
     if (!v.ok) incomplete.push({ step, errors: v.errors })
   }
   const recommender = await getRecommenderByDraft(draft.id)
-  if (!recommender || recommender.status !== 'submitted' || !recommender.blobPathname) {
-    incomplete.push({ step: 'recommender', errors: ['The recommendation letter has not been submitted yet.'] })
+  // A recommender must have been invited, but the letter itself may arrive
+  // after submission; it is attached to the submission when it does.
+  if (!recommender) {
+    incomplete.push({ step: 'recommender', errors: ['A recommender must be invited before submitting.'] })
   }
+  const letterIn = !!recommender && recommender.status === 'submitted' && !!recommender.blobPathname
   if (incomplete.length > 0) return NextResponse.json({ error: 'Some steps are incomplete.', incomplete }, { status: 400 })
 
   const info = answers.applicantInfo!
   const applicantName = `${info.firstName} ${info.lastName}`.trim()
+  /* The Education step stores the current institution in education[0]; the
+     applicantInfo slice never carries it. Read it from there, falling back to
+     applicantInfo for any older draft that still holds it. */
+  const edu0 = (answers.education ?? [])[0] ?? {}
+  const university = edu0.institution ?? info.university
+  const fieldOfStudy = edu0.fieldOfStudy ?? info.fieldOfStudy
+  const yearOfStudy = edu0.yearOfStudy ?? info.yearOfStudy
 
   const documents = [
     {
@@ -72,14 +81,15 @@ export async function POST(req: NextRequest) {
       mimeType: answers.transcript!.mimeType,
       fileSize: answers.transcript!.fileSize,
     },
-    {
+    ...(letterIn ? [{
       category: 'recommendation_letter',
       originalFilename: recommender!.originalFilename as string,
       blobPathname: recommender!.blobPathname as string,
       mimeType: recommender!.mimeType as string,
       fileSize: recommender!.fileSize as number,
-    },
+    }] : []),
   ]
+  const siteLang = asLang(body.lang)
 
   let result
   try {
@@ -94,8 +104,8 @@ export async function POST(req: NextRequest) {
           submissionId,
           firstName: info.firstName!, lastName: info.lastName!,
           phone: info.phone!, email: draft.email,
-          university: info.university!, fieldOfStudy: info.fieldOfStudy!, yearOfStudy: info.yearOfStudy!,
-          answers, eligibility: elig,
+          university: university!, fieldOfStudy: fieldOfStudy!, yearOfStudy: yearOfStudy!,
+          answers: { ...answers, siteLang }, eligibility: elig,
           recommenderName: `${recommender!.firstName} ${recommender!.lastName}`.trim(),
           recommenderEmail: recommender!.email,
         })
@@ -112,33 +122,25 @@ export async function POST(req: NextRequest) {
   }
 
   await db.update(researchApplicationDrafts)
-    .set({ status: 'submitted', submissionId: result.id, updatedAt: new Date() })
+    .set({ status: 'submitted', submissionId: result.id, answers: { ...answers, siteLang }, updatedAt: new Date() })
     .where(eq(researchApplicationDrafts.id, draft.id))
 
-  // Internal notification (DB is the system of record; email is just a ping).
-  try {
-    // In the language the application was filled in.
-    const lang = asLang(body.lang)
-    const fr = lang === 'fr'
-    const sep = fr ? ' : ' : ': ' // French puts a space before the colon
-    const html = renderBrandedEmail(`
-      <p style="margin:0 0 12px;"><strong>${fr ? 'Nouvelle candidature au programme de recherche' : 'New research application'}</strong></p>
-      <p style="margin:0 0 6px;">${fr ? 'Référence' : 'Reference'}${sep}${escapeHtml(result.referenceId)}</p>
-      <p style="margin:0 0 6px;">${fr ? 'Candidat(e)' : 'Applicant'}${sep}${escapeHtml(applicantName)} (${escapeHtml(draft.email)})</p>
-      <p style="margin:0;">${fr ? 'Université' : 'University'}${sep}${escapeHtml(info.university || '')}</p>
-    `)
-    await getResendClient().emails.send({
-      from: getFromAddress(),
-      to: getProgramsEmail(),
-      subject: `${fr ? 'Nouvelle candidature recherche' : 'New research application'} — ${applicantName}`,
-      html,
-      // Transcript and recommendation letter, so reviewers don't need Vercel access.
-      attachments: await attachmentsFor(documents),
-    })
-  } catch (err) {
-    // Never fail the submission because the notification email failed.
-    console.error('research application notify failed:', err instanceof Error ? err.message : 'unknown')
+  /* The team's copy goes out only once the application is complete, with both
+     files attached, so a reviewer never has to match a loose letter to an
+     application by hand. With the letter still pending nothing is sent here:
+     syncLetterToSubmission sends it when the letter arrives. */
+  let letterIncluded = letterIn
+  if (letterIn) {
+    await notifyResearchTeam(draft.id)
+  } else {
+    // The letter may have landed between the check above and the status change;
+    // if so it is not in the submission yet. This attaches it and emails the team.
+    const latest = await getRecommenderByDraft(draft.id)
+    if (latest?.status === 'submitted' && latest.blobPathname) {
+      await syncLetterToSubmission(draft.id)
+      letterIncluded = true
+    }
   }
 
-  return NextResponse.json({ ok: true, referenceId: result.referenceId })
+  return NextResponse.json({ ok: true, referenceId: result.referenceId, letterReceived: letterIncluded })
 }

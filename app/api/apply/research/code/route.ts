@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     ? 'Utilisez ce code pour accéder à votre candidature au programme de recherche Gwags :'
     : 'Use this code to access your Gwags Research Program application:'
   const note = lang === 'fr'
-    ? `Ce code expire dans ${minutes} minutes. Si vous n'avez pas demandé ce code, vous pouvez ignorer ce message.`
+    ? `Ce code expire dans ${minutes} minutes. Si vous n’avez pas demandé ce code, vous pouvez ignorer ce message.`
     : `This code expires in ${minutes} minutes. If you did not request it, you can ignore this email.`
 
   const bodyHtml = `

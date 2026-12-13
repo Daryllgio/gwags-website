@@ -108,6 +108,8 @@ export interface ResearchAnswers {
   /** Unofficial transcript, uploaded during the Education step and stored in
    * Blob; only the metadata lives here in the draft JSON. */
   transcript?: UploadedDoc
+  /** Site language the applicant used at submit; later emails to them use it. */
+  siteLang?: 'en' | 'fr'
 }
 
 /** True only if every eligibility condition is explicitly "yes". */
@@ -120,7 +122,7 @@ export type StepValidation = { ok: boolean; errors: string[] }
 
 /** Server-authoritative per-step completeness check. Presence-level, plus the
  * essay word limits. Mirrors what the client enforces, but is the real gate. */
-export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig: EligibilityData): StepValidation {
+export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig: EligibilityData, opts: { deferTranscript?: boolean } = {}): StepValidation {
   const errors: string[] = []
   const nonEmpty = (v: unknown) => typeof v === 'string' && v.trim().length > 0
 
@@ -162,7 +164,9 @@ export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig:
       if (!nonEmpty(r.city)) errors.push(`prior_${n}_city`)
       if (!nonEmpty(r.region)) errors.push(`prior_${n}_region`)
     })
-    if (!answers.transcript || !answers.transcript.blobPathname) errors.push('An unofficial transcript upload is required.')
+    // The transcript stays required, but an applicant who does not have it yet
+    // may pass this step and upload it before submitting; submit still blocks.
+    if (!opts.deferTranscript && (!answers.transcript || !answers.transcript.blobPathname)) errors.push('An unofficial transcript upload is required.')
   }
 
 

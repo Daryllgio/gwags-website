@@ -88,7 +88,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const passed = isEligible(nextElig)
-  const validation = validateStep(step, nextAnswers, nextElig)
+  const validation = validateStep(step, nextAnswers, nextElig, { deferTranscript: true })
 
   // Compute the new frontier.
   let currentStep = draft.currentStep

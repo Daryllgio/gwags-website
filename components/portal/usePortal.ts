@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { localizeError } from '@/lib/portal/errors'
 import { langSwitch } from '@/lib/useLang'
+import { hasActiveVisit, markActiveVisit, useEndVisitOnLeave } from '@/lib/applyVisit'
 import { PROGRAM_STEPS, STEP_KEYS, type FieldError, type PortalAnswers, type PortalProgram } from '@/lib/portal/programs'
 
 type Draft = { email: string; currentStep: number; status: string; referenceId?: string }
@@ -42,6 +43,7 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   const submittingRef = useRef(false)
   const err = (m?: string) => localizeError(m, opts.lang, opts.errorText)
 
+  useEndVisitOnLeave(program)
   useEffect(() => { if (!cached) void load(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'loading') return
@@ -59,6 +61,11 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
 
   async function load(initial = false) {
     try {
+      // A fresh visit never resumes silently: drop any leftover session and ask for the code.
+      if (initial && !hasActiveVisit(program)) {
+        await fetch(`${api}/logout`, { method: 'POST' }).catch(() => {})
+        setPhase('gate'); return
+      }
       const res = await fetch(`${api}/draft`)
       if (!res.ok) { if (initial) setPhase('gate'); return }
       const d = await res.json()
@@ -74,7 +81,7 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   }
 
   function goTo(i: number, anchor?: string) {
-    setErrors({}); setGeneral(''); setIneligible(false); setActive(i)
+    setErrors({}); setGeneral(''); setIneligible(false); setSubmitErrors([]); setActive(i)
     if (!anchor) window.scrollTo(0, 0)
     setPendingAnchor(anchor ?? null)
   }
@@ -116,7 +123,8 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
     try {
       const res = await fetch(`${api}/upload`, { method: 'POST', body: fd })
       const j = await res.json().catch(() => ({}))
-      if (res.ok) setAnswers(a => ({ ...a, files: { ...(a.files ?? {}), [field]: { originalFilename: j.originalFilename || file.name } } } as PortalAnswers))
+      // A successful upload can resolve a step named in the submit error box.
+      if (res.ok) { setSubmitErrors([]); setAnswers(a => ({ ...a, files: { ...(a.files ?? {}), [field]: { originalFilename: j.originalFilename || file.name } } } as PortalAnswers)) }
       else setErrors(e => ({ ...e, [field]: err(j.error) }))
     } catch { setErrors(e => ({ ...e, [field]: opts.errorText })) }
   }
@@ -136,7 +144,7 @@ export function usePortal(program: PortalProgram, opts: { message: (e: FieldErro
   return {
     api, steps, reviewIdx, phase, signedOut, draft, answers, setPart, active, errors, ineligible, general,
     busy, fromReview, submitting, submitErrors, submitted: draft?.status === 'submitted',
-    load: () => load(), afterVerify: () => { setSignedOut(false); return load() },
+    load: () => load(), afterVerify: () => { markActiveVisit(program); setSignedOut(false); return load() },
     select, edit, save, upload, submit,
   }
 }

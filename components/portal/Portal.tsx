@@ -3,7 +3,7 @@
    Network). Each program page owns its own steps and data; these components
    own the look and the sign-in flow so every portal behaves the same way. */
 import Link from '@/components/LocaleLink'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { localizeError } from '@/lib/portal/errors'
 
 export const NAVY = '#0A1128'
@@ -98,9 +98,11 @@ export function PortalGate({ apiBase, lang, labels, errorText, notice, onVerifie
 }
 
 /* ── Step navigation ───────────────────────────────────────────────── */
-export function PortalSidebar({ programName, steps, currentStep, active, onSelect, resourcesLabel, resources }: {
+export function PortalSidebar({ programName, steps, currentStep, active, onSelect, resourcesLabel, resources, attention = [] }: {
   programName: string; steps: string[]; currentStep: number; active: number; onSelect: (i: number) => void
   resourcesLabel: string; resources: { label: string; href: string }[]
+  /** Steps the applicant has passed that still have a required item missing. */
+  attention?: number[]
 }) {
   return (
     <aside className="arc-sidebar">
@@ -108,12 +110,13 @@ export function PortalSidebar({ programName, steps, currentStep, active, onSelec
       <nav className="arc-sidebar-nav">
         {steps.map((label, i) => {
           const open = i <= currentStep
-          const done = i < currentStep
+          const needs = attention.includes(i)
+          const done = i < currentStep && !needs
           const isCurrent = active === i
           return (
             <button key={i} className={`arc-sidebar-step ${isCurrent ? 'arc-sidebar-step-active' : ''} ${!open ? 'arc-sidebar-step-locked' : ''}`} disabled={!open} onClick={() => { if (open) onSelect(i) }}>
               <span className="arc-sidebar-label">{label}</span>
-              <span className="arc-sidebar-icon">{done ? <CheckIcon /> : open ? <CircleIcon active={isCurrent} /> : <LockIcon />}</span>
+              <span className="arc-sidebar-icon">{done ? <CheckIcon /> : needs ? <AlertIcon /> : open ? <CircleIcon active={isCurrent} /> : <LockIcon />}</span>
             </button>
           )
         })}
@@ -165,10 +168,14 @@ export function ArcField({ label, req, error, children }: { label: string; req?:
 }
 
 /* ── Review page ───────────────────────────────────────────────────── */
+/** True while a submitted application is being viewed: nothing can be edited. */
+export const ReadOnlyContext = createContext(false)
+
 export function ReviewBlock({ title, editLabel, onEdit, children }: { title: string; editLabel: string; onEdit: () => void; children: React.ReactNode }) {
+  const readOnly = useContext(ReadOnlyContext)
   return (
     <section className="arc-rv-block">
-      <div className="arc-rv-head"><h2 className="arc-section-heading" style={{ margin: 0 }}>{title}</h2><button className="arc-text-btn" onClick={onEdit}>{editLabel}</button></div>
+      <div className="arc-rv-head"><h2 className="arc-section-heading" style={{ margin: 0 }}>{title}</h2>{!readOnly && <button className="arc-text-btn" onClick={onEdit}>{editLabel}</button>}</div>
       {children}
     </section>
   )
@@ -196,6 +203,9 @@ export function ExpandableText({ text, empty, moreLabel, lessLabel }: { text?: s
 /* ── Icons ─────────────────────────────────────────────────────────── */
 export function CheckIcon({ size = 18 }: { size?: number }) { return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#2d7a2d" strokeWidth="2.5" strokeLinecap="round"><path d="M5 12l5 5L19 7" /></svg> }
 export function CircleIcon({ active }: { active?: boolean }) { return <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke={active ? NAVY : '#ccc'} strokeWidth="2" />{active && <circle cx="12" cy="12" r="4" fill={NAVY} />}</svg> }
+/* A step the applicant passed with a required item still missing. Amber, not
+   red: nothing is wrong yet, but it has to be resolved before submitting. */
+export function AlertIcon() { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b7791f" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v4.5" /><circle cx="12" cy="16" r="0.9" fill="#b7791f" stroke="none" /></svg> }
 export function LockIcon() { return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bbb" strokeWidth="2" strokeLinecap="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg> }
 
 /* ── Whole portal page (Scholars, Network) ─────────────────────────────
@@ -204,15 +214,19 @@ export function LockIcon() { return <svg width="16" height="16" viewBox="0 0 24 
    current step's fields as children. */
 type PortalLike = ReturnType<typeof import('./usePortal').usePortal>
 type PortalCopy = {
-  title: string; resources: string; returnToProgram: string; step: string; of: string; incomplete: string
+  title: string; resources: string; returnToProgram: string; viewApplication: string; yourApplication: string; backToConfirmation: string; step: string; of: string; incomplete: string
+  transcriptMissing: string
   gate: GateLabels
   nav: { saveDraft: string; saveContinue: string; saveEligibility: string; saveReturn: string }
-  review: { submit: string; submitting: string; success: string; successBody: string; error: string; incompleteHeading: string }
+  review: { submit: string; submitting: string; success: string; successBody: string; error: string; incompleteHeading: string; incompleteHeadingOne: string }
 }
-export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels, resources, gateStepLabel, children }: {
+export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels, resources, gateStepLabel, attention, children }: {
   P: PortalLike; lang: string; toggleLang: () => void; copy: PortalCopy; programName: string
-  stepLabels: string[]; resources: { label: string; href: string }[]; gateStepLabel?: boolean; children: React.ReactNode
+  stepLabels: string[]; resources: { label: string; href: string }[]; gateStepLabel?: boolean
+  /** Steps the applicant has passed that still have a required item missing. */
+  attention?: number[]; children: React.ReactNode
 }) {
+  const [viewing, setViewing] = useState(false)
   if (P.phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={copy.title}>{null}</GatePage>
   if (P.phase === 'gate') return (
     <GatePage lang={lang} toggleLang={toggleLang} portalTitle={copy.title}>
@@ -225,24 +239,34 @@ export function PortalFrame({ P, lang, toggleLang, copy, programName, stepLabels
     <div className="arc-shell">
       <PortalHeader lang={lang} toggleLang={toggleLang} email={P.draft?.email} portalTitle={copy.title} />
       <div className="arc-body">
-        <PortalSidebar programName={programName} steps={stepLabels} currentStep={P.submitted ? stepLabels.length : currentStep} active={P.active}
-          onSelect={P.select} resourcesLabel={copy.resources} resources={resources} />
+        {/* Once submitted there is nothing left to navigate, so the sidebar goes. */}
+        {!P.submitted && <PortalSidebar programName={programName} steps={stepLabels} currentStep={currentStep} active={P.active}
+          onSelect={P.select} resourcesLabel={copy.resources} resources={resources} attention={attention} />}
         <main className="arc-main">
           <div className="arc-gradient-top" />
           <div className="arc-content">
-            {P.submitted ? (<>
+            {P.submitted && !viewing ? (<>
               <div className="arc-submitted">
                 <h1 className="arc-page-title">{copy.review.success}</h1>
                 <p className="arc-body-text">{copy.review.successBody.replace('{program}', programName)}</p>
                 {resources[0] && <Link href={resources[0].href} className="arc-btn-continue arc-return-btn">{copy.returnToProgram}</Link>}
+                <button className="arc-text-btn arc-fx-link arc-view-btn" onClick={() => { P.select(P.reviewIdx); setViewing(true) }}>{copy.viewApplication}</button>
               </div>
-            </>) : (<>
+            </>) : P.submitted ? (<ReadOnlyContext.Provider value>
+              <h1 className="arc-page-title">{copy.yourApplication}</h1>
+              {children}
+              <div className="arc-actions">
+                <button className="arc-btn-continue" onClick={() => setViewing(false)}>{copy.backToConfirmation}</button>
+              </div>
+            </ReadOnlyContext.Provider>) : (<>
               <MobileSteps steps={stepLabels} currentStep={currentStep} active={P.active} onSelect={P.select} stepWord={copy.step} ofWord={copy.of} />
               {children}
               {onReview && P.submitErrors.length > 0 && (
                 <div className="arc-error-box">
-                  <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{copy.review.incompleteHeading}</p>
-                  <ul>{P.submitErrors.map(e => <li key={e.step}>{stepLabels[P.steps.indexOf(e.step)] ?? e.step}: {copy.incomplete}</li>)}</ul>
+                  <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{P.submitErrors.length === 1 ? copy.review.incompleteHeadingOne : copy.review.incompleteHeading}</p>
+                  <ul>{P.submitErrors.map(e => (
+                    <li key={e.step}>{stepLabels[P.steps.indexOf(e.step)] ?? e.step}: {e.errors.every(x => x.field === 'transcript') ? copy.transcriptMissing : copy.incomplete}</li>
+                  ))}</ul>
                 </div>
               )}
               {P.general && <p className="arc-error" style={{ marginTop: 16 }}>{P.general}</p>}

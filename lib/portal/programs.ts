@@ -59,7 +59,7 @@ const filled = (v: unknown) => typeof v === 'string' && v.trim().length > 0
 export const countWords = (v?: string) => (v ?? '').trim().split(/\s+/).filter(Boolean).length
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-export function validatePortalStep(program: PortalProgram, step: string, a: PortalAnswers): FieldError[] {
+export function validatePortalStep(program: PortalProgram, step: string, a: PortalAnswers, opts: { deferTranscript?: boolean } = {}): FieldError[] {
   const errs: FieldError[] = []
   const req = (field: string, v: unknown) => { if (!filled(v)) errs.push({ field, kind: 'required' }) }
 
@@ -80,7 +80,9 @@ export function validatePortalStep(program: PortalProgram, step: string, a: Port
       const e = a.education ?? {}
       req('university', e.university); req('fieldOfStudy', e.fieldOfStudy); req('yearOfStudy', e.yearOfStudy)
       req('startDate', e.startDate); req('endDate', e.endDate); req('region', e.region); req('city', e.city)
-      if (!a.files?.transcript?.blobPathname) errs.push({ field: 'transcript', kind: 'required' })
+      // The transcript stays required, but an applicant who does not have it yet
+      // may pass this step and upload it before submitting; submit still blocks.
+      if (!opts.deferTranscript && !a.files?.transcript?.blobPathname) errs.push({ field: 'transcript', kind: 'required' })
     }
     if (step === 'writtenResponse') {
       const text = a.writtenResponse?.text

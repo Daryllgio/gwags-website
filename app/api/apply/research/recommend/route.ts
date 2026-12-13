@@ -4,6 +4,7 @@ import { isResearchApplicationOpen } from '@/lib/featureFlags'
 import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
 import { verifyRecommenderToken } from '@/lib/researchRecommenderToken'
 import { getRecommenderById, markRecommenderSubmitted } from '@/lib/db/researchRecommenders'
+import { syncLetterToSubmission } from '@/lib/research/letter'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import { researchApplicationDrafts } from '@/lib/db/schema'
@@ -60,6 +61,10 @@ export async function POST(req: NextRequest) {
     mimeType: file.type,
     fileSize: file.size,
   })
+
+  // If the applicant has already submitted, attach the letter to their
+  // submission and tell the team and the applicant.
+  await syncLetterToSubmission(rec.draftId)
 
   return NextResponse.json({ ok: true })
 }

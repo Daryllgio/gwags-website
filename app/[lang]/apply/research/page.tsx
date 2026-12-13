@@ -5,11 +5,12 @@ import Link from '@/components/LocaleLink'
 import { t, type Lang } from '@/lib/translations'
 import WordCountTextarea from '@/components/WordCountTextarea'
 import FileUploadField from '@/components/FileUploadField'
+import { hasActiveVisit, markActiveVisit, useEndVisitOnLeave } from '@/lib/applyVisit'
 import SearchableDropdown from '@/components/SearchableDropdown'
 import MonthYearField from '@/components/MonthYearField'
 import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import { localizeError } from '@/lib/portal/errors'
-import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText } from '@/components/portal/Portal'
+import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText, ReadOnlyContext } from '@/components/portal/Portal'
 import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, RESEARCH_REFERRAL, RESEARCH_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
 import {
   RESEARCH_STEPS, ELIGIBILITY_CONDITIONS, STATEMENT_LIMITS,
@@ -67,6 +68,15 @@ export default function ResearchApplicationPage() {
   const [rec, setRec] = useState(cached?.rec ?? { firstName: '', lastName: '', email: '' })
 
   const [busy, setBusy] = useState(false)
+  const [viewing, setViewing] = useState(false)
+  const [changing, setChanging] = useState(false)
+  // Short-lived confirmation under the letter card: 'changed' or 'resent'.
+  const [letterNote, setLetterNote] = useState<'' | 'changed' | 'resent'>('')
+  useEffect(() => {
+    if (!letterNote) return
+    const id = setTimeout(() => setLetterNote(''), 7000)
+    return () => clearTimeout(id)
+  }, [letterNote])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [fromReview, setFromReview] = useState(cached?.fromReview ?? false)
   const [submitting, setSubmitting] = useState(false)
@@ -75,6 +85,7 @@ export default function ResearchApplicationPage() {
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const submittingRef = useRef(false)
 
+  useEndVisitOnLeave('research')
   useEffect(() => { if (!cached) void loadDraft(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'loading') return
@@ -104,6 +115,11 @@ export default function ResearchApplicationPage() {
   }
 
   async function loadDraft(initial = false) {
+    // A fresh visit never resumes silently: drop any leftover session and ask for the code.
+    if (initial && !hasActiveVisit('research')) {
+      await fetch('/api/apply/research/logout', { method: 'POST' }).catch(() => {})
+      setPhase('gate'); return
+    }
     try { const res = await fetch('/api/apply/research/draft'); if (res.ok) { hydrate(await res.json()); setPhase('app') } else if (initial) setPhase('gate') } catch { if (initial) setPhase('gate') }
   }
   async function signOut() {
@@ -111,7 +127,8 @@ export default function ResearchApplicationPage() {
     setData(null); setActive(0); setFromReview(false); setErrors({}); setSignedOut(true); setPhase('gate')
     window.scrollTo(0, 0)
   }
-  function goTo(i: number) { setErrors({}); setActive(i); window.scrollTo(0, 0) }
+  // Leaving a page drops the last submit attempt's error box: it described the old state.
+  function goTo(i: number) { setErrors({}); setSubmitErrors([]); setActive(i); window.scrollTo(0, 0) }
 
   function sliceFor(stepIdx: number): Record<string, unknown> {
     const key = RESEARCH_STEPS[stepIdx]
@@ -164,29 +181,61 @@ export default function ResearchApplicationPage() {
 
   async function uploadTranscript(file: File | null) {
     if (!file) { setTranscriptName(''); return }; setErrors({})
+    // A successful upload can resolve a step named in the submit error box.
     const fd = new FormData(); fd.append('field', 'transcript'); fd.append('file', file)
-    try { const res = await fetch('/api/apply/research/upload', { method: 'POST', body: fd }); const j = await res.json().catch(() => ({})); if (res.ok) setTranscriptName(j.originalFilename || file.name); else setErrors({ transcript: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ transcript: p.review.error }) }
+    try { const res = await fetch('/api/apply/research/upload', { method: 'POST', body: fd }); const j = await res.json().catch(() => ({})); if (res.ok) { setSubmitErrors([]); setTranscriptName(j.originalFilename || file.name) } else setErrors({ transcript: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ transcript: p.review.error }) }
   }
 
   async function inviteRecommender() {
     setBusy(true); setErrors({})
-    try { const res = await fetch('/api/apply/research/recommender', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...rec, email: rec.email.trim(), lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) setData(d => d ? { ...d, recommender: { status: 'pending', ...rec } } : d); else setErrors({ recommender: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ recommender: p.review.error }) } finally { setBusy(false) }
+    try { const res = await fetch('/api/apply/research/recommender', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...rec, email: rec.email.trim(), lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) { setData(d => d ? { ...d, recommender: { ...rec, email: rec.email.trim(), status: j.status === 'submitted' ? 'submitted' : 'pending' } } : d); if (changing) { setChanging(false); setLetterNote('changed') } } else setErrors({ recommender: localizeError(j.error, lang, p.review.error) }) } catch { setErrors({ recommender: p.review.error }) } finally { setBusy(false) }
+  }
+
+  /* Sends the same recommender a fresh link (the previous one stops working). */
+  async function resendLink() {
+    const r = data?.recommender
+    if (!r || busy) return
+    setBusy(true); setErrors({})
+    try {
+      const res = await fetch('/api/apply/research/recommender', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: r.firstName, lastName: r.lastName, email: r.email, lang }) })
+      const j = await res.json().catch(() => ({}))
+      if (res.ok) setLetterNote('resent'); else setErrors({ recommender: localizeError(j.error, lang, p.review.error) })
+    } catch { setErrors({ recommender: p.review.error }) } finally { setBusy(false) }
   }
 
   async function submitApplication() {
     if (submittingRef.current) return; submittingRef.current = true; setSubmitting(true); setSubmitErrors([])
-    try { const res = await fetch('/api/apply/research/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey, lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) setSubmitResult({ ref: j.referenceId }); else if (j.incomplete) setSubmitErrors(j.incomplete); else setSubmitErrors([{ step: 'review', errors: [localizeError(j.error, lang, p.review.error)] }]) } catch { setSubmitErrors([{ step: 'review', errors: [p.review.error] }]) } finally { setSubmitting(false); submittingRef.current = false }
+    try { const res = await fetch('/api/apply/research/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idempotencyKey, lang }) }); const j = await res.json().catch(() => ({})); if (res.ok) { setSubmitResult({ ref: j.referenceId }); setData(d => d ? { ...d, status: 'submitted' } : d) } else if (j.incomplete) setSubmitErrors(j.incomplete); else setSubmitErrors([{ step: 'review', errors: [localizeError(j.error, lang, p.review.error)] }]) } catch { setSubmitErrors([{ step: 'review', errors: [p.review.error] }]) } finally { setSubmitting(false); submittingRef.current = false }
   }
 
   const stepLabels = [p.steps.eligibility, p.steps.applicantInfo, p.steps.education, p.steps.statements, p.steps.recommender, p.steps.review]
   const currentStep = data?.currentStep ?? 0
   const recDone = data?.recommender?.status === 'submitted'
+  const isSubmitted = !!submitResult || data?.status === 'submitted'
+
+  /* While the letter is pending after submission, refresh its status in the background. */
+  useEffect(() => {
+    if (!isSubmitted || recDone || phase !== 'app') return
+    let stop = false
+    async function check() {
+      if (document.hidden) return
+      try {
+        const res = await fetch('/api/apply/research/draft', { cache: 'no-store' })
+        if (!res.ok || stop) return
+        const d = await res.json()
+        if (d?.recommender?.status === 'submitted') setData(prev => prev ? { ...prev, recommender: d.recommender } : prev)
+      } catch { /* ignore */ }
+    }
+    const id = setInterval(check, 3000)
+    document.addEventListener('visibilitychange', check)
+    return () => { stop = true; clearInterval(id); document.removeEventListener('visibilitychange', check) }
+  }, [isSubmitted, recDone, phase])
 
   /* ── Gate (email + code) ─────────────────────────────────────────── */
   if (phase === 'loading') return <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}>{null}</GatePage>
   if (phase === 'gate') return (
     <GatePage lang={lang} toggleLang={toggleLang} portalTitle={pc.title}>
-      <PortalGate apiBase="/api/apply/research" lang={lang} labels={p.gate} errorText={p.review.error} notice={signedOut} onVerified={() => { setSignedOut(false); return loadDraft() }} />
+      <PortalGate apiBase="/api/apply/research" lang={lang} labels={p.gate} errorText={p.review.error} notice={signedOut} onVerified={() => { markActiveVisit('research'); setSignedOut(false); return loadDraft() }} />
     </GatePage>
   )
 
@@ -196,22 +245,57 @@ export default function ResearchApplicationPage() {
       <PortalHeader lang={lang} toggleLang={toggleLang} email={data?.email} portalTitle={pc.title} />
 
       <div className="arc-body">
-        <PortalSidebar programName={lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags'} steps={stepLabels} currentStep={currentStep} active={active}
+        {!isSubmitted && <PortalSidebar programName={lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags'} steps={stepLabels} currentStep={currentStep} active={active}
+          attention={!transcriptName && currentStep > 2 ? [2] : []}
           onSelect={i => { setFromReview(false); goTo(i) }} resourcesLabel={pc.resources}
-          resources={[{ label: pc.programPage, href: '/initiatives/research' }, { label: pc.faq, href: '/initiatives/research/faq' }]} />
+          resources={[{ label: pc.programPage, href: '/initiatives/research' }, { label: pc.faq, href: '/initiatives/research/faq' }]} />}
 
         {/* Content */}
         <main className="arc-main">
           <div className="arc-gradient-top" />
           <div className="arc-content">
-            {!submitResult && <MobileSteps steps={stepLabels} currentStep={currentStep} active={active} onSelect={i => { setFromReview(false); goTo(i) }} stepWord={pc.step} ofWord={pc.of} />}
-            {submitResult ? (<>
+            {!isSubmitted && <MobileSteps steps={stepLabels} currentStep={currentStep} active={active} onSelect={i => { setFromReview(false); goTo(i) }} stepWord={pc.step} ofWord={pc.of} />}
+            {isSubmitted && !viewing ? (<>
               <div className="arc-submitted">
                 <h1 className="arc-page-title">{p.review.success}</h1>
-                <p className="arc-body-text">{p.review.successBody.replace('{program}', lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags')}</p>
+                <p className="arc-body-text">{(recDone ? p.review.successBody : p.review.successBodyPending).replace('{program}', lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags')}</p>
+                <div className="arc-letter-card">
+                  <div className="arc-letter-top">
+                    <p className="arc-letter-heading">{p.recommender.letterHeading}</p>
+                    <span className={recDone ? 'arc-pill arc-pill-done' : 'arc-pill arc-pill-pending'}>{recDone ? p.recommender.pillReceived : p.recommender.pillPending}</span>
+                  </div>
+                  {data?.recommender && data.recommender.status !== 'none' && (<>
+                    <p className="arc-letter-line"><span className="arc-letter-key">{p.recommender.recommenderLabel}</span>{data.recommender.firstName} {data.recommender.lastName}</p>
+                    <p className="arc-letter-line"><span className="arc-letter-key">{p.recommender.email}</span>{data.recommender.email}</p>
+                  </>)}
+                  <p className="arc-letter-note">{recDone ? p.recommender.letterNextDone : p.recommender.letterNextPending}</p>
+                  {letterNote === 'changed' && !changing && <p className="arc-letter-note">{p.recommender.changed}</p>}
+                  {letterNote === 'resent' && !changing && <p className="arc-letter-note">{p.recommender.resentTo.replace('{email}', data?.recommender?.email ?? '')}</p>}
+                  {!recDone && !changing && (
+                    <div className="arc-letter-actions">
+                      <button className="arc-text-btn arc-fx-link" disabled={busy} onClick={resendLink}>{p.recommender.resend}</button>
+                      <button className="arc-text-btn arc-fx-link" onClick={() => { setLetterNote(''); setErrors({}); setChanging(true) }}>{p.recommender.change}</button>
+                    </div>
+                  )}
+                  {errors.recommender && !changing && !recDone && <p className="arc-field-error">{errors.recommender}</p>}
+                  {!recDone && changing && (<div className="arc-letter-form">
+                    <p className="arc-letter-heading">{p.recommender.newRecommender}</p>
+                    <div className="arc-field-row">
+                      <ArcField label={p.recommender.firstName} req><input className="arc-input" value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
+                      <ArcField label={p.recommender.lastName} req><input className="arc-input" value={rec.lastName} onChange={e => setRec({ ...rec, lastName: e.target.value })} /></ArcField>
+                    </div>
+                    <ArcField label={p.recommender.email} req><input className="arc-input" type="email" value={rec.email} onChange={e => setRec({ ...rec, email: e.target.value })} /></ArcField>
+                    {errors.recommender && <p className="arc-field-error">{errors.recommender}</p>}
+                    <div className="arc-letter-buttons">
+                      <button className="arc-btn-secondary" disabled={busy || !rec.firstName || !rec.lastName || !rec.email} onClick={inviteRecommender}>{p.recommender.invite}</button>
+                      <button className="arc-text-btn" onClick={() => { setChanging(false); setErrors({}) }}>{p.recommender.cancel}</button>
+                    </div>
+                  </div>)}
+                </div>
                 <Link href="/initiatives/research" className="arc-btn-continue arc-return-btn">{pc.returnToProgram}</Link>
+                <button className="arc-text-btn arc-fx-link arc-view-btn" onClick={() => { setActive(5); setViewing(true); window.scrollTo(0, 0) }}>{pc.viewApplication}</button>
               </div>
-            </>) : (<>
+            </>) : (<ReadOnlyContext.Provider value={isSubmitted}>
               {/* Step 0: Eligibility */}
               {active === 0 && (<>
                 <h1 className="arc-page-title">{p.steps.eligibility}</h1>
@@ -327,6 +411,7 @@ export default function ResearchApplicationPage() {
 
                 <SectionHeading>{p.education.transcript} <span className="arc-req">*</span></SectionHeading>
                 <p className="arc-hint">{p.education.transcriptHelp}</p>
+                {!transcriptName && <p className="arc-hint arc-defer-note"><strong>{pc.noteLabel}</strong> {pc.transcriptNote}</p>}
                 <FileUploadField file={null} onChange={uploadTranscript} accept={ACCEPT} formatsLabel="PDF, DOC, DOCX" maxSizeBytes={MAX_FILE} maxSizeLabel={lang === 'en' ? '5MB' : '5 Mo'} chooseLabel={transcriptName ? (lang === 'en' ? 'Replace file' : 'Remplacer le fichier') : (lang === 'en' ? 'Choose a file' : 'Choisir un fichier')} removeLabel={p.education.remove} invalidTypeError={c.fileInvalidType} tooLargeError={c.fileTooLarge} />
                 {transcriptName && <p className="arc-uploaded">{'✓'} {transcriptName}</p>}
                 {errors.transcript && <p className="arc-field-error">{errors.transcript}</p>}
@@ -352,26 +437,27 @@ export default function ResearchApplicationPage() {
               {active === 4 && (<>
                 <h1 className="arc-page-title">{p.steps.recommender}</h1>
                 <p className="arc-page-sub">{p.recommender.intro}</p>
+                {!recDone && <p className="arc-hint arc-rec-note"><strong>{p.recommender.noteLabel}</strong> {p.recommender.note}</p>}
                 <SectionHeading>{lang === 'en' ? 'Reference' : 'Référence'}</SectionHeading>
                 <div className="arc-field-row">
-                  <ArcField label={p.recommender.firstName} req><input className="arc-input" value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
-                  <ArcField label={p.recommender.lastName} req><input className="arc-input" value={rec.lastName} onChange={e => setRec({ ...rec, lastName: e.target.value })} /></ArcField>
+                  <ArcField label={p.recommender.firstName} req><input className="arc-input" readOnly={recDone} value={rec.firstName} onChange={e => setRec({ ...rec, firstName: e.target.value })} /></ArcField>
+                  <ArcField label={p.recommender.lastName} req><input className="arc-input" readOnly={recDone} value={rec.lastName} onChange={e => setRec({ ...rec, lastName: e.target.value })} /></ArcField>
                 </div>
-                <ArcField label={p.recommender.email} req><input className="arc-input" type="email" value={rec.email} onChange={e => setRec({ ...rec, email: e.target.value })} /></ArcField>
+                <ArcField label={p.recommender.email} req><input className="arc-input" type="email" readOnly={recDone} value={rec.email} onChange={e => setRec({ ...rec, email: e.target.value })} /></ArcField>
                 {!recDone && (<div style={{ marginTop: 20 }}>
                   <button className="arc-btn-secondary" disabled={busy || !rec.firstName || !rec.lastName || !rec.email} onClick={inviteRecommender}>{data?.recommender?.status && data?.recommender?.status !== 'none' ? p.recommender.resend : p.recommender.invite}</button>
                 
                   {errors.recommender && <p className="arc-field-error">{errors.recommender}</p>}
                 </div>)}
+
                 {data?.recommender?.status === 'pending' && <p className="arc-status-pending">{p.recommender.statusPending}</p>}
                 {recDone && <p className="arc-status-done">{'✓'} {p.recommender.statusSubmitted}</p>}
-                {!recDone && <p className="arc-hint" style={{ marginTop: 12 }}>{p.recommender.note}</p>}
               </>)}
 
               {/* Step 5: Review */}
               {active === 5 && (<>
-                <h1 className="arc-page-title">{p.review.heading}</h1>
-                <p className="arc-page-sub">{p.review.intro}</p>
+                <h1 className="arc-page-title">{isSubmitted ? pc.yourApplication : p.review.heading}</h1>
+                {!isSubmitted && <p className="arc-page-sub">{p.review.intro}</p>}
                 {(() => {
                   const en = lang === 'en'
                   const dash = '\u2014'
@@ -389,6 +475,7 @@ export default function ResearchApplicationPage() {
                   return (<>
                     <Block step={0} title={p.steps.eligibility}>
                       <dl className="arc-rv-list">
+                        <Row k="Conditions" val={en ? 'All conditions confirmed' : 'Toutes les conditions confirmées'} />
                         <Row k={en ? 'How did you hear about this program?' : 'Comment avez-vous connu ce programme\u00a0?'} val={referrals.length ? referrals.map(ref).join(', ') : dash} />
                       </dl>
                     </Block>
@@ -425,12 +512,13 @@ export default function ResearchApplicationPage() {
                           </dl>
                         </div>
                       ))}
-                      <dl className="arc-rv-list"><Row k={p.education.transcript} val={v(transcriptName)} /></dl>
+                      <dl className="arc-rv-list"><Row k={p.education.transcript} val={transcriptName || <span className="arc-rv-missing">{pc.notUploaded}</span>} /></dl>
                     </Block>
                     <Block step={3} title={p.steps.statements}>
                       {(Object.keys(STATEMENT_LIMITS) as (keyof typeof STATEMENT_LIMITS)[]).map(key => (
                         <div key={key} className="arc-rv-essay">
                           <h3 className="arc-rv-sub">{p.statements.titles[key]}</h3>
+                          <p className="arc-rv-prompt arc-rv-prompt-written">{p.statements.prompts[key]}</p>
                           <ExpandableText text={statements[key]} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
                         </div>
                       ))}
@@ -440,17 +528,20 @@ export default function ResearchApplicationPage() {
                         <Row k={p.recommender.firstName} val={v(data?.recommender?.firstName ?? rec.firstName)} />
                         <Row k={p.recommender.lastName} val={v(data?.recommender?.lastName ?? rec.lastName)} />
                         <Row k={p.recommender.email} val={v(data?.recommender?.email ?? rec.email)} />
-                        <Row k={en ? 'Status' : 'Statut'} val={recStatus} />
+                        <Row k={en ? 'Status' : 'Statut'} val={<span style={{ color: data?.recommender?.status === 'submitted' ? '#2d7a2d' : '#c0392b' }}>{recStatus}</span>} />
                       </dl>
                     </Block>
                   </>)
                 })()}
-                {submitErrors.length > 0 && (
+                {submitErrors.some(e => e.step !== 'review') && (
                   <div className="arc-error-box">
-                    <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{p.review.incompleteHeading}</p>
-                    <ul>{submitErrors.map((e, i) => <li key={i}>{(p.steps as Record<string, string>)[e.step] ?? e.step}: {pc.incomplete}</li>)}</ul>
+                    <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{submitErrors.filter(e => e.step !== 'review').length === 1 ? p.review.incompleteHeadingOne : p.review.incompleteHeading}</p>
+                    <ul>{submitErrors.filter(e => e.step !== 'review').map((e, i) => (
+                      <li key={i}>{(p.steps as Record<string, string>)[e.step] ?? e.step}: {e.errors.every(x => x.toLowerCase().includes('transcript')) ? pc.transcriptMissing : pc.incomplete}</li>
+                    ))}</ul>
                   </div>
                 )}
+                {submitErrors.filter(e => e.step === 'review').map((e, i) => <p key={i} className="arc-error" style={{ marginTop: 16 }}>{e.errors[0]}</p>)}
               </>)}
 
               {errors.general && <p className="arc-error" style={{ marginTop: 16 }}>{errors.general}</p>}
@@ -458,11 +549,12 @@ export default function ResearchApplicationPage() {
 
               {/* Bottom buttons */}
               <div className="arc-actions">
-                {active < 5 && <button className="arc-btn-draft" disabled={busy} onClick={() => saveStep(false)}>{p.nav.saveDraft}</button>}
-                {active < 5 && <button className="arc-btn-continue" disabled={busy} onClick={() => saveStep(true)}>{fromReview ? pc.nav.saveReturn : active === 0 ? p.nav.saveEligibility : p.nav.saveContinue}</button>}
-                {active === 5 && <button className="arc-btn-continue" disabled={submitting} onClick={submitApplication}>{submitting ? p.review.submitting : p.review.submit}</button>}
+                {isSubmitted && <button className="arc-btn-continue" onClick={() => setViewing(false)}>{pc.backToConfirmation}</button>}
+                {!isSubmitted && active < 5 && <button className="arc-btn-draft" disabled={busy} onClick={() => saveStep(false)}>{p.nav.saveDraft}</button>}
+                {!isSubmitted && active < 5 && <button className="arc-btn-continue" disabled={busy} onClick={() => saveStep(true)}>{fromReview ? pc.nav.saveReturn : active === 0 ? p.nav.saveEligibility : p.nav.saveContinue}</button>}
+                {!isSubmitted && active === 5 && <button className="arc-btn-continue" disabled={submitting} onClick={submitApplication}>{submitting ? p.review.submitting : p.review.submit}</button>}
               </div>
-            </>)}
+            </ReadOnlyContext.Provider>)}
           </div>
         </main>
       </div>

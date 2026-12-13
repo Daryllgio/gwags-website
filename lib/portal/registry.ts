@@ -2,7 +2,7 @@ import 'server-only'
 import { eq } from 'drizzle-orm'
 import { networkAffiliationApplications, portalDrafts, scholarsApplications } from '@/lib/db/schema'
 import { createSubmission, type DocumentInput } from '@/lib/db/submissions'
-import { getResendClient, getFromAddress, escapeHtml, formatTimestamp } from '@/lib/mail'
+import { getResendClient, getFromAddress } from '@/lib/mail'
 import { getProgramsEmail } from '@/lib/emailRouting'
 import { isScholarsApplicationOpen } from '@/lib/featureFlags'
 import { getDialCode } from '@/lib/locations'
@@ -22,18 +22,15 @@ export const PROGRAM_CONFIG: Record<PortalProgram, { isOpen: () => boolean; name
 const docInput = (category: string, d: { blobPathname: string; originalFilename: string; mimeType: string; fileSize: number }): DocumentInput =>
   ({ category, originalFilename: d.originalFilename, blobPathname: d.blobPathname, mimeType: d.mimeType, fileSize: d.fileSize })
 const withOther = (list: string[] = [], other?: string) => list.map(x => (x === 'Other' && other?.trim() ? `Other: ${other.trim()}` : x)).join(', ')
-const html = (rows: [string, string][]) => rows.map(([k, v]) => `<p><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v).replace(/\n/g, '<br>')}</p>`).join('\n')
-const text = (rows: [string, string][]) => rows.map(([k, v]) => (v.includes('\n') ? `${k}:\n${v}` : `${k}: ${v}`)).join('\n')
-
 async function notify(subject: string, heading: string, replyTo: string, rows: [string, string][], files: StoredFile[] = []) {
   // The submission is already stored; an email failure must never undo it.
   try {
+    const { text, html } = buildNotification('en', heading, null, [{ rows }])
     const { error } = await getResendClient().emails.send({
       from: getFromAddress(), to: getProgramsEmail(), replyTo, subject,
       // Uploaded files travel with the email so reviewers don't need Vercel access.
       attachments: await attachmentsFor(files),
-      text: `${heading.toUpperCase()}\n\n${text(rows)}\n\nSubmitted: ${formatTimestamp()}`,
-      html: `<h2>${escapeHtml(heading)}</h2>\n${html(rows)}\n<p style="color:#888;font-size:12px;">Submitted: ${formatTimestamp()}</p>`,
+      text, html,
     })
     if (error) console.error(`${heading}: notification email error`)
   } catch (err) {

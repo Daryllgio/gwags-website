@@ -7,7 +7,9 @@ import { isResearchApplicationOpen } from '@/lib/featureFlags'
 import { db } from '@/lib/db/client'
 import { researchApplicationDrafts } from '@/lib/db/schema'
 import { verifySessionToken, RESEARCH_SESSION_COOKIE } from '@/lib/researchSession'
-import { upsertRecommender, setRecommenderToken } from '@/lib/db/researchRecommenders'
+import { upsertRecommender, setRecommenderToken, getRecommenderByDraft } from '@/lib/db/researchRecommenders'
+import { deleteFormFile } from '@/lib/formUploads'
+import { syncRecommenderToApplication } from '@/lib/research/letter'
 import { createRecommenderToken } from '@/lib/researchRecommenderToken'
 import type { ResearchAnswers } from '@/lib/research/steps'
 import { localizePath } from '@/lib/i18n'
@@ -38,9 +40,18 @@ export async function POST(req: NextRequest) {
   const rows = await db.select().from(researchApplicationDrafts).where(eq(researchApplicationDrafts.email, s.email)).limit(1)
   const draft = rows[0]
   if (!draft) return NextResponse.json({ error: 'No application found.' }, { status: 404 })
-  if (draft.status === 'submitted') return NextResponse.json({ error: 'This application has already been submitted.' }, { status: 409 })
+  // After submitting, the recommender can still be swapped, but only while the
+  // letter has not arrived. Once it is in, the application is complete.
+  if (draft.status === 'submitted') {
+    const current = await getRecommenderByDraft(draft.id)
+    if (!current || current.status === 'submitted') {
+      return NextResponse.json({ error: 'The recommendation letter has already been received.' }, { status: 409 })
+    }
+  }
 
-  const recommender = await upsertRecommender(draft.id, { firstName, lastName, email })
+  const { row: recommender, previous } = await upsertRecommender(draft.id, { firstName, lastName, email })
+  // A different person means the earlier person's letter (pre-submit only) is discarded.
+  if (previous?.blobPathname && !recommender.blobPathname) await deleteFormFile(previous.blobPathname).catch(() => {})
   const { token, jti } = createRecommenderToken(recommender.id)
   await setRecommenderToken(recommender.id, jti)
 
@@ -56,13 +67,13 @@ export async function POST(req: NextRequest) {
     : `Letter of recommendation request — ${applicantName}`
   const bodyHtml = lang === 'fr'
     ? `<p style="margin:0 0 16px;">Bonjour ${escapeHtml(firstName)},</p>
-       <p style="margin:0 0 16px;">${escapeHtml(applicantName)} vous a désigné(e) comme référent(e) pour sa candidature au programme de recherche Gwags. Merci de téléverser votre lettre (PDF ou Word) via le lien privé ci-dessous :</p>
-       <p style="margin:0 0 20px;"><a href="${link}" style="color:#0A1128; font-weight:600;">Téléverser la lettre de recommandation</a></p>
-       <p style="margin:0; font-size:13px; color:#6B6B6B;">Ce lien vous est personnel. Les lettres envoyées par courriel ne sont pas acceptées.</p>`
+       <p style="margin:0 0 16px;">${escapeHtml(applicantName)} vous a désigné(e) comme référent(e) pour sa candidature au programme de recherche Gwags. Merci d’utiliser le bouton ci-dessous pour accéder à la page dédiée où vous pourrez déposer votre lettre de recommandation.</p>
+       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;"><tr><td bgcolor="#0A1128" style="background:#0A1128; border-radius:6px;"><a href="${link}" style="display:inline-block; background:#0A1128; color:#ffffff !important; text-decoration:none; font-weight:600; font-size:15px; padding:12px 22px; border-radius:6px; border:1px solid #0A1128;"><font color="#ffffff">Déposer votre lettre</font></a></td></tr></table>
+       <p style="margin:0; font-size:13px; color:#6B6B6B;">Cet accès vous est réservé et ne doit pas être partagé. Les lettres envoyées par courriel ne sont pas acceptées.</p>`
     : `<p style="margin:0 0 16px;">Hello ${escapeHtml(firstName)},</p>
-       <p style="margin:0 0 16px;">${escapeHtml(applicantName)} has named you as a recommender for their Gwags Research Program application. Please upload your letter (PDF or Word) using the private link below:</p>
-       <p style="margin:0 0 20px;"><a href="${link}" style="color:#0A1128; font-weight:600;">Upload your recommendation letter</a></p>
-       <p style="margin:0; font-size:13px; color:#6B6B6B;">This link is personal to you. Letters sent by email are not accepted.</p>`
+       <p style="margin:0 0 16px;">${escapeHtml(applicantName)} has named you as a recommender for their Gwags Research Program application. Please use the button below to access the dedicated page where you can submit your letter of recommendation.</p>
+       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;"><tr><td bgcolor="#0A1128" style="background:#0A1128; border-radius:6px;"><a href="${link}" style="display:inline-block; background:#0A1128; color:#ffffff !important; text-decoration:none; font-weight:600; font-size:15px; padding:12px 22px; border-radius:6px; border:1px solid #0A1128;"><font color="#ffffff">Upload your letter</font></a></td></tr></table>
+       <p style="margin:0; font-size:13px; color:#6B6B6B;">This access is reserved for you and should not be shared. Letters sent by email are not accepted.</p>`
 
   try {
     await getResendClient().emails.send({ from: getFromAddress(), to: email, subject, html: renderBrandedEmail(bodyHtml) })
@@ -71,5 +82,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Could not email the recommender. Please try again.' }, { status: 500 })
   }
 
-  return NextResponse.json({ ok: true, firstName, lastName, email, status: 'pending' })
+  // The stored application follows the current recommender. The team is not emailed about it.
+  const resent = !!previous && previous.email.toLowerCase() === email
+  if (draft.status === 'submitted' && draft.submissionId && !resent) {
+    await syncRecommenderToApplication(draft.submissionId, { name: `${firstName} ${lastName}`.trim(), email })
+  }
+
+  return NextResponse.json({ ok: true, firstName, lastName, email, status: recommender.status, resent })
 }
