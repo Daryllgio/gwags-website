@@ -5387,23 +5387,13 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
 @media (max-width: 1024px) { .bio-id .pp-connect.bio-connect { margin-top: 14px !important; } }
 @media (max-width: 480px) { .bio-id .pp-connect.bio-connect { margin-top: 12px !important; } }
 /* Bio page Connect, sized to the title beside it.
-   Label 16 / 15 / 15 / 14 / 14 (same as the title). Circle 26 / 24 / 24 / 22 / 22. "in" 15 / 14 / 14 / 13 / 13. */
+   Label 16 / 15 / 15 / 14 / 14 (same as the title). Circle 29 / 27 / 27 / 25 / 25. "in" 16 / 15 / 15 / 14 / 14. */
 .bio-connect .pp-connect-label { font-size: 16px !important; }
-.bio-connect .pp-connect-circle { width: 26px !important; height: 26px !important; border-width: 1.25px; }
-.bio-connect .pp-connect-in { font-size: 15px !important; }
-@media (hover: hover) {
-  .bio-connect .pp-connect-circle:hover { width: 28px !important; height: 28px !important; }
-  .bio-connect .pp-connect-circle:hover .pp-connect-in { font-size: 16px !important; }
-}
 @media (max-width: 1024px) {
   .bio-connect .pp-connect-label { font-size: 15px !important; }
-  .bio-connect .pp-connect-circle { width: 24px !important; height: 24px !important; }
-  .bio-connect .pp-connect-in { font-size: 14px !important; }
 }
 @media (max-width: 480px) {
   .bio-connect .pp-connect-label { font-size: 14px !important; }
-  .bio-connect .pp-connect-circle { width: 22px !important; height: 22px !important; }
-  .bio-connect .pp-connect-in { font-size: 13px !important; }
 }
 
 /* Mbal Lekeaka Fund: "About the fund's name". Photo of the two namesakes (4:5, rounded),
@@ -5439,3 +5429,26 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
   .rp-about-row { flex-direction: column; }
   .rp-about-photo { align-self: center; }
 }
+
+/* LinkedIn button, identical on the leadership list, leadership profiles and Dr. Foretia's page.
+   Circle 29 / 27 / 27 / 25 / 25, ring 1.25px, "in" 16 / 15 / 15 / 14 / 14, hover +2px. */
+.lp-person-card .pp-connect-circle, .pp-page-wrap .pp-connect-circle, .bio-connect .pp-connect-circle { width: 29px !important; height: 29px !important; border-width: 1.25px !important; }
+.lp-person-card .pp-connect-in, .pp-page-wrap .pp-connect-in, .bio-connect .pp-connect-in { font-size: 16px !important; }
+@media (hover: hover) {
+  .lp-person-card .pp-connect-circle:hover, .pp-page-wrap .pp-connect-circle:hover, .bio-connect .pp-connect-circle:hover { width: 31px !important; height: 31px !important; }
+  .lp-person-card .pp-connect-circle:hover .pp-connect-in, .pp-page-wrap .pp-connect-circle:hover .pp-connect-in, .bio-connect .pp-connect-circle:hover .pp-connect-in { font-size: 17px !important; }
+}
+@media (max-width: 1024px) {
+  .lp-person-card .pp-connect-circle, .pp-page-wrap .pp-connect-circle, .bio-connect .pp-connect-circle { width: 27px !important; height: 27px !important; }
+  .lp-person-card .pp-connect-in, .pp-page-wrap .pp-connect-in, .bio-connect .pp-connect-in { font-size: 15px !important; }
+}
+@media (max-width: 480px) {
+  .lp-person-card .pp-connect-circle, .pp-page-wrap .pp-connect-circle, .bio-connect .pp-connect-circle { width: 25px !important; height: 25px !important; }
+  .lp-person-card .pp-connect-in, .pp-page-wrap .pp-connect-in, .bio-connect .pp-connect-in { font-size: 14px !important; }
+}
+/* Bio page: the two-column area uses the same left/right edges as the "Back to:" block above it
+   (.ip-section padding 80 / 40 / 24 / 20 with the 1200px content width), so everything lines up. */
+.rp-layout.bio-layout { max-width: 1360px; padding-left: 80px; padding-right: 80px; }
+@media (max-width: 1024px) { .rp-layout.bio-layout { padding-left: 40px; padding-right: 40px; } }
+@media (max-width: 767px) { .rp-layout.bio-layout { padding-left: 24px; padding-right: 24px; } }
+@media (max-width: 480px) { .rp-layout.bio-layout { padding-left: 20px; padding-right: 20px; } }
