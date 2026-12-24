@@ -5428,3 +5428,14 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
   .ip-namesake { gap: 18px; }
   .ip-namesake-photo { width: 180px; }
 }
+/* Bio page on phones (767px and below): photo, name, credentials, title and Connect are centered and stacked. */
+@media (max-width: 767px) {
+  .bio-head { flex-direction: column; align-items: center; text-align: center; }
+  .bio-id { display: flex; flex-direction: column; align-items: center; }
+  .bio-id .pp-connect.bio-connect { align-items: center; }
+}
+/* Program page "About Dr. Denis A. Foretia" on phones (767px and below): photo above the text, centered. */
+@media (max-width: 767px) {
+  .rp-about-row { flex-direction: column; }
+  .rp-about-photo { align-self: center; }
+}

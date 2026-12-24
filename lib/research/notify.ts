@@ -98,8 +98,7 @@ export async function notifyResearchTeam(draftId: string): Promise<void> {
         [p.applicant.phone, val(info.phone)],
         [fr ? 'Langue préférée' : 'Preferred Language',
           optLabel(info.preferredLanguage ?? '', lang, { English: 'Anglais', French: 'Français' }) || wd.notProvided],
-        [t[lang].portal.accommodation.heading, info.noAccommodation ? t[lang].portal.accommodation.noneReview
-          : accommodationLines(info, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
+        [t[lang].portal.accommodation.heading, accommodationLines(info, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
       ] },
       { heading: p.steps.education, rows: educationRows },
       { heading: p.steps.statements, rows: (Object.keys(STATEMENT_LIMITS) as StatementKey[]).map((key): Row =>

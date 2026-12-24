@@ -65,8 +65,7 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
         [f.labels.lastName, lastName],
         [f.labels.email, email],
         [f.labels.phone, i.phone!],
-        [t[lang].portal.accommodation.heading, i.noAccommodation ? t[lang].portal.accommodation.noneReview
-          : accommodationLines(i, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
+        [t[lang].portal.accommodation.heading, accommodationLines(i, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
       ] },
       { heading: s.steps.education, rows: [
         [f.labels.university, e.university!],

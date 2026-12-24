@@ -84,7 +84,7 @@ export default function ScholarsApplicationPage() {
           <ArcField label={f.labels.email} req><input className="arc-input" type="email" value={P.draft?.email ?? ''} readOnly /></ArcField>
           <ArcField label={f.labels.phone} req error={errors.phone}><input className="arc-input" type="tel" value={info.phone ?? ''} onChange={e => setPart('applicantInfo', { phone: e.target.value })} /></ArcField>
         </div>
-        <AccommodationFields lang={lang} value={info} onChange={next => setPart('applicantInfo', next)} errors={errors} />
+        <AccommodationFields program="scholars" lang={lang} value={info} onChange={next => setPart('applicantInfo', next)} errors={errors} />
       </>)}
 
       {active === 2 && (<>
@@ -154,7 +154,7 @@ export default function ScholarsApplicationPage() {
             <ReviewRow k={f.labels.lastName} v={v(info.lastName)} />
             <ReviewRow k={f.labels.email} v={v(P.draft?.email)} />
             <ReviewRow k={f.labels.phone} v={v(info.phone)} />
-            <ReviewRow k={pc.accommodation.heading} v={info.noAccommodation ? pc.accommodation.noneReview : (() => { const l = accommodationLines(info, r => en ? r : CAMEROON_REGIONS_LABELS_FR[r] ?? r); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
+            <ReviewRow k={pc.accommodation.heading} v={(() => { const l = accommodationLines(info, r => en ? r : CAMEROON_REGIONS_LABELS_FR[r] ?? r); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
           </dl>
         </ReviewBlock>
         <ReviewBlock title={s.steps.education} editLabel={pc.edit} onEdit={() => P.edit(2)}>

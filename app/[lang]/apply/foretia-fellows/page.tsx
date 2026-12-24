@@ -360,7 +360,7 @@ export default function ResearchApplicationPage() {
                 <ArcField label={lang === 'en' ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} req error={errors.preferredLanguage}>
                   <SearchableDropdown error={!!errors.preferredLanguage} searchable={false} options={['English', 'French']} labels={lang === 'fr' ? { English: 'Anglais', French: 'Fran\u00e7ais' } : undefined} value={info.preferredLanguage ?? ''} onChange={v => setInfo({ ...info, preferredLanguage: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
                 </ArcField>
-                <AccommodationFields lang={lang as Lang} value={info} onChange={next => setInfo({ ...info, ...next })} errors={errors} />
+                <AccommodationFields program="fellows" lang={lang as Lang} value={info} onChange={next => setInfo({ ...info, ...next })} errors={errors} />
               </>)}
 
               {/* Step 2: Education */}
@@ -498,7 +498,7 @@ export default function ResearchApplicationPage() {
                         <Row k={en ? 'Email Address' : 'Adresse e-mail'} val={v(data?.email)} />
                         <Row k={p.applicant.phone} val={v(info.phone)} />
                         <Row k={en ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} val={langLabel(info.preferredLanguage)} />
-                        <Row k={pc.accommodation.heading} val={info.noAccommodation ? pc.accommodation.noneReview : (() => { const l = accommodationLines(info, r => region(r)); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
+                        <Row k={pc.accommodation.heading} val={(() => { const l = accommodationLines(info, r => region(r)); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
                       </dl>
                     </Block>
                     <Block step={2} title={p.steps.education}>

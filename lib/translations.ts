@@ -384,13 +384,14 @@ export const t = {
       notUploaded: 'Not uploaded',
       accommodation: {
         heading: 'Accommodation',
-        intro: 'Placements take place in cities across Cameroon. List every region and city where you would have a place to stay during the placement, whether your own home or that of a family member, relative, or friend. This information is used to plan placements.',
+        intro: {
+          scholars: 'Internship placements take place in partner organizations across Cameroon. List each region and city where you would have accommodation available during the placement, whether in your own home or with family, relatives, or friends. This information will help us identify a suitable host organization for you.',
+          fellows: 'Research placements take place in partner laboratories across Cameroon. List each region and city where you would have accommodation available during the placement, whether in your own home or with family, relatives, or friends. This information will help us identify a suitable host laboratory for you.',
+        },
         region: 'Region',
         city: 'City',
         add: 'Add another location',
         remove: 'Remove',
-        none: 'I do not have a place to stay in any city in Cameroon during the placement.',
-        noneReview: 'No accommodation available',
       },
       gate: {
         title: 'Start or resume your application',
@@ -2146,13 +2147,14 @@ export const t = {
       notUploaded: 'Non t\u00e9l\u00e9vers\u00e9',
       accommodation: {
         heading: 'Hébergement',
-        intro: 'Les stages se déroulent dans des villes de tout le Cameroun. Indiquez chaque région et chaque ville où vous pourriez être hébergé(e) pendant le stage, que ce soit chez vous ou chez un membre de votre famille, un proche ou un(e) ami(e). Ces informations servent à planifier les affectations.',
+        intro: {
+          scholars: 'Les stages se déroulent au sein d’organisations partenaires dans tout le Cameroun. Indiquez chaque région et chaque ville où vous disposeriez d’un hébergement pendant le stage, que ce soit chez vous ou chez un membre de votre famille, un proche ou un(e) ami(e). Ces informations nous aideront à identifier une organisation d’accueil adaptée à votre stage.',
+          fellows: 'Les stages de recherche se déroulent dans des laboratoires partenaires dans tout le Cameroun. Indiquez chaque région et chaque ville où vous disposeriez d’un hébergement pendant le stage, que ce soit chez vous ou chez un membre de votre famille, un proche ou un(e) ami(e). Ces informations nous aideront à identifier un laboratoire d’accueil adapté à votre stage.',
+        },
         region: 'Région',
         city: 'Ville',
         add: 'Ajouter un autre lieu',
         remove: 'Retirer',
-        none: 'Je ne dispose d’aucun hébergement dans une ville du Cameroun pendant le stage.',
-        noneReview: 'Aucun hébergement disponible',
       },
       gate: {
         title: 'Commencer ou reprendre votre candidature',
