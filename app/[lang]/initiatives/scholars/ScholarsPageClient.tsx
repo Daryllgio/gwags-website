@@ -85,7 +85,7 @@ export default function ScholarsPageClient({ applicationOpen }: { applicationOpe
                     {a.text && <p style={{ margin: '0 0 12px' }}>{a.text}</p>}
                     <ul className="rp-detail-list">
                       {a.items.map((item: string, j: number) => (
-                        <li key={j}>{item}</li>
+                        <li key={j}>{item.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}</li>
                       ))}
                     </ul>
                   </Accordion>

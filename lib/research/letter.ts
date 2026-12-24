@@ -54,9 +54,9 @@ export async function syncLetterToSubmission(draftId: string): Promise<void> {
         subject: fr ? 'Votre lettre de recommandation a été reçue' : 'Your recommendation letter has been received',
         html: renderBrandedEmail(fr
           ? `<p style="margin:0 0 16px;">Bonjour ${escapeHtml(info.firstName ?? '')},</p>
-             <p style="margin:0;">${escapeHtml(recName)} a téléversé sa lettre de recommandation pour votre candidature au programme de recherche Gwags. Votre candidature est maintenant complète.</p>`
+             <p style="margin:0;">${escapeHtml(recName)} a téléversé sa lettre de recommandation pour votre candidature au programme Foretia Fellows. Votre candidature est maintenant complète.</p>`
           : `<p style="margin:0 0 16px;">Hello ${escapeHtml(info.firstName ?? '')},</p>
-             <p style="margin:0;">${escapeHtml(recName)} has uploaded their recommendation letter for your Gwags Research Program application. Your application is now complete.</p>`),
+             <p style="margin:0;">${escapeHtml(recName)} has uploaded their recommendation letter for your Foretia Fellows Program application. Your application is now complete.</p>`),
       })
     } catch (err) {
       console.error('research letter applicant notify failed:', err instanceof Error ? err.message : 'unknown')

@@ -70,6 +70,13 @@ export interface InitiativePageData {
     heading: string
     events: CarouselEvent[]
   }
+  /** Who the program is named after: shown as the last content section. */
+  namesake?: {
+    heading: string
+    body: string[]
+    image: string
+    imageAlt: string
+  }
 }
 
 interface Props {
@@ -89,6 +96,12 @@ export default function InitiativePage({ lang, onToggleLang, data }: Props) {
           <ContentSection heading={s.heading} body={s.body} richBody={s.richBody} />
         </Fragment>
       ))}
+      {data.namesake && (
+        <>
+          <Divider />
+          <NamesakeSection namesake={data.namesake} />
+        </>
+      )}
       {data.keyDates && (
         <>
           <Divider />
@@ -159,6 +172,30 @@ function ContentSection({ heading, body, richBody }: {
                 ))}
               </dl>
             )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* Same heading-left / content-right grid as the content sections, with a
+   rounded portrait beside the text (above it on phones). */
+function NamesakeSection({ namesake }: { namesake: NonNullable<InitiativePageData['namesake']> }) {
+  return (
+    <section className="ip-section ip-section-white">
+      <div className="ip-content-inner">
+        <div className="ip-grid">
+          <h2 className="ip-section-heading">{namesake.heading}</h2>
+          <div className="ip-namesake">
+            <div className="ip-namesake-photo">
+              <Image src={namesake.image} alt={namesake.imageAlt} fill sizes="240px" style={{ objectFit: 'cover', objectPosition: '50% 30%' }} />
+            </div>
+            <div className="ip-namesake-text">
+              {namesake.body.map((para, i) => (
+                <p key={i} className="ip-section-body">{para}</p>
+              ))}
+            </div>
           </div>
         </div>
       </div>

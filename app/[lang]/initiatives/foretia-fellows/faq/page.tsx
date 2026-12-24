@@ -109,7 +109,7 @@ export default function ResearchFAQPage() {
         <div className="ip-content-inner">
           <p className="ip-section-body faq-back">
             <strong style={{ color: NAVY }}>{p.backLabel}</strong>{' '}
-            <Link href="/initiatives/research" style={{ color: NAVY, textDecoration: 'underline' }}>
+            <Link href="/initiatives/foretia-fellows" style={{ color: NAVY, textDecoration: 'underline' }}>
               {p.backLink}
             </Link>
           </p>

@@ -11,6 +11,7 @@ import type { NetworkAnswers, PortalProgram, ScholarsAnswers } from './programs'
 import { attachmentsFor, type StoredFile } from '@/lib/mailAttachments'
 import { t, type Lang } from '@/lib/translations'
 import { buildNotification, optLabel, optList, fileLine, notifyWords } from '@/lib/notificationEmail'
+import { accommodationLines } from './accommodation'
 import { SCHOLARS_REFERRAL_LABELS_FR, YEAR_OF_STUDY_LABELS_FR, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
 
 export const PROGRAM_CONFIG: Record<PortalProgram, { isOpen: () => boolean; name: { en: string; fr: string }; uploadFormType: string }> = {
@@ -64,6 +65,8 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
         [f.labels.lastName, lastName],
         [f.labels.email, email],
         [f.labels.phone, i.phone!],
+        [t[lang].portal.accommodation.heading, i.noAccommodation ? t[lang].portal.accommodation.noneReview
+          : accommodationLines(i, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
       ] },
       { heading: s.steps.education, rows: [
         [f.labels.university, e.university!],
@@ -77,7 +80,7 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
       ] },
       { heading: s.steps.writtenResponse, rows: [
         [s.written.title, w.text!.trim()],
-        [s.written.ambassadorHeading, w.ambassadorInterest ? (fr ? 'Intéressé(e)' : 'Interested') : (fr ? 'Non sélectionné' : 'Not selected')],
+        [s.written.ambassadorHeading, w.ambassadorInterest ? (fr ? 'Accepté' : 'Accepted') : (fr ? 'Non accepté' : 'Not accepted')],
       ] },
     ])
     const { error } = await getResendClient().emails.send({

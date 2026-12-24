@@ -9,6 +9,7 @@ import { getProgramsEmail } from '@/lib/emailRouting'
 import { buildNotification, optLabel, optList, fileLine, notifyWords, type Row, type Section } from '@/lib/notificationEmail'
 import { t, type Lang } from '@/lib/translations'
 import { RESEARCH_REFERRAL_LABELS_FR, YEAR_OF_STUDY_LABELS_FR, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
+import { accommodationLines } from '@/lib/portal/accommodation'
 import { STATEMENT_LIMITS, type ResearchAnswers, type EligibilityData, type StatementKey } from '@/lib/research/steps'
 
 /* The team's copy of a research application: every field the applicant saw on
@@ -97,10 +98,15 @@ export async function notifyResearchTeam(draftId: string): Promise<void> {
         [p.applicant.phone, val(info.phone)],
         [fr ? 'Langue préférée' : 'Preferred Language',
           optLabel(info.preferredLanguage ?? '', lang, { English: 'Anglais', French: 'Français' }) || wd.notProvided],
+        [t[lang].portal.accommodation.heading, info.noAccommodation ? t[lang].portal.accommodation.noneReview
+          : accommodationLines(info, r => optLabel(r, lang, CAMEROON_REGIONS_LABELS_FR)).join('\n') || wd.notProvided],
       ] },
       { heading: p.steps.education, rows: educationRows },
       { heading: p.steps.statements, rows: (Object.keys(STATEMENT_LIMITS) as StatementKey[]).map((key): Row =>
         [p.statements.titles[key], val(statements[key])]) },
+      { heading: p.ambassador.heading, rows: [
+        [p.ambassador.commitment, answers.ambassadorAccepted ? p.ambassador.accepted : p.ambassador.notAccepted],
+      ] },
       { heading: p.steps.recommender, rows: [
         [p.recommender.firstName, val(rec.firstName)],
         [p.recommender.lastName, val(rec.lastName)],
@@ -109,10 +115,10 @@ export async function notifyResearchTeam(draftId: string): Promise<void> {
       ] },
     ]
 
-    const { text, html } = buildNotification(lang, fr ? 'Candidature au programme de recherche Gwags' : 'Gwags Research Program Application', null, sections)
+    const { text, html } = buildNotification(lang, fr ? 'Candidature au programme Foretia Fellows' : 'Foretia Fellows Program Application', null, sections)
     const { error } = await getResendClient().emails.send({
       from: getFromAddress(), to: getProgramsEmail(), replyTo: draft.email,
-      subject: `${fr ? 'Candidature recherche Gwags' : 'Research Program Application'} — ${applicantName}`,
+      subject: `${fr ? 'Candidature Foretia Fellows' : 'Foretia Fellows Program Application'} — ${applicantName}`,
       attachments, text, html,
     })
     if (error) console.error('Research application: notification email error')

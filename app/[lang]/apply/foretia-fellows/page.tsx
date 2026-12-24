@@ -11,6 +11,8 @@ import MonthYearField from '@/components/MonthYearField'
 import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import { localizeError } from '@/lib/portal/errors'
 import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText, ReadOnlyContext } from '@/components/portal/Portal'
+import AccommodationFields from '@/components/portal/AccommodationFields'
+import { accommodationSlice, accommodationLines } from '@/lib/portal/accommodation'
 import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, RESEARCH_REFERRAL, RESEARCH_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
 import {
   RESEARCH_STEPS, ELIGIBILITY_CONDITIONS, STATEMENT_LIMITS,
@@ -24,7 +26,7 @@ const MAX_FILE = 5 * 1024 * 1024
 type RecommenderState = { status: string; firstName?: string; lastName?: string; email?: string }
 interface DraftData {
   email: string
-  answers: { applicantInfo?: ApplicantInfo; education?: EducationRecord[]; statements?: StatementsData; transcript?: { originalFilename: string } }
+  answers: { applicantInfo?: ApplicantInfo; education?: EducationRecord[]; statements?: StatementsData; ambassadorAccepted?: boolean; transcript?: { originalFilename: string } }
   eligibility: { conditions?: Partial<Record<EligibilityCondition, 'yes' | 'no'>>; referrals?: string[]; referralOther?: string }
   currentStep: number
   status: string
@@ -37,7 +39,7 @@ interface DraftData {
 type Snapshot = {
   phase: 'gate' | 'app'; signedOut: boolean; data: DraftData | null; active: number; fromReview: boolean
   elig: Partial<Record<EligibilityCondition, 'yes' | 'no'>>; referrals: string[]; referralOther: string
-  info: ApplicantInfo; education: EducationRecord[]; statements: StatementsData; transcriptName: string
+  info: ApplicantInfo; education: EducationRecord[]; statements: StatementsData; ambassador: boolean; transcriptName: string
   rec: { firstName: string; lastName: string; email: string }; submitResult: { ref?: string } | null
 }
 let cache: Snapshot | null = null
@@ -64,6 +66,7 @@ export default function ResearchApplicationPage() {
   const [info, setInfo] = useState<ApplicantInfo>(cached?.info ?? {})
   const [education, setEducation] = useState<EducationRecord[]>(cached?.education ?? [{}])
   const [statements, setStatements] = useState<StatementsData>(cached?.statements ?? {})
+  const [ambassador, setAmbassador] = useState(cached?.ambassador ?? false)
   const [transcriptName, setTranscriptName] = useState(cached?.transcriptName ?? '')
   const [rec, setRec] = useState(cached?.rec ?? { firstName: '', lastName: '', email: '' })
 
@@ -89,8 +92,8 @@ export default function ResearchApplicationPage() {
   useEffect(() => { if (!cached) void loadDraft(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'loading') return
-    cache = { phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, transcriptName, rec, submitResult }
-  }, [phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, transcriptName, rec, submitResult])
+    cache = { phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, ambassador, transcriptName, rec, submitResult }
+  }, [phase, signedOut, data, active, fromReview, elig, referrals, referralOther, info, education, statements, ambassador, transcriptName, rec, submitResult])
 
   function hydrate(d: DraftData) {
     setData(d); setElig(d.eligibility?.conditions ?? {})
@@ -109,6 +112,7 @@ export default function ResearchApplicationPage() {
       endDate: r.endDate && /^\d{4}-\d{2}$/.test(r.endDate) ? r.endDate : '',
     })))
     setStatements(a.statements ?? {})
+    setAmbassador(a.ambassadorAccepted === true)
     setTranscriptName(a.transcript?.originalFilename ?? '')
     setRec({ firstName: d.recommender?.firstName ?? '', lastName: d.recommender?.lastName ?? '', email: d.recommender?.email ?? '' })
     setActive(Math.min(d.currentStep, RESEARCH_STEPS.length))
@@ -133,9 +137,9 @@ export default function ResearchApplicationPage() {
   function sliceFor(stepIdx: number): Record<string, unknown> {
     const key = RESEARCH_STEPS[stepIdx]
     if (key === 'eligibility') return { conditions: elig, referrals, referralOther }
-    if (key === 'applicantInfo') { return { applicantInfo: { firstName: info.firstName, lastName: info.lastName, phone: info.phone, preferredLanguage: info.preferredLanguage } } }
+    if (key === 'applicantInfo') { return { applicantInfo: { firstName: info.firstName, lastName: info.lastName, phone: info.phone, preferredLanguage: info.preferredLanguage, ...accommodationSlice(info) } } }
     if (key === 'education') { const updated = education.map((r, i) => i === 0 ? { ...r, institution: info.university, fieldOfStudy: info.fieldOfStudy, yearOfStudy: info.yearOfStudy, city: info.city, region: info.region } : { ...r, city: r.city, region: r.region }); return { education: updated } }
-    if (key === 'statements') return { statements }
+    if (key === 'statements') return { statements, ambassadorAccepted: ambassador }
     return {}
   }
 
@@ -163,8 +167,9 @@ export default function ResearchApplicationPage() {
           }
           const REQ = lang === 'en' ? 'This field is required.' : 'Ce champ est obligatoire.'
           for (const e of (j.errors ?? []) as string[]) {
-            if (e.startsWith('prior_') || e.startsWith('cond_')) { errs[e] = REQ; continue }
+            if (e.startsWith('prior_') || e.startsWith('cond_') || e.startsWith('acc_')) { errs[e] = REQ; continue }
             if (e.startsWith('All eligibility')) continue
+            if (e === 'ambassador_required') { errs.ambassador = REQ; continue }
             const lower = e.toLowerCase()
             let matched = false
             for (const [phrase, key] of Object.entries(fieldMap)) {
@@ -245,10 +250,10 @@ export default function ResearchApplicationPage() {
       <PortalHeader lang={lang} toggleLang={toggleLang} email={data?.email} portalTitle={pc.title} />
 
       <div className="arc-body">
-        {!isSubmitted && <PortalSidebar programName={lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags'} steps={stepLabels} currentStep={currentStep} active={active}
+        {!isSubmitted && <PortalSidebar programName={lang === 'en' ? 'Foretia Fellows Program' : 'Programme Foretia Fellows'} steps={stepLabels} currentStep={currentStep} active={active}
           attention={!transcriptName && currentStep > 2 ? [2] : []}
           onSelect={i => { setFromReview(false); goTo(i) }} resourcesLabel={pc.resources}
-          resources={[{ label: pc.programPage, href: '/initiatives/research' }, { label: pc.faq, href: '/initiatives/research/faq' }]} />}
+          resources={[{ label: pc.programPage, href: '/initiatives/foretia-fellows' }, { label: pc.faq, href: '/initiatives/foretia-fellows/faq' }]} />}
 
         {/* Content */}
         <main className="arc-main">
@@ -258,7 +263,7 @@ export default function ResearchApplicationPage() {
             {isSubmitted && !viewing ? (<>
               <div className="arc-submitted">
                 <h1 className="arc-page-title">{p.review.success}</h1>
-                <p className="arc-body-text">{(recDone ? p.review.successBody : p.review.successBodyPending).replace('{program}', lang === 'en' ? 'Gwags Research Program' : 'Programme de recherche Gwags')}</p>
+                <p className="arc-body-text">{(recDone ? p.review.successBody : p.review.successBodyPending).replace('{program}', lang === 'en' ? 'Foretia Fellows Program' : 'Programme Foretia Fellows')}</p>
                 <div className="arc-letter-card">
                   <div className="arc-letter-top">
                     <p className="arc-letter-heading">{p.recommender.letterHeading}</p>
@@ -292,7 +297,7 @@ export default function ResearchApplicationPage() {
                     </div>
                   </div>)}
                 </div>
-                <Link href="/initiatives/research" className="arc-btn-continue arc-return-btn">{pc.returnToProgram}</Link>
+                <Link href="/initiatives/foretia-fellows" className="arc-btn-continue arc-return-btn">{pc.returnToProgram}</Link>
                 <button className="arc-text-btn arc-fx-link arc-view-btn" onClick={() => { setActive(5); setViewing(true); window.scrollTo(0, 0) }}>{pc.viewApplication}</button>
               </div>
             </>) : (<ReadOnlyContext.Provider value={isSubmitted}>
@@ -355,6 +360,7 @@ export default function ResearchApplicationPage() {
                 <ArcField label={lang === 'en' ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} req error={errors.preferredLanguage}>
                   <SearchableDropdown error={!!errors.preferredLanguage} searchable={false} options={['English', 'French']} labels={lang === 'fr' ? { English: 'Anglais', French: 'Fran\u00e7ais' } : undefined} value={info.preferredLanguage ?? ''} onChange={v => setInfo({ ...info, preferredLanguage: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
                 </ArcField>
+                <AccommodationFields lang={lang as Lang} value={info} onChange={next => setInfo({ ...info, ...next })} errors={errors} />
               </>)}
 
               {/* Step 2: Education */}
@@ -431,6 +437,12 @@ export default function ResearchApplicationPage() {
                     {errors[key] && <p className="arc-field-error">{errors[key]}</p>}
                   </div>
                 ))}
+                <SectionHeading>{p.ambassador.heading} <span className="arc-req">*</span></SectionHeading>
+                <label className="arc-check">
+                  <input type="checkbox" checked={ambassador} onChange={e => setAmbassador(e.target.checked)} />
+                  <span>{p.ambassador.commitment}</span>
+                </label>
+                {errors.ambassador && <p className="arc-field-error">{errors.ambassador}</p>}
               </>)}
 
               {/* Step 4: Recommender */}
@@ -486,6 +498,7 @@ export default function ResearchApplicationPage() {
                         <Row k={en ? 'Email Address' : 'Adresse e-mail'} val={v(data?.email)} />
                         <Row k={p.applicant.phone} val={v(info.phone)} />
                         <Row k={en ? 'Preferred Language' : 'Langue pr\u00e9f\u00e9r\u00e9e'} val={langLabel(info.preferredLanguage)} />
+                        <Row k={pc.accommodation.heading} val={info.noAccommodation ? pc.accommodation.noneReview : (() => { const l = accommodationLines(info, r => region(r)); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
                       </dl>
                     </Block>
                     <Block step={2} title={p.steps.education}>
@@ -522,6 +535,10 @@ export default function ResearchApplicationPage() {
                           <ExpandableText text={statements[key]} empty={dash} moreLabel={pc.seeMore} lessLabel={pc.seeLess} />
                         </div>
                       ))}
+                    </Block>
+                    <Block step={3} title={p.ambassador.heading}>
+                      <p className="arc-rv-prompt">{p.ambassador.commitment}</p>
+                      <p className="arc-rv-text">{ambassador ? p.ambassador.accepted : <span className="arc-rv-missing">{p.ambassador.notAccepted}</span>}</p>
                     </Block>
                     <Block step={4} title={p.steps.recommender}>
                       <dl className="arc-rv-list">

@@ -59,11 +59,11 @@ export async function POST(req: NextRequest) {
 
   const minutes = Math.round(CODE_TTL_MS / 60000)
   const subject = lang === 'fr'
-    ? 'Votre code de connexion — candidature au programme de recherche Gwags'
-    : 'Your sign-in code — Gwags Research Program application'
+    ? 'Votre code de connexion — candidature au programme Foretia Fellows'
+    : 'Your sign-in code — Foretia Fellows Program application'
   const intro = lang === 'fr'
-    ? 'Utilisez ce code pour accéder à votre candidature au programme de recherche Gwags :'
-    : 'Use this code to access your Gwags Research Program application:'
+    ? 'Utilisez ce code pour accéder à votre candidature au programme Foretia Fellows :'
+    : 'Use this code to access your Foretia Fellows Program application:'
   const note = lang === 'fr'
     ? `Ce code expire dans ${minutes} minutes. Si vous n’avez pas demandé ce code, vous pouvez ignorer ce message.`
     : `This code expires in ${minutes} minutes. If you did not request it, you can ignore this email.`

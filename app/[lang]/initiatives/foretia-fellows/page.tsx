@@ -96,6 +96,16 @@ export default function ResearchProgramPage() {
           {/* Accordion sections */}
           <div className="rp-panel-list">
             <div className="rp-row">
+              <Accordion title={p.accordions.eligibility.title}>
+                <ul className="rp-detail-list">
+                  {p.accordions.eligibility.items.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </Accordion>
+            </div>
+
+            <div className="rp-row">
             <Accordion title={p.accordions.offers.title}>
               <ul className="rp-detail-list">
                 {p.accordions.offers.items.map((item: string, i: number) => (
@@ -116,9 +126,21 @@ export default function ResearchProgramPage() {
             </div>
 
             <div className="rp-row">
-              <Accordion title={p.accordions.eligibility.title}>
+              <Accordion title={p.accordions.ambassador.title}>
+                <p style={{ margin: '0 0 12px' }}>{p.accordions.ambassador.text}</p>
                 <ul className="rp-detail-list">
-                  {p.accordions.eligibility.items.map((item: string, i: number) => (
+                  {p.accordions.ambassador.items.map((item: string, i: number) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </Accordion>
+            </div>
+
+            <div className="rp-row">
+              <Accordion title={p.accordions.selection.title}>
+                <p style={{ margin: '0 0 12px' }}>{p.accordions.selection.text}</p>
+                <ul className="rp-detail-list">
+                  {p.accordions.selection.items.map((item: string, i: number) => (
                     <li key={i}>{item}</li>
                   ))}
                 </ul>
@@ -128,7 +150,12 @@ export default function ResearchProgramPage() {
             <div className="rp-row">
               <Accordion title={p.accordions.moreInfo.title}>
                 {p.accordions.moreInfo.text.map((para: string, i: number) => (
-                  <p key={i} style={{ margin: i > 0 ? '12px 0 0' : 0 }}>{para}</p>
+                  <p key={i} style={{ margin: i > 0 ? '12px 0 0' : 0 }}>
+                    {/* [[text]] marks the link to the FAQ page. */}
+                    {para.split(/\[\[(.+?)\]\]/g).map((part, k) => k % 2
+                      ? <Link key={k} href="/initiatives/foretia-fellows/faq" style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>{part}</Link>
+                      : part)}
+                  </p>
                 ))}
                 <p style={{ margin: '16px 0 0' }}>
                   {p.contactPrefix}
@@ -138,6 +165,22 @@ export default function ResearchProgramPage() {
             </div>
           </div>
           </div>
+
+          {/* About the program's namesake (HHMI Cech Fellows style) */}
+          <section className="rp-about" aria-labelledby="rp-about-heading">
+            <h2 id="rp-about-heading" className="rp-about-heading">{p.about.heading}</h2>
+            <div className="rp-about-row">
+              <div className="rp-about-photo">
+                <Image src="/images/foretia-fellows/denis-foretia.jpg" alt={p.about.photoAlt} fill sizes="168px" style={{ objectFit: 'cover', objectPosition: '50% 30%' }} />
+              </div>
+              <div className="rp-about-text">
+                {p.about.body.map((para: string, i: number) => (
+                  <p key={i} className="ip-section-body">{para}</p>
+                ))}
+                <Link href="/initiatives/foretia-fellows/denis-foretia" className="rp-about-link">{p.about.linkLabel}</Link>
+              </div>
+            </div>
+          </section>
         </div>
 
         {/* RIGHT COLUMN: sticky sidebar */}
@@ -148,7 +191,7 @@ export default function ResearchProgramPage() {
             {(
               <div style={{ textAlign: 'center', marginBottom: '32px' }}>
                 <Link
-                  href="/apply/research"
+                  href="/apply/foretia-fellows"
                   className="rp-apply-btn"
                   style={{
                     display: 'inline-block', background: NAVY, color: '#ffffff',
@@ -193,7 +236,7 @@ export default function ResearchProgramPage() {
               <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.resourcesHeading}</h4>
               <ul className="rp-sidebar-list ip-section-body">
                 <li>
-                  <Link href="/initiatives/research/faq" style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>
+                  <Link href="/initiatives/foretia-fellows/faq" style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>
                     {p.sidebar.faqLink}
                   </Link>
                 </li>

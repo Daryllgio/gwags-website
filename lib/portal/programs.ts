@@ -2,6 +2,8 @@
    Client-safe (no server imports): the page uses it to label steps, and the
    API uses the same functions as the authority on whether a step is complete. */
 
+import { accommodationErrors, type AccommodationAnswers } from './accommodation'
+
 export const PORTAL_PROGRAMS = ['scholars', 'network'] as const
 export type PortalProgram = (typeof PORTAL_PROGRAMS)[number]
 export const isPortalProgram = (x: unknown): x is PortalProgram => typeof x === 'string' && (PORTAL_PROGRAMS as readonly string[]).includes(x)
@@ -16,7 +18,7 @@ export const SCHOLARS_RESPONSE_LIMIT = 500
 
 export interface ScholarsAnswers {
   eligibility?: { conditions?: Partial<Record<ScholarsCondition, YesNo>>; referrals?: string[]; referralOther?: string }
-  applicantInfo?: { firstName?: string; lastName?: string; phone?: string }
+  applicantInfo?: { firstName?: string; lastName?: string; phone?: string } & AccommodationAnswers
   education?: { university?: string; fieldOfStudy?: string; yearOfStudy?: string; startDate?: string; endDate?: string; region?: string; city?: string }
   writtenResponse?: { text?: string; ambassadorInterest?: boolean }
   files?: { transcript?: UploadedDoc }
@@ -75,6 +77,7 @@ export function validatePortalStep(program: PortalProgram, step: string, a: Port
     if (step === 'applicantInfo') {
       const i = a.applicantInfo ?? {}
       req('firstName', i.firstName); req('lastName', i.lastName); req('phone', i.phone)
+      for (const field of accommodationErrors(i)) errs.push({ field, kind: 'required' })
     }
     if (step === 'education') {
       const e = a.education ?? {}
@@ -88,6 +91,8 @@ export function validatePortalStep(program: PortalProgram, step: string, a: Port
       const text = a.writtenResponse?.text
       if (!filled(text)) errs.push({ field: 'text', kind: 'required' })
       else if (countWords(text) > SCHOLARS_RESPONSE_LIMIT) errs.push({ field: 'text', kind: 'limit' })
+      // Serving as a Gwags Ambassador is part of the program: the applicant must accept it.
+      if (a.writtenResponse?.ambassadorInterest !== true) errs.push({ field: 'ambassador', kind: 'required' })
     }
   }
 

@@ -8,6 +8,8 @@ import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import MonthYearField from '@/components/MonthYearField'
 import { PortalFrame, SectionHeading, ArcField, Req, ReviewBlock, ReviewRow, ExpandableText } from '@/components/portal/Portal'
 import { usePortal } from '@/components/portal/usePortal'
+import AccommodationFields from '@/components/portal/AccommodationFields'
+import { accommodationLines } from '@/lib/portal/accommodation'
 import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, SCHOLARS_REFERRAL, SCHOLARS_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
 import { SCHOLARS_CONDITIONS, SCHOLARS_RESPONSE_LIMIT, type FieldError } from '@/lib/portal/programs'
 
@@ -82,6 +84,7 @@ export default function ScholarsApplicationPage() {
           <ArcField label={f.labels.email} req><input className="arc-input" type="email" value={P.draft?.email ?? ''} readOnly /></ArcField>
           <ArcField label={f.labels.phone} req error={errors.phone}><input className="arc-input" type="tel" value={info.phone ?? ''} onChange={e => setPart('applicantInfo', { phone: e.target.value })} /></ArcField>
         </div>
+        <AccommodationFields lang={lang} value={info} onChange={next => setPart('applicantInfo', next)} errors={errors} />
       </>)}
 
       {active === 2 && (<>
@@ -126,11 +129,12 @@ export default function ScholarsApplicationPage() {
         <p className="arc-body-text">{s.written.prompt} <span style={{ fontWeight: 500 }}>({en ? 'Limit' : 'Limite'}: {SCHOLARS_RESPONSE_LIMIT} {c.words})</span></p>
         <WordCountTextarea value={w.text ?? ''} onChange={val => setPart('writtenResponse', { text: val })} maxWords={SCHOLARS_RESPONSE_LIMIT} wordsLabel={c.words} rows={12} error={!!errors.text} />
         {errors.text && <p className="arc-field-error">{errors.text}</p>}
-        <SectionHeading id="ambassador">{s.written.ambassadorHeading}</SectionHeading>
+        <SectionHeading id="ambassador">{s.written.ambassadorHeading} <Req /></SectionHeading>
         <label className="arc-check">
           <input type="checkbox" checked={!!w.ambassadorInterest} onChange={e => setPart('writtenResponse', { ambassadorInterest: e.target.checked })} />
           <span>{f.ambassadorCommitment}</span>
         </label>
+        {errors.ambassador && <p className="arc-field-error">{errors.ambassador}</p>}
       </>)}
 
       {active === 4 && (<>
@@ -150,6 +154,7 @@ export default function ScholarsApplicationPage() {
             <ReviewRow k={f.labels.lastName} v={v(info.lastName)} />
             <ReviewRow k={f.labels.email} v={v(P.draft?.email)} />
             <ReviewRow k={f.labels.phone} v={v(info.phone)} />
+            <ReviewRow k={pc.accommodation.heading} v={info.noAccommodation ? pc.accommodation.noneReview : (() => { const l = accommodationLines(info, r => en ? r : CAMEROON_REGIONS_LABELS_FR[r] ?? r); return l.length ? l.map((x, i) => <span key={i} style={{ display: 'block' }}>{x}</span>) : dash })()} />
           </dl>
         </ReviewBlock>
         <ReviewBlock title={s.steps.education} editLabel={pc.edit} onEdit={() => P.edit(2)}>
@@ -171,7 +176,7 @@ export default function ScholarsApplicationPage() {
         </ReviewBlock>
         <ReviewBlock title={s.written.ambassadorHeading} editLabel={pc.edit} onEdit={() => P.edit(3, 'ambassador')}>
           <p className="arc-rv-prompt">{f.ambassadorCommitment}</p>
-          <p className="arc-rv-text">{w.ambassadorInterest ? c.yes : c.no}</p>
+          <p className="arc-rv-text">{w.ambassadorInterest ? (en ? 'Accepted' : 'Accept\u00e9') : <span className="arc-rv-missing">{en ? 'Not accepted' : 'Non accept\u00e9'}</span>}</p>
         </ReviewBlock>
       </>)}
     </PortalFrame>

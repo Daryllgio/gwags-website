@@ -5,6 +5,8 @@
    Step order is fixed and gates linearly: Eligibility must pass before any
    other step unlocks, and each step unlocks the next only when it validates. */
 
+import { accommodationErrors, type AccommodationAnswers } from '@/lib/portal/accommodation'
+
 export const RESEARCH_STEPS = [
   'eligibility',
   'applicantInfo',
@@ -21,7 +23,7 @@ export function stepIndex(step: ResearchStep): number {
 /* ── Eligibility ── every condition must be answered "yes" to proceed. The
    wording lives in translations; these keys are the stable contract. */
 export const ELIGIBILITY_CONDITIONS = [
-  'enrolled',        // enrolled undergrad at an accredited institution in Cameroon during the program
+  'enrolled',        // currently enrolled undergrad at a university in Cameroon
   'goodStanding',    // good academic standing
   'age18',           // at least 18 by the program start
   'language',        // proficient in English or French
@@ -54,7 +56,7 @@ export interface EligibilityData {
   referralOther?: string
 }
 
-export interface ApplicantInfo {
+export interface ApplicantInfo extends AccommodationAnswers {
   firstName?: string
   lastName?: string
   phone?: string
@@ -108,6 +110,8 @@ export interface ResearchAnswers {
   /** Unofficial transcript, uploaded during the Education step and stored in
    * Blob; only the metadata lives here in the draft JSON. */
   transcript?: UploadedDoc
+  /** The applicant accepts serving as a Gwags Ambassador (required, saved with Statements). */
+  ambassadorAccepted?: boolean
   /** Site language the applicant used at submit; later emails to them use it. */
   siteLang?: 'en' | 'fr'
 }
@@ -142,6 +146,7 @@ export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig:
     ] as const) {
       if (!nonEmpty(a[k])) errors.push(`${label} is required.`)
     }
+    errors.push(...accommodationErrors(a))
   }
 
   if (step === 'education') {
@@ -178,6 +183,7 @@ export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig:
       if (!nonEmpty(val)) { errors.push(`The "${key}" statement is required.`); continue }
       if (countWords(val) > STATEMENT_LIMITS[key]) errors.push(`The "${key}" statement exceeds ${STATEMENT_LIMITS[key]} words.`)
     }
+    if (answers.ambassadorAccepted !== true) errors.push('ambassador_required')
   }
 
   // recommender completeness (invited + letter received) is checked in its own

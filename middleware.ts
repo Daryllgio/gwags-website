@@ -22,8 +22,8 @@ function closedRedirect(path: string): string | null {
   if (path.startsWith('/apply/scholars') || path.startsWith('/api/apply/scholars') || path.startsWith('/api/portal/scholars')) {
     return isScholarsApplicationOpen() ? null : '/initiatives/scholars'
   }
-  if (path.startsWith('/apply/research') || path.startsWith('/api/apply/research')) {
-    return isResearchApplicationOpen() ? null : '/initiatives/research'
+  if (path.startsWith('/apply/foretia-fellows') || path.startsWith('/api/apply/research')) {
+    return isResearchApplicationOpen() ? null : '/initiatives/foretia-fellows'
   }
   return null
 }
