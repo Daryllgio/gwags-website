@@ -1155,7 +1155,7 @@ export const t = {
       ],
       namesake: {
         heading: 'Named in their honor',
-        image: '/images/mbal-lekeaka-fund/mbal-lekeaka-namesakes.jpg',
+        image: '/images/mbal-lekeaka-fund/mbal-bikak-elie-diana-lekeaka-mbal.jpg',
         imageAlt: 'Mbal Bikak Elie and Diana Lekeaka Mbal',
         caption: 'Mbal Bikak Elie and Diana Lekeaka Mbal',
         body: [
@@ -2929,7 +2929,7 @@ export const t = {
       ],
       namesake: {
         heading: 'En leur honneur',
-        image: '/images/mbal-lekeaka-fund/mbal-lekeaka-namesakes.jpg',
+        image: '/images/mbal-lekeaka-fund/mbal-bikak-elie-diana-lekeaka-mbal.jpg',
         imageAlt: 'Mbal Bikak Elie et Diana Lekeaka, épouse Mbal',
         caption: 'Mbal Bikak Elie et Diana Lekeaka, épouse Mbal',
         body: [
