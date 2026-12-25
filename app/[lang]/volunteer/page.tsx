@@ -4,6 +4,7 @@ import { useLang } from '@/lib/useLang'
 import { t } from '@/lib/translations'
 import Nav from '@/components/Nav'
 import Footer from '@/components/Footer'
+import FormConfirmation from '@/components/FormConfirmation'
 import SearchableDropdown from '@/components/SearchableDropdown'
 import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import RegionStateField from '@/components/RegionStateField'
@@ -137,14 +138,14 @@ export default function VolunteerApplicationPage() {
       <Nav lang={lang} onToggleLang={toggleLang} />
 
       <div className="form-page-container" style={{ maxWidth: '820px', margin: '0 auto', padding: '80px 28px' }}>
-        <h1 className="form-page-h1" style={{ color: NAVY, fontSize: '36px', fontWeight: 400, fontFamily: 'Georgia, serif', lineHeight: 1.2, marginBottom: '48px' }}>
-          {p.heading}
-        </h1>
+        {status !== 'success' && (
+          <h1 className="form-page-h1" style={{ color: NAVY, fontSize: '36px', fontWeight: 400, fontFamily: 'Georgia, serif', lineHeight: 1.2, marginBottom: '48px' }}>
+            {p.heading}
+          </h1>
+        )}
 
         {status === 'success' ? (
-          <div className="form-success-banner" style={{ padding: '32px', background: '#f0f7f0', borderRadius: '8px', color: '#2d7a2d', fontSize: '17px', textAlign: 'center' }}>
-            {p.success}
-          </div>
+          <FormConfirmation lang={lang} title={p.success.title} body={p.success.body} />
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
             <input type="text" name="honeypot" value={form.honeypot} onChange={set('honeypot')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
