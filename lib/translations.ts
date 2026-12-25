@@ -1159,9 +1159,8 @@ export const t = {
         imageAlt: 'Mbal Bikak Elie and Diana Lekeaka Mbal',
         caption: 'Mbal Bikak Elie and Diana Lekeaka Mbal',
         body: [
-          'The Mbal Lekeaka Fund is named in honor of Mbal Bikak Elie and Diana Lekeaka Mbal, whose generous support at the very beginning of Gwags played a vital part in making the institution what it is today.',
-          'Their backing came when Gwags was just starting out, at the moment when support mattered most. That early trust gave the institution the footing to grow, and it remains part of the foundation on which its work is built.',
-          'The fund carries that spirit forward. Just as their support helped Gwags begin, the fund gives community-led initiatives the resources they need to launch, sustain, and grow their work. Each grant awarded through the fund extends the trust they placed in Gwags from the start.',
+          'The Mbal Lekeaka Fund is named in honor of Mbal Bikak Elie and Diana Lekeaka Mbal, whose generous support at the very beginning of Gwags played a vital part in making the institution what it is today. That early trust gave the institution the footing to grow, and it remains part of the foundation on which its work is built.',
+          'The fund carries that spirit forward, giving community-led initiatives the resources they need to launch, sustain, and grow their work. Each grant awarded through the fund extends the trust they placed in Gwags from the start.',
         ],
       },
       apply: 'Submit a proposal',
@@ -2933,9 +2932,8 @@ export const t = {
         imageAlt: 'Mbal Bikak Elie et Diana Lekeaka, épouse Mbal',
         caption: 'Mbal Bikak Elie et Diana Lekeaka, épouse Mbal',
         body: [
-          'Le Fonds Mbal Lekeaka rend hommage à Mbal Bikak Elie et à Diana Lekeaka, épouse Mbal. Leur généreux soutien, dès les tout débuts de Gwags, a joué un rôle déterminant dans ce que l’institution est devenue aujourd’hui.',
-          'Cet appui est arrivé alors que Gwags faisait ses premiers pas, au moment où chaque soutien comptait le plus. Cette confiance de la première heure a permis à l’institution de se construire, et elle demeure au cœur de ses fondations.',
-          'Le fonds perpétue cet esprit. À l’image de leur appui, qui a aidé Gwags à voir le jour, il donne aux initiatives communautaires les moyens de se lancer, de durer et de grandir. Chaque subvention accordée prolonge la confiance qu’ils ont témoignée à Gwags dès le départ.',
+          'Le Fonds Mbal Lekeaka rend hommage à Mbal Bikak Elie et à Diana Lekeaka, épouse Mbal. Leur généreux soutien, dès les tout débuts de Gwags, a joué un rôle déterminant dans ce que l’institution est devenue aujourd’hui. Cette confiance de la première heure lui a permis de se construire, et elle demeure au cœur de ses fondations.',
+          'Le fonds perpétue cet esprit en donnant aux initiatives communautaires les moyens de se lancer, de durer et de grandir. Chaque subvention accordée prolonge la confiance qu’ils ont témoignée à Gwags dès le départ.',
         ],
       },
       apply: 'Soumettre une proposition',
