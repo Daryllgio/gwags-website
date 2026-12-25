@@ -10,7 +10,7 @@ import SearchableDropdown from '@/components/SearchableDropdown'
 import MonthYearField from '@/components/MonthYearField'
 import MultiSelectDropdown from '@/components/MultiSelectDropdown'
 import { localizeError } from '@/lib/portal/errors'
-import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText, ReadOnlyContext } from '@/components/portal/Portal'
+import { PortalHeader, GatePage, PortalGate, PortalSidebar, MobileSteps, SectionHeading, ArcField, ReviewBlock, ReviewRow, ExpandableText, ReadOnlyContext, StayConnected } from '@/components/portal/Portal'
 import AccommodationFields from '@/components/portal/AccommodationFields'
 import { accommodationSlice, accommodationLines } from '@/lib/portal/accommodation'
 import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, RESEARCH_REFERRAL, RESEARCH_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
@@ -299,6 +299,7 @@ export default function ResearchApplicationPage() {
                 </div>
                 <Link href="/initiatives/foretia-fellows" className="arc-btn-continue arc-return-btn">{pc.returnToProgram}</Link>
                 <button className="arc-text-btn arc-fx-link arc-view-btn" onClick={() => { setActive(5); setViewing(true); window.scrollTo(0, 0) }}>{pc.viewApplication}</button>
+                <StayConnected copy={pc.stayConnected} program="fellows" />
               </div>
             </>) : (<ReadOnlyContext.Provider value={isSubmitted}>
               {/* Step 0: Eligibility */}

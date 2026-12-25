@@ -143,7 +143,7 @@ export default function ScholarsPageClient({ applicationOpen }: { applicationOpe
               <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.contactHeading}</h4>
               <p className="ip-section-body" style={{ margin: 0, color: '#1a1a1a' }}>
                 {p.sidebar.contactPrefix}
-                <a href="mailto:program@gwags.org" className="donate-email-link" style={{ color: NAVY }}>program@gwags.org</a>.
+                <a href="mailto:programs@gwags.org" className="donate-email-link" style={{ color: NAVY }}>programs@gwags.org</a>.
               </p>
             </div>
           </div>

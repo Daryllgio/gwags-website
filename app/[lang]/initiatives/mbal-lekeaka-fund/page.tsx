@@ -14,6 +14,7 @@ export default function MbalLekeakaPage() {
       data={{
         hero: p.hero,
         sections: p.sections,
+        namesake: p.namesake,
         apply: p.apply,
         applyHref: '/apply/mbal-lekeaka-fund',
         applyNavy: true,

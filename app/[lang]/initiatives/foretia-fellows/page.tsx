@@ -159,7 +159,7 @@ export default function ResearchProgramPage() {
                 ))}
                 <p style={{ margin: '16px 0 0' }}>
                   {p.contactPrefix}
-                  <a href="mailto:program@gwags.org" className="donate-email-link" style={{ color: NAVY, fontWeight: 500 }}>program@gwags.org</a>
+                  <a href="mailto:programs@gwags.org" className="donate-email-link" style={{ color: NAVY, fontWeight: 500 }}>programs@gwags.org</a>
                 </p>
               </Accordion>
             </div>

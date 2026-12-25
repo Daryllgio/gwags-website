@@ -22,7 +22,7 @@ export default function AccommodationFields({ lang, program, value, onChange, er
 
   return (<>
     <SectionHeading>{copy.heading}</SectionHeading>
-    <p className="arc-body-text">{copy.intro[program]}</p>
+    <p className="arc-body-text arc-acc-intro">{copy.intro[program]}</p>
     {rows.map((r, i) => (
       <div key={i}>
         {i > 0 && (
@@ -32,8 +32,10 @@ export default function AccommodationFields({ lang, program, value, onChange, er
         )}
         <div className="arc-field-row">
           <ArcField label={copy.region} req error={errors[`acc_${i}_region`]}>
-            <SearchableDropdown error={!!errors[`acc_${i}_region`]} searchable={false} options={CAMEROON_REGIONS} labels={lang === 'fr' ? CAMEROON_REGIONS_LABELS_FR : undefined}
-              value={r.region ?? ''} onChange={v => setRow(i, { region: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
+            <div className="arc-acc-region">
+              <SearchableDropdown error={!!errors[`acc_${i}_region`]} searchable={false} options={CAMEROON_REGIONS} labels={lang === 'fr' ? CAMEROON_REGIONS_LABELS_FR : undefined}
+                value={r.region ?? ''} onChange={v => setRow(i, { region: v })} placeholder={lang === 'fr' ? 'S\u00e9lectionner...' : 'Select...'} noMatchesText={c.noMatches} />
+            </div>
           </ArcField>
           <ArcField label={copy.city} req error={errors[`acc_${i}_city`]}>
             <input className="arc-input" value={r.city ?? ''} onChange={e => setRow(i, { city: e.target.value })} />

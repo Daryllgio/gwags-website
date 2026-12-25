@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect, useId, useMemo } from 'react'
 import { useLang } from '@/lib/useLang'
 import { searchOptions } from '@/lib/search'
+import { useRevealMenu } from '@/lib/useRevealMenu'
 
 interface SearchableDropdownProps {
   options: string[]
@@ -46,6 +47,8 @@ export default function SearchableDropdown({
   const [highlight, setHighlight] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useRevealMenu(menuRef, open)
   const listboxId = useId()
   const labelOf = (opt: string) => labels?.[opt] ?? opt
 
@@ -185,7 +188,7 @@ export default function SearchableDropdown({
           {value ? labelOf(value) : <span className="sdd-placeholder">{placeholder}</span>}
         </div>
       )}
-      <div id={listboxId} className={`sdd-menu${open ? ' sdd-menu-open' : ''}`} role="listbox">
+      <div ref={menuRef} id={listboxId} className={`sdd-menu${open ? ' sdd-menu-open' : ''}`} role="listbox">
         {filtered.length === 0 ? (
           <div className="sdd-empty">{noMatchesText}</div>
         ) : (

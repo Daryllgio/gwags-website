@@ -5043,6 +5043,9 @@ html body .rp-row .rp-accordion-body { padding-bottom: 20px !important; }
    keep its list in the page flow so it pushes the buttons down: the page grows with
    it, the sidebar stretches to match, and the normal bottom padding stays below it. */
 .arc-content .msd-wrap .sdd-menu-open { position: static; margin-top: 6px; }
+/* The accommodation Region lists sit at the bottom of Applicant Information: same in-flow behaviour. */
+.arc-content .arc-acc-region .sdd-menu-open { position: static; margin-top: 6px; }
+/* When these in-flow lists open, the page scrolls to its very bottom (useRevealMenu). */
 
 .arc-content .sdd-input,
 .arc-content .form-input {
@@ -5396,27 +5399,36 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
   .bio-connect .pp-connect-label { font-size: 14px !important; }
 }
 
-/* Mbal Lekeaka Fund: "About the fund's name". Photo of the two namesakes (4:5, rounded),
-   beside the text above 767px and above it at 767px and below.
-   Photo width 220 / 200 / 220 / 200 / 180. Text keeps the page's .ip-section-body sizes. */
-.ip-namesake { display: flex; align-items: flex-start; gap: 32px; }
-.ip-namesake-photo { position: relative; flex-shrink: 0; width: 220px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #F7F6F3; }
-.ip-namesake-text { min-width: 0; }
+/* Mbal Lekeaka Fund: "Named in their honor". Same two columns and 60px column gap
+   as .ip-grid. Row 1: heading. Row 2: photo + caption (left), text (right), text top
+   aligned with photo top. Photo 3:2, width 440 / 340 / full / full / full.
+   Heading to photo 28 / 24 / 20 / 20 / 18. Caption to text (stacked) 24 / 22 / 20.
+   Caption 15 / 15 / 14 / 14 / 14. */
+.ip-namesake-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; row-gap: 28px; align-items: start; }
+.ip-namesake-heading { grid-column: 1; grid-row: 1; }
+.ip-namesake-figure { grid-column: 1; grid-row: 2; margin: 0; width: 440px; max-width: 100%; }
+.ip-namesake-text { grid-column: 2; grid-row: 2; min-width: 0; }
+.ip-namesake-text .ip-section-body:first-child { margin-top: 0; }
+.ip-namesake-text .ip-section-body + .ip-section-body { margin-top: 16px; }
+.ip-namesake-photo { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: #F7F6F3; }
+.ip-namesake-caption { margin-top: 12px; font-size: 15px; line-height: 1.5; color: rgba(10,17,40,0.6); }
 @media (min-width: 768px) and (max-width: 1024px) {
-  .ip-namesake { gap: 28px; }
-  .ip-namesake-photo { width: 200px; }
+  .ip-namesake-grid { row-gap: 24px; }
+  .ip-namesake-figure { width: 340px; }
 }
 @media (max-width: 767px) {
-  .ip-namesake { flex-direction: column; gap: 24px; }
-  .ip-namesake-photo { width: 220px; }
+  .ip-namesake-grid { grid-template-columns: 1fr; row-gap: 20px; }
+  .ip-namesake-heading, .ip-namesake-figure, .ip-namesake-text { grid-column: 1; grid-row: auto; }
+  .ip-namesake-figure { width: 100%; }
+  .ip-namesake-caption { font-size: 14px; margin-top: 10px; }
+  .ip-namesake-text { margin-top: 4px; }
 }
 @media (max-width: 480px) {
-  .ip-namesake { gap: 20px; }
-  .ip-namesake-photo { width: 200px; }
+  .ip-namesake-photo { border-radius: 8px; }
+  .ip-namesake-text { margin-top: 2px; }
 }
 @media (max-width: 375px) {
-  .ip-namesake { gap: 18px; }
-  .ip-namesake-photo { width: 180px; }
+  .ip-namesake-grid { row-gap: 18px; }
 }
 /* Bio page on phones (767px and below): photo, name, credentials, title and Connect are centered and stacked. */
 @media (max-width: 767px) {
@@ -5452,3 +5464,52 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
 @media (max-width: 1024px) { .rp-layout.bio-layout { padding-left: 40px; padding-right: 40px; } }
 @media (max-width: 767px) { .rp-layout.bio-layout { padding-left: 24px; padding-right: 24px; } }
 @media (max-width: 480px) { .rp-layout.bio-layout { padding-left: 20px; padding-right: 20px; } }
+
+/* Accommodation intro in both applications: 15 / 15 / 14 / 13 / 13 (same as the transcript hint and note). */
+.arc-body-text.arc-acc-intro { font-size: 15px; }
+@media (max-width: 767px) { .arc-body-text.arc-acc-intro { font-size: 14px; } }
+@media (max-width: 480px) { .arc-body-text.arc-acc-intro { font-size: 13px; } }
+
+/* "Stay connected" on the submitted screen (both applications), under the buttons, centered.
+   Space above the rule 40 / 36 / 32 / 28 / 24, and above the heading 32 / 30 / 28 / 26 / 24.
+   Heading 18 / 17 / 16 / 15 / 15 (section heading). Line 16 / 16 / 15 / 14 / 14 (body text).
+   Circles 38 / 38 / 36 / 34 / 34, icons 18 / 18 / 17 / 16 / 16. Questions line 15 / 15 / 14 / 13 / 13 (hint). */
+.arc-social { width: 100%; margin-top: 40px; padding-top: 32px; border-top: 1px solid rgba(10,17,40,0.12); display: flex; flex-direction: column; align-items: center; }
+.arc-social .arc-social-heading { margin: 0 0 8px; color: #0A1128; font-weight: 700; font-size: 18px !important; line-height: 1.3; }
+.arc-social .arc-social-body { margin: 0 0 18px; color: #333; font-size: 16px; line-height: 1.6; max-width: 440px; }
+.arc-social-icons { display: flex; gap: 14px; justify-content: center; margin-bottom: 18px; }
+.arc-social-link { width: 38px; height: 38px; border-radius: 50%; border: 1.25px solid #0A1128; color: #0A1128; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+.arc-social-link svg { width: 18px; height: 18px; }
+@media (hover: hover) { .arc-social-link:hover { background: #0A1128; color: #ffffff; transform: scale(1.06); } }
+.arc-social .arc-social-questions { margin: 0; color: #6B6B6B; font-size: 15px; line-height: 1.6; }
+.arc-social-questions a { color: #0A1128; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1024px) {
+  .arc-social { margin-top: 36px; padding-top: 30px; }
+  .arc-social .arc-social-heading { font-size: 17px !important; }
+}
+@media (max-width: 767px) {
+  .arc-social { margin-top: 32px; padding-top: 28px; }
+  .arc-social .arc-social-heading { font-size: 16px !important; }
+  .arc-social .arc-social-body { font-size: 15px; }
+  .arc-social-link { width: 36px; height: 36px; }
+  .arc-social-link svg { width: 17px; height: 17px; }
+  .arc-social .arc-social-questions { font-size: 14px; }
+}
+@media (max-width: 480px) {
+  .arc-social { margin-top: 28px; padding-top: 26px; }
+  .arc-social .arc-social-heading { font-size: 15px !important; }
+  .arc-social .arc-social-body { font-size: 14px; margin-bottom: 16px; }
+  .arc-social-icons { gap: 12px; margin-bottom: 16px; }
+  .arc-social-link { width: 34px; height: 34px; }
+  .arc-social-link svg { width: 16px; height: 16px; }
+  .arc-social .arc-social-questions { font-size: 13px; }
+}
+@media (max-width: 375px) {
+  .arc-social { margin-top: 24px; padding-top: 24px; }
+}
+/* Submitted screen: center the confirmation and "Stay connected" vertically in the space below the header.
+   Space = window height minus header (52), top spacer and bottom padding: 168 / 148 (≤900) / 140 (≤480) / 136 (≤375). */
+.arc-submitted { min-height: calc(100vh - 168px); min-height: calc(100dvh - 168px); }
+@media (max-width: 900px) { .arc-submitted { min-height: calc(100vh - 148px); min-height: calc(100dvh - 148px); } }
+@media (max-width: 480px) { .arc-submitted { min-height: calc(100vh - 140px); min-height: calc(100dvh - 140px); } }
+@media (max-width: 375px) { .arc-submitted { min-height: calc(100vh - 136px); min-height: calc(100dvh - 136px); } }

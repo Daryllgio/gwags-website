@@ -63,7 +63,7 @@ export interface InitiativePageData {
   applyDisabled?: boolean
   /** Navy apply button (same look as the research page button) */
   applyNavy?: boolean
-  /** When true, renders the "contact us at program@gwags.org" line near the
+  /** When true, renders the "contact us at programs@gwags.org" line near the
    * application/information area. */
   programContact?: boolean
   carousel: {
@@ -76,6 +76,7 @@ export interface InitiativePageData {
     body: string[]
     image: string
     imageAlt: string
+    caption: string
   }
 }
 
@@ -179,23 +180,25 @@ function ContentSection({ heading, body, richBody }: {
   )
 }
 
-/* Same heading-left / content-right grid as the content sections, with a
-   rounded portrait beside the text (above it on phones). */
+/* Two columns like the content sections. Row 1: heading (left). Row 2: photo
+   and names caption (left), text (right), so the text starts level with the
+   top of the photo. On phones it stacks: heading, photo, caption, text. */
 function NamesakeSection({ namesake }: { namesake: NonNullable<InitiativePageData['namesake']> }) {
   return (
     <section className="ip-section ip-section-white">
       <div className="ip-content-inner">
-        <div className="ip-grid">
-          <h2 className="ip-section-heading">{namesake.heading}</h2>
-          <div className="ip-namesake">
+        <div className="ip-namesake-grid">
+          <h2 className="ip-section-heading ip-namesake-heading">{namesake.heading}</h2>
+          <figure className="ip-namesake-figure">
             <div className="ip-namesake-photo">
-              <Image src={namesake.image} alt={namesake.imageAlt} fill sizes="240px" style={{ objectFit: 'cover', objectPosition: '50% 30%' }} />
+              <Image src={namesake.image} alt={namesake.imageAlt} fill sizes="(max-width: 767px) 100vw, 440px" style={{ objectFit: 'cover', objectPosition: '50% 40%' }} />
             </div>
-            <div className="ip-namesake-text">
-              {namesake.body.map((para, i) => (
-                <p key={i} className="ip-section-body">{para}</p>
-              ))}
-            </div>
+            <figcaption className="ip-namesake-caption">{namesake.caption}</figcaption>
+          </figure>
+          <div className="ip-namesake-text">
+            {namesake.body.map((para, i) => (
+              <p key={i} className="ip-section-body">{para}</p>
+            ))}
           </div>
         </div>
       </div>
@@ -256,7 +259,7 @@ function ProgramContactNote({ lang }: { lang: Lang }) {
       <div className="ip-content-inner">
         <p className="ip-section-body">
           {c.programContactBefore}
-          <a href="mailto:program@gwags.org" className="ip-program-contact-link">program@gwags.org</a>
+          <a href="mailto:programs@gwags.org" className="ip-program-contact-link">programs@gwags.org</a>
           {c.programContactAfter}
         </p>
       </div>
