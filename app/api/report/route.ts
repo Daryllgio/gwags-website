@@ -66,12 +66,11 @@ export async function POST(req: NextRequest) {
         text:
 `GWAGS DONATION SUPPORT — NEW PROBLEM REPORT
 
-Reference: ${referenceId}
 Submitted: ${timestamp}
 
 Problem description:
 ${description}`,
-        html: buildNotification('en', 'New problem report', referenceId, [
+        html: buildNotification('en', 'New problem report', [
           { rows: [['Problem description', description], ...(email ? [['Reported by', email] as [string, string]] : [])] },
         ]).html,
       })

@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       const L = t[lang].partnerPage
       const fr = lang === 'fr'
       const none = notifyWords(lang).notProvided
-      const { text, html } = buildNotification(lang, fr ? 'Demande de partenariat' : 'Partnership Inquiry', result.referenceId, [
+      const { text, html } = buildNotification(lang, fr ? 'Demande de partenariat' : 'Partnership Inquiry', [
         { heading: L.contactSectionHeading, rows: [
           [L.labels.contactFirstName, contactFirstName],
           [L.labels.contactLastName, contactLastName],

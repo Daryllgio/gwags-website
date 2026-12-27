@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress } from '@/lib/mail'
+import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail } from '@/lib/mail'
 import { getClientIp, isRateLimited } from '@/lib/rateLimit'
 import { cleanText, isValidEmail } from '@/lib/validate'
 import { uploadFormFile, deleteFormFile } from '@/lib/formUploads'
@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
 
       const attachments = await attachmentsFor(documents)
 
-      const { text, html } = buildNotification(lang, fr ? 'Candidature bénévole Gwags' : 'Gwags Volunteer Application', result.referenceId, [
+      const { text, html } = buildNotification(lang, fr ? 'Candidature bénévole Gwags' : 'Gwags Volunteer Application', [
         { heading: L.aboutSectionHeading, rows: [
           [L.labels.firstName, firstName],
           [L.labels.lastName, lastName],
@@ -219,17 +219,31 @@ export async function POST(req: NextRequest) {
       })
       if (adminError) console.error('Volunteer application notification email error')
 
-      // DISABLED — confirmation emails not yet polished
-      // const confirmation = CONFIRMATION_COPY[lang]
-      // const { error: confirmError } = await resend.emails.send({
-      //   from: getFromAddress(),
-      //   to: email,
-      //   replyTo: getFromEmail(),
-      //   subject: confirmation.subject,
-      //   html: renderBrandedEmail(`<p>${escapeHtml(confirmation.body)}</p>`),
-      //   text: confirmation.body,
-      // })
-      // if (confirmError) console.error('Volunteer application confirmation email error')
+      // Confirmation email to the applicant
+      try {
+        const cfSubject = fr
+          ? 'Candidature re\u00e7ue\u00a0: Programme de b\u00e9n\u00e9volat Gwags'
+          : 'Application received: Gwags Volunteer Program'
+        const cfBody = fr
+          ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(firstName)},</p>
+             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis votre candidature pour devenir b\u00e9n\u00e9vole chez Gwags. Votre dossier nous est bien parvenu.</p>
+             <p style="margin:0 0 16px;">Notre \u00e9quipe l\u2019examinera et vous contactera par e-mail concernant d\u2019\u00e9ventuelles opportunit\u00e9s correspondant \u00e0 votre profil et \u00e0 vos disponibilit\u00e9s.</p>
+             <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Cordialement,</p>
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+          : `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>
+             <p style="margin:0 0 16px;">Thank you for submitting your application to volunteer at Gwags. We have received your application.</p>
+             <p style="margin:0 0 16px;">Our team will review it and contact you by email regarding potential opportunities that align with your profile and availability.</p>
+             <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Sincerely,</p>
+             <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`
+        await resend.emails.send({
+          from: getFromAddress(), to: email, subject: cfSubject,
+          html: renderBrandedEmail(cfBody, fr ? 'fr' : 'en'),
+        })
+      } catch (cfErr) {
+        console.error('Volunteer confirmation email failed:', cfErr instanceof Error ? cfErr.message : 'unknown')
+      }
     } catch (emailErr) {
       console.error('Volunteer application: email step failed, submission already persisted:', emailErr instanceof Error ? emailErr.message : 'unknown')
     }

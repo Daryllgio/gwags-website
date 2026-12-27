@@ -12,8 +12,8 @@ export type Row = [label: string, value: string]
 export type Section = { heading?: string; rows: Row[] }
 
 const WORDS = {
-  en: { reference: 'Reference', submitted: 'Submitted', notProvided: 'Not provided', yes: 'Yes', no: 'No', attached: 'attached', storedAt: 'not attached; stored at' },
-  fr: { reference: 'Référence', submitted: 'Soumis le', notProvided: 'Non renseigné', yes: 'Oui', no: 'Non', attached: 'en pièce jointe', storedAt: 'non joint ; chemin de stockage' },
+  en: { submitted: 'Submitted', notProvided: 'Not provided', yes: 'Yes', no: 'No', attached: 'attached', storedAt: 'not attached; stored at' },
+  fr: { submitted: 'Soumis le', notProvided: 'Non renseigné', yes: 'Oui', no: 'Non', attached: 'en pièce jointe', storedAt: 'non joint ; chemin de stockage' },
 } as const
 
 export const notifyWords = (lang: Lang) => WORDS[lang]
@@ -57,46 +57,44 @@ function timestamp(lang: Lang): string {
 const NAVY = '#0A1128'
 const MUTED = '#6B6B6B'
 const RULE = 'rgba(10,17,40,0.12)'
+/* Set on each element because some mail apps don't pass the font down into
+   tables. */
+const FONT = "font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;"
 
 /* One field. The label sits above its value: a submission holds long answers
    (essays, addresses) and an inline "Label: value" wraps badly on a phone. */
 function rowHtml([k, v]: Row): string {
   const value = escapeHtml(v).replace(/\n/g, '<br>')
   return `<tr><td style="padding:0 0 14px;">
-      <div style="font-size:14px; font-weight:600; letter-spacing:0.04em; color:${MUTED}; margin:0 0 3px;">${escapeHtml(k)}</div>
-      <div style="font-size:15px; line-height:1.6; color:${NAVY};">${value}</div>
+      <div style="${FONT} font-size:14px; font-weight:600; letter-spacing:0.04em; color:${MUTED}; margin:0 0 3px;">${escapeHtml(k)}</div>
+      <div style="${FONT} font-size:15px; line-height:1.6; color:${NAVY};">${value}</div>
     </td></tr>`
 }
 
 function sectionHtml(s: Section, first: boolean): string {
   const head = s.heading
     ? `<tr><td style="padding:${first ? '4px' : '18px'} 0 14px; ${first ? '' : `border-top:1px solid ${RULE};`}">
-        <div style="font-size:14px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:${NAVY};">${escapeHtml(s.heading)}</div>
+        <div style="${FONT} font-size:14px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:${NAVY};">${escapeHtml(s.heading)}</div>
       </td></tr>`
     : ''
   return head + s.rows.map(rowHtml).join('')
 }
 
-export function buildNotification(lang: Lang, title: string, reference: string | null, sections: Section[]): { text: string; html: string } {
+export function buildNotification(lang: Lang, title: string, sections: Section[]): { text: string; html: string } {
   const w = WORDS[lang]
   const ts = timestamp(lang)
   const textSections = sections.map(s => {
     const rows = s.rows.map(([k, v]) => (v.includes('\n') ? `${k}:\n${v}` : `${k}: ${v}`)).join('\n')
     return s.heading ? `${s.heading.toUpperCase()}\n${rows}` : rows
   })
-  const refText = reference ? `${w.reference}: ${reference}\n\n` : ''
-  const refHtml = reference
-    ? `<p style="margin:0 0 20px; font-size:13px; color:${MUTED};">${escapeHtml(w.reference)}: ${escapeHtml(reference)}</p>`
-    : ''
   const body = `
-    <h1 style="margin:0 0 ${reference ? '6px' : '20px'}; font-size:20px; line-height:1.35; font-weight:600; color:${NAVY};">${escapeHtml(title)}</h1>
-    ${refHtml}
+    <h1 style="${FONT} margin:0 0 20px; font-size:18px; line-height:1.35; font-weight:600; color:${NAVY};">${escapeHtml(title)}</h1>
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;">
       ${sections.map((s, i) => sectionHtml(s, i === 0)).join('')}
     </table>
-    <p style="margin:18px 0 0; font-size:12px; color:${MUTED};">${escapeHtml(w.submitted)}: ${escapeHtml(ts)}</p>`
+    <p style="${FONT} margin:18px 0 0; font-size:14px; color:${MUTED};">${escapeHtml(w.submitted)}: ${escapeHtml(ts)}</p>`
   return {
-    text: `${title.toUpperCase()}\n\n${refText}${textSections.join('\n\n')}\n\n${w.submitted}: ${ts}`,
-    html: renderBrandedEmail(body),
+    text: `${title.toUpperCase()}\n\n${textSections.join('\n\n')}\n\n${w.submitted}: ${ts}`,
+    html: renderBrandedEmail(body, lang),
   }
 }

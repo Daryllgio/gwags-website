@@ -5477,7 +5477,7 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
 .arc-social .arc-social-heading { margin: 0 0 8px; color: #0A1128; font-weight: 700; font-size: 18px !important; line-height: 1.3; }
 .arc-social .arc-social-body { margin: 0 0 18px; color: #333; font-size: 16px; line-height: 1.6; max-width: 440px; }
 .arc-social-icons { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
-.arc-social .arc-social-questions { margin: 0; color: #6B6B6B; font-size: 15px; line-height: 1.6; }
+.arc-social .arc-social-questions { margin: 0; color: #333; font-size: 15px; line-height: 1.6; }
 .arc-social-questions a { color: #0A1128; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1024px) {
   .arc-social { margin-top: 36px; padding-top: 30px; }

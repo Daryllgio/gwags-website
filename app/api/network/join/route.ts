@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress } from '@/lib/mail'
+import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail } from '@/lib/mail'
 import { t } from '@/lib/translations'
 import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, fileLine, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
@@ -192,7 +192,7 @@ export async function POST(req: NextRequest) {
       const w = notifyWords(lang)
       const attachments = await attachmentsFor(documents)
 
-      const { text, html } = buildNotification(lang, fr ? "Demande d'adhésion au Réseau Gwags" : 'Network Affiliation Submission', result.referenceId, [
+      const { text, html } = buildNotification(lang, fr ? "Demande d'adhésion au Réseau Gwags" : 'Network Affiliation Submission', [
         { heading: L.orgSectionHeading, rows: [
           [L.labels.orgName, orgName],
           [L.labels.yearEstablished, yearEstablished],
@@ -240,17 +240,29 @@ export async function POST(req: NextRequest) {
       })
       if (adminError) console.error('Network affiliation notification email error')
 
-      // DISABLED — confirmation emails not yet polished
-      // const confirmation = CONFIRMATION_COPY[lang]
-      // const { error: confirmError } = await resend.emails.send({
-      //   from: getFromAddress(),
-      //   to: contactEmail,
-      //   replyTo: getFromEmail(),
-      //   subject: confirmation.subject,
-      //   html: renderBrandedEmail(`<p>${escapeHtml(confirmation.body)}</p>`),
-      //   text: confirmation.body,
-      // })
-      // if (confirmError) console.error('Network affiliation confirmation email error')
+      // Confirmation email to the applicant
+      try {
+        const cfSubject = fr
+          ? 'Demande d\u2019adh\u00e9sion re\u00e7ue\u00a0: R\u00e9seau Gwags'
+          : 'Request received: Gwags Network'
+        const cfBody = fr
+          ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(contactFirstName)},</p>
+             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une demande d\u2019adh\u00e9sion au R\u00e9seau Gwags pour ${escapeHtml(orgName)}. Notre \u00e9quipe examinera votre demande et vous contactera par e-mail d\u00e8s qu\u2019une d\u00e9cision aura \u00e9t\u00e9 prise.</p>
+             <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Cordialement,</p>
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+          : `<p style="margin:0 0 16px;">Dear ${escapeHtml(contactFirstName)},</p>
+             <p style="margin:0 0 16px;">Thank you for submitting a request for ${escapeHtml(orgName)} to join the Gwags Network. Our team will review your request and contact you by email once a decision has been made.</p>
+             <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Sincerely,</p>
+             <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`
+        await resend.emails.send({
+          from: getFromAddress(), to: contactEmail, subject: cfSubject,
+          html: renderBrandedEmail(cfBody, fr ? 'fr' : 'en'),
+        })
+      } catch (cfErr) {
+        console.error('Network affiliation confirmation email failed:', cfErr instanceof Error ? cfErr.message : 'unknown')
+      }
     } catch (emailErr) {
       console.error('Network affiliation: email step failed, submission already persisted:', emailErr instanceof Error ? emailErr.message : 'unknown')
     }

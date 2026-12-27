@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const lang = asLang(body.lang)
     const L = t[lang].contactPage
     const fr = lang === 'fr'
-    const { text, html } = buildNotification(lang, fr ? 'Nouveau message de contact' : 'New Contact Inquiry', null, [
+    const { text, html } = buildNotification(lang, fr ? 'Nouveau message de contact' : 'New Contact Inquiry', [
       { rows: [
         [L.labels.firstName, firstName],
         [L.labels.lastName, lastName],

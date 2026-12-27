@@ -10,7 +10,7 @@ import { createSubmission, findSubmissionByIdempotencyKey } from '@/lib/db/submi
 import { verifySessionToken, RESEARCH_SESSION_COOKIE } from '@/lib/researchSession'
 import { getRecommenderByDraft } from '@/lib/db/researchRecommenders'
 import { syncLetterToSubmission } from '@/lib/research/letter'
-import { notifyResearchTeam } from '@/lib/research/notify'
+import { notifyResearchTeam, confirmFellows } from '@/lib/research/notify'
 import {
   RESEARCH_STEPS, validateStep, isEligible,
   type ResearchAnswers, type EligibilityData, type ResearchStep,
@@ -141,6 +141,11 @@ export async function POST(req: NextRequest) {
       letterIncluded = true
     }
   }
+
+  // Confirmation email to the applicant
+  const a = answers as Record<string, Record<string, string>>
+  const appFirstName = (a.applicantInfo?.firstName || '').trim()
+  await confirmFellows(siteLang as 'en' | 'fr', draft.email, appFirstName, letterIncluded)
 
   return NextResponse.json({ ok: true, referenceId: result.referenceId, letterReceived: letterIncluded })
 }

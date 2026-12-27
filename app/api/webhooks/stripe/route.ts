@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { getResendClient, getFromEmail } from '@/lib/mail'
+import { buildNotification } from '@/lib/notificationEmail'
 import { claimEventOnce } from '@/lib/idempotency'
 import { getDonationsEmail } from '@/lib/emailRouting'
 import { getStripe } from '@/lib/stripe'
@@ -36,7 +37,6 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;')
 }
 
-const formatDate = () => new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 
 /* Currency-aware money formatter (invoice amounts carry their own currency). */
 const formatMoney = (cents: number, currency: string) =>
@@ -58,8 +58,8 @@ function monthlyPaymentEmail(
       html: `
         <p>Cher/Chère ${escapeHtml(o.name)},</p>
         <p>${o.isInitial
-          ? `Merci de devenir donateur mensuel de Gwags Global Impact Institution avec un don de <strong>${o.amount} par mois</strong>. Votre premier don mensuel a bien été reçu.`
-          : `Merci pour votre soutien mensuel continu à Gwags Global Impact Institution. Nous venons de recevoir votre don mensuel de <strong>${o.amount}</strong>.`}</p>
+          ? `Merci de devenir donateur mensuel de Gwags Institution d’Impact Global avec un don de <strong>${o.amount} par mois</strong>. Votre premier don mensuel a bien été reçu.`
+          : `Merci pour votre soutien mensuel continu à Gwags Institution d’Impact Global. Nous venons de recevoir votre don mensuel de <strong>${o.amount}</strong>.`}</p>
         <p>Votre générosité nous permet de planifier sur le long terme et de soutenir durablement nos programmes.</p>
         ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Gérer votre don mensuel</a></p>` : ''}
         <p>Pour toute question, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
@@ -91,7 +91,7 @@ function oneTimeThankYouEmail(lang: 'en' | 'fr', o: { name: string; amount: stri
       subject: 'Merci pour votre don à Gwags',
       html: `
         <p>Cher/Chère ${escapeHtml(o.name)},</p>
-        <p>Merci pour votre généreux don de <strong>${o.amount}</strong> à Gwags Global Impact Institution.</p>
+        <p>Merci pour votre généreux don de <strong>${o.amount}</strong> à Gwags Institution d’Impact Global.</p>
         <p>Votre don ponctuel soutient directement les programmes et partenariats qui constituent notre mission — en construisant l'infrastructure qui aide les organisations à créer un impact durable.</p>
         <p>Pour toute question concernant votre don, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
         <p>Avec gratitude,<br>L'équipe Gwags</p>
@@ -119,7 +119,7 @@ function paymentFailedEmail(lang: 'en' | 'fr', o: { name: string; portalUrl: str
       subject: "Action requise : votre don mensuel à Gwags n'a pas pu être traité",
       html: `
         <p>Cher/Chère ${escapeHtml(o.name)},</p>
-        <p>Nous souhaitions vous informer que votre dernier don mensuel à Gwags Global Impact Institution n'a pas pu être traité.</p>
+        <p>Nous souhaitions vous informer que votre dernier don mensuel à Gwags Institution d’Impact Global n'a pas pu être traité.</p>
         <p>Cela arrive parfois pour des raisons simples, comme une carte expirée ou des coordonnées de facturation à mettre à jour. Votre don récurrent est toujours actif, et nous apprécierions votre aide pour le remettre en ordre.</p>
         ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Mettre à jour vos informations de paiement</a></p>` : ''}
         <p>Pour toute question, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
@@ -142,18 +142,16 @@ function paymentFailedEmail(lang: 'en' | 'fr', o: { name: string; portalUrl: str
 
 /* Simple, readable HTML shell matching the site's navy/gold palette —
    not a marketing template, just a clean wrapper around the message body. */
-function emailShell(bodyHtml: string): string {
+function emailShell(bodyHtml: string, lang: 'en' | 'fr'): string {
   return `
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: ${NAVY};">
   <div style="margin-bottom: 24px;">
     <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: ${GOLD}; letter-spacing: 0.05em;">Gwags</span>
-    <div style="font-size: 11px; letter-spacing: 0.15em; color: ${GOLD}; text-transform: uppercase; margin-top: 2px;">Global Impact Institution</div>
+    <div style="font-size: 11px; letter-spacing: 0.15em; color: ${GOLD}; text-transform: uppercase; margin-top: 2px;">${lang === 'fr' ? 'Institution d’Impact Global' : 'Global Impact Institution'}</div>
   </div>
   <div style="font-size: 15px; line-height: 1.7;">
     ${bodyHtml}
   </div>
-  <hr style="border: none; border-top: 1px solid rgba(10,17,40,0.12); margin: 32px 0 16px;" />
-  <p style="font-size: 12px; color: #6B6B6B; margin: 0;">Gwags Global Impact Institution</p>
 </div>
   `.trim()
 }
@@ -164,13 +162,15 @@ function emailShell(bodyHtml: string): string {
    donations inbox still go out. Set to true to turn donor emails back on. */
 const DONOR_EMAILS_ENABLED = false
 
-async function sendMail(to: string, subject: string, bodyHtml: string, fromName: string) {
+const donorFromName = (lang: 'en' | 'fr') => (lang === 'fr' ? 'Gwags Institution d’Impact Global' : 'Gwags Global Impact Institution')
+
+async function sendMail(to: string, subject: string, bodyHtml: string, fromName: string, lang?: 'en' | 'fr') {
   const resend = getResendClient()
   const { error } = await resend.emails.send({
     from: `"${fromName}" <${getFromEmail()}>`,
     to,
     subject,
-    html: emailShell(bodyHtml),
+    html: lang ? emailShell(bodyHtml, lang) : bodyHtml,
   })
   if (error) throw new Error(error.message)
 }
@@ -228,7 +228,7 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = oneTimeThankYouEmail(cust.lang, { name, amount })
-    await sendMail(email, subject, html, 'Gwags Global Impact Institution')
+    await sendMail(email, subject, html, donorFromName(cust.lang), cust.lang)
       .catch(err => console.error('webhook: failed to send donor thank-you email:', err))
   }
 
@@ -237,13 +237,7 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
     await sendMail(
       internalEmail,
       `New one-time donation received — ${amount}`,
-      `
-        <p><strong>One-time donation</strong></p>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email || 'Not provided')}</p>
-        <p><strong>Amount:</strong> ${amount}</p>
-        <p><strong>Date:</strong> ${formatDate()}</p>
-      `,
+      buildNotification('en', 'One-time donation', [{ rows: [['Name', name], ['Email', email || 'Not provided'], ['Amount', amount]] }]).html,
       'Gwags Website',
     ).catch(err => console.error('webhook: failed to send internal notification email:', err))
   }
@@ -270,12 +264,11 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const email = invoice.customer_email || cust.email
   const name = invoice.customer_name || cust.name
   const amount = formatMoney(invoice.amount_paid, invoice.currency)
-  const reference = invoice.number || invoice.id // internal notification only
   const portalUrl = DONOR_EMAILS_ENABLED && customerId ? await getPortalUrl(customerId) : null
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = monthlyPaymentEmail(lang, { amount, isInitial, portalUrl, name })
-    await sendMail(email, subject, html, 'Gwags Global Impact Institution')
+    await sendMail(email, subject, html, donorFromName(lang), lang)
       .catch(err => console.error('webhook: failed to send monthly payment confirmation email:', err))
   }
 
@@ -288,14 +281,7 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
       await sendMail(
         internalEmail,
         `New monthly donation started — ${amount} / month`,
-        `
-          <p><strong>New monthly donation</strong></p>
-          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-          <p><strong>Email:</strong> ${escapeHtml(email || 'Not provided')}</p>
-          <p><strong>Monthly amount:</strong> ${amount}</p>
-          <p><strong>Reference:</strong> ${escapeHtml(reference)}</p>
-          <p><strong>Date:</strong> ${formatDate()}</p>
-        `,
+        buildNotification('en', 'New monthly donation', [{ rows: [['Name', name], ['Email', email || 'Not provided'], ['Monthly amount', amount]] }]).html,
         'Gwags Website',
       ).catch(err => console.error('webhook: failed to send internal notification email:', err))
     }
@@ -314,13 +300,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     await sendMail(
       internalEmail,
       `Monthly subscription canceled — ${amount} / month`,
-      `
-        <p><strong>Monthly subscription canceled</strong></p>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email || 'Not provided')}</p>
-        <p><strong>Monthly amount:</strong> ${amount}</p>
-        <p><strong>Date:</strong> ${formatDate()}</p>
-      `,
+      buildNotification('en', 'Monthly subscription canceled', [{ rows: [['Name', name], ['Email', email || 'Not provided'], ['Monthly amount', amount]] }]).html,
       'Gwags Website',
     ).catch(err => console.error('webhook: failed to send internal notification email:', err))
   }
@@ -346,7 +326,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = paymentFailedEmail(cust.lang, { name, portalUrl })
-    await sendMail(email, subject, html, 'Gwags Global Impact Institution')
+    await sendMail(email, subject, html, donorFromName(cust.lang), cust.lang)
       .catch(err => console.error('webhook: failed to send payment-failed email:', err))
   }
 
@@ -355,14 +335,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
     await sendMail(
       internalEmail,
       `Monthly donation payment failed — ${amount}`,
-      `
-        <p><strong>Payment failed</strong></p>
-        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>Email:</strong> ${escapeHtml(email || 'Not provided')}</p>
-        <p><strong>Amount:</strong> ${amount}</p>
-        <p><strong>Failure reason:</strong> ${escapeHtml(failureReason)}</p>
-        <p><strong>Date:</strong> ${formatDate()}</p>
-      `,
+      buildNotification('en', 'Payment failed', [{ rows: [['Name', name], ['Email', email || 'Not provided'], ['Amount', amount], ['Failure reason', failureReason]] }]).html,
       'Gwags Website',
     ).catch(err => console.error('webhook: failed to send internal notification email:', err))
   }

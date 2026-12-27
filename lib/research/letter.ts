@@ -53,10 +53,14 @@ export async function syncLetterToSubmission(draftId: string): Promise<void> {
         to: draft.email,
         subject: fr ? 'Votre lettre de recommandation a été reçue' : 'Your recommendation letter has been received',
         html: renderBrandedEmail(fr
-          ? `<p style="margin:0 0 16px;">Bonjour ${escapeHtml(info.firstName ?? '')},</p>
-             <p style="margin:0;">${escapeHtml(recName)} a téléversé sa lettre de recommandation pour votre candidature au programme Foretia Fellows. Votre candidature est maintenant complète.</p>`
-          : `<p style="margin:0 0 16px;">Hello ${escapeHtml(info.firstName ?? '')},</p>
-             <p style="margin:0;">${escapeHtml(recName)} has uploaded their recommendation letter for your Foretia Fellows Program application. Your application is now complete.</p>`),
+          ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(info.firstName ?? '')},</p>
+             <p style="margin:0 0 16px;">${escapeHtml(recName)} a soumis sa lettre de recommandation pour votre candidature au programme Foretia Fellows. Votre dossier est désormais complet.</p>
+             <p style="margin:0 0 4px;">Cordialement,</p>
+             <p style="margin:0;"><strong>Département des programmes</strong><br>Gwags Institution d’Impact Global</p>`
+          : `<p style="margin:0 0 16px;">Dear ${escapeHtml(info.firstName ?? '')},</p>
+             <p style="margin:0 0 16px;">${escapeHtml(recName)} has uploaded their recommendation letter for your Foretia Fellows Program application. Your application is now complete.</p>
+             <p style="margin:0 0 4px;">Sincerely,</p>
+             <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`, fr ? 'fr' : 'en'),
       })
     } catch (err) {
       console.error('research letter applicant notify failed:', err instanceof Error ? err.message : 'unknown')

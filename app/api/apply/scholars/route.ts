@@ -140,7 +140,6 @@ export async function POST(req: NextRequest) {
         subject: `Scholars Program Application — ${firstName} ${lastName}`,
         text: `GWAGS SCHOLARS PROGRAM APPLICATION
 
-Reference: ${result.referenceId}
 Name: ${firstName} ${lastName}
 Phone: ${phone}
 Email: ${email}
@@ -162,7 +161,6 @@ Academic transcript:
 Submitted: ${timestamp}`,
         html: `
 <h2>Gwags Scholars Program Application</h2>
-<p><strong>Reference:</strong> ${escapeHtml(result.referenceId)}</p>
 <p><strong>Name:</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
 <p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
 <p><strong>Email:</strong> ${escapeHtml(email)}</p>

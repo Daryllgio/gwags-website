@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress } from '@/lib/mail'
+import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail } from '@/lib/mail'
 import { t } from '@/lib/translations'
 import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, fileLine, dateLabel, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
@@ -222,7 +222,7 @@ export async function POST(req: NextRequest) {
       const attachments = await attachmentsFor(documents)
       const isAttached = (name: string) => attachments.some(a => a.filename === name)
 
-      const { text, html } = buildNotification(lang, fr ? 'Candidature au Fonds Mbal Lekeaka' : 'Mbal Lekeaka Fund Application', result.referenceId, [
+      const { text, html } = buildNotification(lang, fr ? 'Candidature au Fonds Mbal Lekeaka' : 'Mbal Lekeaka Fund Application', [
         { heading: L.orgSectionHeading, rows: [
           [L.labels.orgName, orgName],
           [L.labels.yearEstablished, yearEstablished],
@@ -281,17 +281,31 @@ export async function POST(req: NextRequest) {
       })
       if (adminError) console.error('Mbal Lekeaka application notification email error')
 
-      // DISABLED — confirmation emails not yet polished
-      // const confirmation = CONFIRMATION_COPY[lang]
-      // const { error: confirmError } = await resend.emails.send({
-      //   from: getFromAddress(),
-      //   to: contactEmail,
-      //   replyTo: getFromEmail(),
-      //   subject: confirmation.subject,
-      //   html: renderBrandedEmail(`<p>${escapeHtml(confirmation.body)}</p>`),
-      //   text: confirmation.body,
-      // })
-      // if (confirmError) console.error('Mbal Lekeaka application confirmation email error')
+      // Confirmation email to the applicant
+      try {
+        const cfSubject = fr
+          ? 'Proposition re\u00e7ue\u00a0: Fonds Mbal Lekeaka'
+          : 'Proposal received: Mbal Lekeaka Fund'
+        const cfBody = fr
+          ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(contactFirstName)},</p>
+             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une proposition au Fonds Mbal Lekeaka au nom de ${escapeHtml(orgName)}. Votre dossier nous est bien parvenu.</p>
+             <p style="margin:0 0 16px;">Notre \u00e9quipe examinera votre proposition au regard des crit\u00e8res de s\u00e9lection du fonds et vous contactera par e-mail pour les prochaines \u00e9tapes.</p>
+             <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Cordialement,</p>
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+          : `<p style="margin:0 0 16px;">Dear ${escapeHtml(contactFirstName)},</p>
+             <p style="margin:0 0 16px;">Thank you for submitting a proposal to the Mbal Lekeaka Fund on behalf of ${escapeHtml(orgName)}. We have received your submission.</p>
+             <p style="margin:0 0 16px;">Our team will review your proposal against the fund\u2019s selection criteria and contact you by email regarding the next steps.</p>
+             <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+             <p style="margin:0 0 4px;">Sincerely,</p>
+             <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`
+        await resend.emails.send({
+          from: getFromAddress(), to: contactEmail, subject: cfSubject,
+          html: renderBrandedEmail(cfBody, fr ? 'fr' : 'en'),
+        })
+      } catch (cfErr) {
+        console.error('Mbal Lekeaka confirmation email failed:', cfErr instanceof Error ? cfErr.message : 'unknown')
+      }
     } catch (emailErr) {
       console.error('Mbal Lekeaka application: email step failed, submission already persisted:', emailErr instanceof Error ? emailErr.message : 'unknown')
     }

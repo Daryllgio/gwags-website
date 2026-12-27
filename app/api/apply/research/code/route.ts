@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       from: getFromAddress(),
       to: email,
       subject,
-      html: renderBrandedEmail(bodyHtml),
+      html: renderBrandedEmail(bodyHtml, lang === 'fr' ? 'fr' : 'en'),
     })
   } catch (err) {
     console.error('research code email failed:', err instanceof Error ? err.message : 'unknown')

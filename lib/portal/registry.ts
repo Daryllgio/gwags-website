@@ -2,7 +2,7 @@ import 'server-only'
 import { eq } from 'drizzle-orm'
 import { networkAffiliationApplications, portalDrafts, scholarsApplications } from '@/lib/db/schema'
 import { createSubmission, type DocumentInput } from '@/lib/db/submissions'
-import { getResendClient, getFromAddress } from '@/lib/mail'
+import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail } from '@/lib/mail'
 import { getProgramsEmail } from '@/lib/emailRouting'
 import { isScholarsApplicationOpen } from '@/lib/featureFlags'
 import { getDialCode } from '@/lib/locations'
@@ -26,7 +26,7 @@ const withOther = (list: string[] = [], other?: string) => list.map(x => (x === 
 async function notify(subject: string, heading: string, replyTo: string, rows: [string, string][], files: StoredFile[] = []) {
   // The submission is already stored; an email failure must never undo it.
   try {
-    const { text, html } = buildNotification('en', heading, null, [{ rows }])
+    const { text, html } = buildNotification('en', heading, [{ rows }])
     const { error } = await getResendClient().emails.send({
       from: getFromAddress(), to: getProgramsEmail(), replyTo, subject,
       // Uploaded files travel with the email so reviewers don't need Vercel access.
@@ -42,7 +42,7 @@ async function notify(subject: string, heading: string, replyTo: string, rows: [
 /* Scholars notification, written in the language the application was filled
    in, with the portal's own step names and field labels in the portal's order
    (the same rows the applicant saw on the review page). */
-async function notifyScholars(lang: Lang, referenceId: string, email: string, a: ScholarsAnswers, transcript: StoredFile) {
+async function notifyScholars(lang: Lang, email: string, a: ScholarsAnswers, transcript: StoredFile) {
   const fr = lang === 'fr'
   const s = t[lang].scholarsPortal
   const f = t[lang].scholarsApplicationPage
@@ -55,7 +55,7 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
   }
   try {
     const attachments = await attachmentsFor([transcript])
-    const { text, html } = buildNotification(lang, fr ? 'Candidature au programme Gwags Scholars' : 'Gwags Scholars Program Application', referenceId, [
+    const { text, html } = buildNotification(lang, fr ? 'Candidature au programme Gwags Scholars' : 'Gwags Scholars Program Application', [
       { heading: s.steps.eligibility, rows: [
         [fr ? 'Conditions' : 'Conditions', fr ? 'Toutes les conditions confirmées' : 'All conditions confirmed'],
         [f.labels.referral, optList(el.referrals ?? [], lang, SCHOLARS_REFERRAL_LABELS_FR, el.referralOther)],
@@ -93,6 +93,36 @@ async function notifyScholars(lang: Lang, referenceId: string, email: string, a:
   }
 }
 
+/* Applicant confirmation email: sent after the team notification succeeds.
+   Failure is logged but never undoes the submission. */
+async function confirmScholars(lang: Lang, email: string, firstName: string) {
+  const fr = lang === 'fr'
+  const subject = fr
+    ? 'Candidature reçue : Programme Gwags Scholars 2027'
+    : 'Application received: 2027 Gwags Scholars Program'
+  const body = fr
+    ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(firstName)},</p>
+       <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis votre candidature au programme Gwags Scholars 2027. Votre dossier nous est bien parvenu.</p>
+       <p style="margin:0 0 16px;">Apr\u00e8s la date limite du 31 mars 2027, notre comit\u00e9 de s\u00e9lection examinera l\u2019ensemble des candidatures. Nous vous communiquerons notre d\u00e9cision en mai 2027 \u00e0 l\u2019adresse e-mail que vous avez indiqu\u00e9e.</p>
+       <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Cordialement,</p>
+       <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+    : `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>
+       <p style="margin:0 0 16px;">Thank you for applying to the 2027 Gwags Scholars Program. We have received your application.</p>
+       <p style="margin:0 0 16px;">Following the March 31, 2027 deadline, our selection committee will carefully review all submissions. You can expect to hear from us with a decision in May 2027 at the email address you provided.</p>
+       <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Sincerely,</p>
+       <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`
+  try {
+    await getResendClient().emails.send({
+      from: getFromAddress(), to: email, subject,
+      html: renderBrandedEmail(body, lang),
+    })
+  } catch (err) {
+    console.error('Scholars confirmation email failed:', err instanceof Error ? err.message : 'unknown')
+  }
+}
+
 /** Turns a complete draft into the permanent submission (same tables as the
  * original one-page forms) and marks the draft submitted. Returns null if a
  * concurrent request with the same idempotency key won the race. */
@@ -121,7 +151,8 @@ export async function persistPortalSubmission(program: PortalProgram, draft: Por
         await tx.update(portalDrafts).set({ status: 'submitted', submissionId, updatedAt: new Date() }).where(eq(portalDrafts.id, draft.id))
       },
     })
-    if (result) await notifyScholars(lang, result.referenceId, email, a, transcript)
+    if (result) await notifyScholars(lang, email, a, transcript)
+    if (result) await confirmScholars(lang, email, firstName)
   } else {
     const a = draft.answers as NetworkAnswers
     const o = a.organization ?? {}, c = a.contact ?? {}, b = a.about ?? {}
@@ -150,7 +181,7 @@ export async function persistPortalSubmission(program: PortalProgram, draft: Por
       },
     })
     if (result) await notify(`Network Affiliation Submission — ${o.orgName}`, 'Network Affiliation Submission', email, [
-      ['Reference', result.referenceId], ['Organization', o.orgName!], ['Year established', o.yearEstablished!],
+      ['Organization', o.orgName!], ['Year established', o.yearEstablished!],
       ['Country', o.country!], ['Region/State', o.region!], ['City', o.city!], ['Sector(s)', withOther(sectors, o.sectorOther)],
       ['Holds legal status', o.legalStatus === 'yes' ? 'Yes' : 'No'], ['Organization email', o.orgEmail || 'Not provided'],
       ['Organization phone', orgPhone || 'Not provided'], ['Website', o.website || 'Not provided'],

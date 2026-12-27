@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
        <p style="margin:0; font-size:13px; color:#6B6B6B;">This access is reserved for you and should not be shared. Letters sent by email are not accepted.</p>`
 
   try {
-    await getResendClient().emails.send({ from: getFromAddress(), to: email, subject, html: renderBrandedEmail(bodyHtml) })
+    await getResendClient().emails.send({ from: getFromAddress(), to: email, subject, html: renderBrandedEmail(bodyHtml, lang === 'fr' ? 'fr' : 'en') })
   } catch (err) {
     console.error('recommender invite email failed:', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Could not email the recommender. Please try again.' }, { status: 500 })

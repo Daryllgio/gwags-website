@@ -46,7 +46,7 @@ export async function POST(req: NextRequest, { params }: { params: { program: st
   try {
     await getResendClient().emails.send({
       from: getFromAddress(), to: email, subject,
-      html: renderBrandedEmail(`<p style="margin:0 0 16px;">${escapeHtml(intro)}</p><p style="font-size:30px; font-weight:700; letter-spacing:0.18em; margin:0 0 20px; color:#0A1128;">${code}</p><p style="margin:0; font-size:13px; color:#6B6B6B;">${escapeHtml(note)}</p>`),
+      html: renderBrandedEmail(`<p style="margin:0 0 16px;">${escapeHtml(intro)}</p><p style="font-size:30px; font-weight:700; letter-spacing:0.18em; margin:0 0 20px; color:#0A1128;">${code}</p><p style="margin:0; font-size:13px; color:#6B6B6B;">${escapeHtml(note)}</p>`, lang === 'fr' ? 'fr' : 'en'),
     })
   } catch (err) {
     console.error(`${program} portal code email failed:`, err instanceof Error ? err.message : 'unknown')
