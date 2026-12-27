@@ -2220,7 +2220,7 @@ export const t = {
       viewApplication: 'Voir votre candidature',
       yourApplication: 'Votre candidature',
       backToConfirmation: 'Retour',
-      faq: 'FAQ',
+      faq: 'Questions fréquentes',
       step: '\u00c9tape',
       of: 'sur',
       edit: 'Modifier',
@@ -3203,7 +3203,7 @@ export const t = {
     },
     researchFAQPage: {
       programLabel: 'Programme Foretia Fellows',
-      heading: 'FAQ 2027 du programme Foretia Fellows',
+      heading: 'Questions fréquentes : programme Foretia Fellows 2027',
       backLabel: 'Retour :',
       backLink: 'Programme Foretia Fellows',
       tocHeading: 'Questions fréquentes',
@@ -3263,7 +3263,7 @@ export const t = {
     },
     scholarsFAQPage: {
       programLabel: "Programme Gwags Scholars",
-      heading: "FAQ 2027 du programme Gwags Scholars",
+      heading: "Questions fréquentes : programme Gwags Scholars 2027",
       backLabel: "Retour :",
       backLink: "Programme Gwags Scholars",
       tocHeading: "Questions fréquentes",
