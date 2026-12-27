@@ -1450,13 +1450,13 @@ export const t = {
           items: [
             { q: "How are Scholars selected?", a: "Applications are evaluated based on academic merit, as reflected in your transcript, and on the quality and substance of your written response." },
             { q: "How many Scholars will be selected?", a: "**10 Scholars** will be selected for the 2027 cohort." },
-            { q: "When will I know the outcome?", a: "**10 Scholars** will be selected for the 2027 cohort. You will be notified of the outcome in **May 2027** at the email address you provided in your application." },
+            { q: "When will I know the outcome?", a: "You will be notified of the outcome in **May 2027** at the email address you provided in your application." },
           ],
         },
         {
           title: "Program Benefits",
           items: [
-            { q: "What do Scholars receive?", a: "Each Scholar receives a scholarship of 150,000 FCFA to support tuition and educational expenses, an eight-week, full-time internship placement with a partner organization, and a stipend for the duration of the internship placement." },
+            { q: "What do Scholars receive?", a: "Each Scholar receives a scholarship of **150,000 FCFA** to support tuition and educational expenses, an eight-week, full-time internship placement with a partner organization, and a stipend for the duration of the internship placement." },
             { q: "How is the stipend determined?", a: "The stipend supports Scholars during their internship placement. The amount is determined according to each Scholar's internship location and individual circumstances, and is communicated upon selection." },
           ],
         },
@@ -3295,13 +3295,13 @@ export const t = {
           items: [
             { q: "Comment les boursiers(ères) sont-ils sélectionnés ?", a: "Les candidatures sont évaluées sur la base du mérite académique, apprécié à partir de votre relevé de notes, ainsi que de la qualité et de la substance de votre réponse écrite." },
             { q: "Combien de boursiers(ères) seront sélectionné(e)s ?", a: "**10 boursiers(ères)** seront sélectionné(e)s pour la cohorte 2027." },
-            { q: "Quand connaîtrai-je le résultat ?", a: "**10 boursiers(ères)** seront sélectionné(e)s pour la cohorte 2027. Vous serez informé(e) du résultat en **mai 2027** à l’adresse e-mail que vous avez indiquée dans votre candidature." },
+            { q: "Quand connaîtrai-je le résultat ?", a: "Vous serez informé(e) du résultat en **mai 2027** à l’adresse e-mail que vous avez indiquée dans votre candidature." },
           ],
         },
         {
           title: "Avantages du programme",
           items: [
-            { q: "Que reçoivent les boursiers(ères) ?", a: "Chaque boursier(ère) reçoit une bourse de 150 000 FCFA destinée à soutenir les frais de scolarité et les dépenses éducatives, un stage de huit semaines à temps plein au sein d’une organisation partenaire et une allocation pour toute la durée du stage." },
+            { q: "Que reçoivent les boursiers(ères) ?", a: "Chaque boursier(ère) reçoit une bourse de **150 000 FCFA** destinée à soutenir les frais de scolarité et les dépenses éducatives, un stage de huit semaines à temps plein au sein d’une organisation partenaire et une allocation pour toute la durée du stage." },
             { q: "Comment l’allocation est-elle déterminée ?", a: "L’allocation soutient les boursiers(ères) pendant leur stage. Son montant est fixé en fonction du lieu de stage et de la situation personnelle de chacun(e), et communiqué au moment de la sélection." },
           ],
         },
