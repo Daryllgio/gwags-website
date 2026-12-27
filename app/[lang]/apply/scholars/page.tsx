@@ -40,7 +40,7 @@ export default function ScholarsApplicationPage() {
 
   return (
     <PortalFrame P={P} lang={lang} toggleLang={toggleLang} copy={pc} programName={s.program} stepLabels={stepLabels} gateStepLabel
-      resources={[{ label: pc.programPage, href: '/initiatives/scholars' }]}
+      resources={[{ label: pc.programPage, href: '/initiatives/scholars' }, { label: pc.faq, href: '/initiatives/scholars/faq' }]}
       attention={!transcriptName && (P.draft?.currentStep ?? 0) > 2 ? [2] : []}>
 
       {active === 0 && (<>

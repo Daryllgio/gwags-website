@@ -140,6 +140,17 @@ export default function ScholarsPageClient({ applicationOpen }: { applicationOpe
             </div>
 
             <div className="rp-sidebar-block">
+              <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.resourcesHeading}</h4>
+              <ul className="rp-sidebar-list ip-section-body">
+                <li>
+                  <Link href="/initiatives/scholars/faq" style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>
+                    {p.sidebar.faqLink}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="rp-sidebar-block">
               <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.contactHeading}</h4>
               <p className="ip-section-body" style={{ margin: 0, color: '#1a1a1a' }}>
                 {p.sidebar.contactPrefix}
