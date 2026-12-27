@@ -3249,7 +3249,7 @@ export const t = {
         countryLabel: 'Pays',
         yearLabel: "Année d’affiliation",
         initiativesLabel: 'Initiatives actives',
-        connectHeading: 'Liens',
+        connectHeading: 'Suivre',
         websiteLabel: 'Visiter le site',
         placeholder: '[Espace réservé]',
         notFound: 'Organisation introuvable.',

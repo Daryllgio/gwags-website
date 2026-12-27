@@ -4339,7 +4339,7 @@ input:-webkit-autofill:active {
 
 /* Detail — Connect */
 .nw-connect-col { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-.nw-connect-row { display: flex; gap: 14px; align-items: center; }
+.nw-connect-row { display: flex; gap: 12px; align-items: center; }
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .nw-grid { grid-template-columns: repeat(2, 1fr); gap: 44px 28px; }

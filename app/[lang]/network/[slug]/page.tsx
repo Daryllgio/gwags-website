@@ -20,16 +20,6 @@ function OrgIcon() {
   )
 }
 
-function InstagramIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
 export default function OrgDetailPage({ params }: { params: { slug: string } }) {
   const [lang, toggleLang] = useLang()
   const n = t[lang].network
@@ -55,7 +45,6 @@ export default function OrgDetailPage({ params }: { params: { slug: string } }) 
     { label: dt.sectorLabel, value: localized(org.sector, lang) },
     { label: dt.countryLabel, value: localized(org.country, lang) },
     { label: dt.yearLabel, value: org.year },
-    { label: dt.initiativesLabel, value: org.activeInitiatives },
   ]
 
   return (
@@ -84,7 +73,6 @@ export default function OrgDetailPage({ params }: { params: { slug: string } }) 
           <div className="ip-grid">
             <h2 className="ip-section-heading">{dt.aboutHeading}</h2>
             <div>
-              <p className="ip-section-body" style={{ marginBottom: '20px' }}>{localized(org.description, lang)}</p>
               {org.bio[lang].map((para, i) => (
                 <p key={i} className="ip-section-body" style={i < org.bio[lang].length - 1 ? { marginBottom: '20px' } : undefined}>{para}</p>
               ))}
@@ -112,7 +100,7 @@ export default function OrgDetailPage({ params }: { params: { slug: string } }) 
         </div>
       </section>
 
-      {(org.website || org.instagram || org.linkedin) && (
+      {(org.website || org.instagram || org.linkedin || org.facebook) && (
         <>
           <div className="ip-divider" />
 
@@ -129,13 +117,24 @@ export default function OrgDetailPage({ params }: { params: { slug: string } }) 
                   )}
                   <div className="nw-connect-row">
                     {org.instagram && (
-                      <a href={org.instagram} target="_blank" rel="noopener noreferrer" className="pp-connect" aria-label="Instagram">
-                        <div className="pp-connect-circle"><InstagramIcon /></div>
+                      <a href={org.instagram} target="_blank" rel="noopener noreferrer" className="gi-social-link" aria-label="Instagram">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
+                        </svg>
+                      </a>
+                    )}
+                    {org.facebook && (
+                      <a href={org.facebook} target="_blank" rel="noopener noreferrer" className="gi-social-link" aria-label="Facebook">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                        </svg>
                       </a>
                     )}
                     {org.linkedin && (
-                      <a href={org.linkedin} target="_blank" rel="noopener noreferrer" className="pp-connect" aria-label="LinkedIn">
-                        <div className="pp-connect-circle"><span className="pp-connect-in">in</span></div>
+                      <a href={org.linkedin} target="_blank" rel="noopener noreferrer" className="gi-social-link" aria-label="LinkedIn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" />
+                        </svg>
                       </a>
                     )}
                   </div>
