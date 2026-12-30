@@ -22,6 +22,12 @@ export function getFromEmail(): string {
   return match ? match[1] : getFromAddress().trim()
 }
 
+/** French elision: "de" → "d’" before a vowel or accented vowel.
+ *  Used in confirmation emails for "de {Name}" / "au nom de {Org}". */
+export function frDe(name: string): string {
+  return /^[aeiouyàâéèêëïîôùûüÿæœ]/i.test(name) ? "d\u2019" + name : "de " + name
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -47,9 +53,9 @@ const GOLD = '#D4AF37'
    webhook (which keeps its own local copy — intentionally left untouched by
    this addition so existing donation email output/behavior is unaffected). */
 export function renderBrandedEmail(bodyHtml: string, lang: 'en' | 'fr' = 'en'): string {
-  const tagline = lang === 'fr' ? 'Institution d’Impact Global' : 'Global Impact Institution'
+  const tagline = 'Global Impact Institution'
   return `
-<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: ${NAVY};">
+<div lang="${lang}" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: ${NAVY};">
   <div style="margin-bottom: 24px;">
     <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: ${GOLD}; letter-spacing: 0.05em;">Gwags</span>
     <div style="font-size: 11px; letter-spacing: 0.15em; color: ${GOLD}; text-transform: uppercase; margin-top: 2px;">${tagline}</div>

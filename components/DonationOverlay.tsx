@@ -164,6 +164,7 @@ interface OverlayProps {
   /** Open directly on the "manage your monthly donation" email-entry screen
       (used by the invalid-link page's "Request a New Link" button). */
   initialManage?: boolean
+  initialFrequency?: 'once' | 'monthly'
 }
 
 function StepHeader({ title, onBack, backLabel = 'Back' }: { title: string; onBack?: () => void; backLabel?: string }) {
@@ -577,7 +578,7 @@ function CurrencySelect({ value, onChange, lang, label }: { value: DonationCurre
   )
 }
 
-function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinalSignal, initialManage = false }: { lang: Lang; mode?: 'desktop' | 'tablet' | 'phone'; onStepChange?: (step: number) => void; onClose: () => void; jumpToFinalSignal?: number; initialManage?: boolean }) {
+function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinalSignal, initialManage = false, initialFrequency }: { lang: Lang; mode?: 'desktop' | 'tablet' | 'phone'; onStepChange?: (step: number) => void; onClose: () => void; jumpToFinalSignal?: number; initialManage?: boolean; initialFrequency?: 'once' | 'monthly' }) {
   const d = t[lang].donationOverlay
   const c = t[lang].common
   /* FIX 1/7: desktop fills the fixed-height panel (button pinned to bottom);
@@ -588,7 +589,7 @@ function DonateForm({ lang, mode = 'desktop', onStepChange, onClose, jumpToFinal
   const isApple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent || '')
   const termsFontSize = mode === 'phone' ? '14px' : '15px'
   const [step, setStep] = useState(1)
-  const [frequency, setFrequency] = useState<'once' | 'monthly'>('once')
+  const [frequency, setFrequency] = useState<'once' | 'monthly'>(initialFrequency ?? 'once')
   const [currency, setCurrency] = useState<DonationCurrency>(DEFAULT_DONATION_CURRENCY)
   const sym = CURRENCY_INFO[currency].symbol
   const [selected, setSelected] = useState<number | null>(null)
@@ -1724,7 +1725,7 @@ function TopBar({ onClose, subtitle, padding = '10px 20px', closeLabel = 'Close'
    - CHANGE 4: the top bar scrolls away naturally on Step 1, but becomes fixed
      (pinned above the scroll area) from Step 2 onward / while the exit-reminder
      screen is showing. */
-function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInline, onDonateStepChange, jumpToFinalSignal, initialManage }: {
+function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInline, onDonateStepChange, jumpToFinalSignal, initialManage, initialFrequency }: {
   lang: Lang
   mode: 'phone' | 'tablet'
   exitMode: boolean
@@ -1735,6 +1736,7 @@ function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInl
   onDonateStepChange?: (step: number) => void
   jumpToFinalSignal?: number
   initialManage?: boolean
+  initialFrequency?: 'once' | 'monthly'
 }) {
   const d = t[lang].donationOverlay
   const n = t[lang].nav
@@ -1789,7 +1791,7 @@ function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInl
           </p>
         )}
         <Elements key={lang} stripe={getStripePromise(lang)}>
-          <DonateForm lang={lang} mode={mode} onClose={onClose} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage}
+          <DonateForm lang={lang} mode={mode} onClose={onClose} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} initialFrequency={initialFrequency}
             onStepChange={(s) => { setDonateStep(s); onDonateStepChange?.(s) }} />
         </Elements>
         {includeFaqInline && <DonationFAQ lang={lang} mode="phone" />}
@@ -1830,7 +1832,7 @@ function StackedBody({ lang, mode, exitMode, onX, onBack, onClose, includeFaqInl
   )
 }
 
-export default function DonationOverlay({ lang, onClose, initialManage = false }: OverlayProps) {
+export default function DonationOverlay({ lang, onClose, initialManage = false, initialFrequency }: OverlayProps) {
   const d = t[lang].donationOverlay
   const c = t[lang].common
   const [exitMode, setExitMode] = useState(false)
@@ -1905,7 +1907,7 @@ export default function DonationOverlay({ lang, onClose, initialManage = false }
   if (vp === 'phone') {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#ffffff', display: 'flex', flexDirection: 'column' }}>
-        <StackedBody lang={lang} mode="phone" exitMode={exitMode} onX={handleX} onBack={() => setExitMode(false)} onClose={onClose} includeFaqInline onDonateStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} />
+        <StackedBody lang={lang} mode="phone" exitMode={exitMode} onX={handleX} onBack={() => setExitMode(false)} onClose={onClose} includeFaqInline onDonateStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} initialFrequency={initialFrequency} />
       </div>
     )
   }
@@ -1917,7 +1919,7 @@ export default function DonationOverlay({ lang, onClose, initialManage = false }
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
         <div className="donation-portal-tablet" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '18px', width: '90vw', maxWidth: '450px', maxHeight: '92vh' }}>
           <div style={{ width: '100%', flex: '1 1 auto', minHeight: 0, background: '#ffffff', borderRadius: '12px', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 40px rgba(0,0,0,0.3)' }}>
-            <StackedBody lang={lang} mode="tablet" exitMode={exitMode} onX={handleX} onBack={() => setExitMode(false)} onClose={onClose} includeFaqInline={false} onDonateStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} />
+            <StackedBody lang={lang} mode="tablet" exitMode={exitMode} onX={handleX} onBack={() => setExitMode(false)} onClose={onClose} includeFaqInline={false} onDonateStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} initialFrequency={initialFrequency} />
           </div>
           {/* CHANGE 6: FAQ below the portal, 2×2 */}
           <DonationFAQ lang={lang} mode="tablet" />
@@ -2012,7 +2014,7 @@ export default function DonationOverlay({ lang, onClose, initialManage = false }
               {/* Panel 1: Donation form */}
               <div style={{ minWidth: '100%', padding: '48px 36px 20px', display: 'flex', flexDirection: 'column', background: '#ffffff' }}>
                 <Elements key={lang} stripe={getStripePromise(lang)}>
-                  <DonateForm lang={lang} mode="desktop" onClose={onClose} onStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} />
+                  <DonateForm lang={lang} mode="desktop" onClose={onClose} onStepChange={handleDonateStepChange} jumpToFinalSignal={jumpToFinalSignal} initialManage={initialManage} initialFrequency={initialFrequency} />
                 </Elements>
               </div>
 

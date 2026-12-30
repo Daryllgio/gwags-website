@@ -243,16 +243,18 @@ export async function POST(req: NextRequest) {
       // Confirmation email to the applicant
       try {
         const cfSubject = fr
-          ? 'Demande d\u2019adh\u00e9sion re\u00e7ue\u00a0: R\u00e9seau Gwags'
-          : 'Request received: Gwags Network'
+          ? 'Demande d\u2019affiliation re\u00e7ue\u00a0: R\u00e9seau Gwags'
+          : 'Affiliation request received: Gwags Network'
         const cfBody = fr
           ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(contactFirstName)},</p>
-             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une demande d\u2019adh\u00e9sion au R\u00e9seau Gwags pour ${escapeHtml(orgName)}. Notre \u00e9quipe examinera votre demande et vous contactera par e-mail d\u00e8s qu\u2019une d\u00e9cision aura \u00e9t\u00e9 prise.</p>
+             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une demande d\u2019affiliation pour que ${escapeHtml(orgName)} rejoigne le R\u00e9seau Gwags. Nous avons bien re\u00e7u la demande.</p>
+             <p style="margin:0 0 16px;">Notre \u00e9quipe l\u2019examinera au regard de nos crit\u00e8res d\u2019affiliation et vous contactera d\u00e8s qu\u2019une d\u00e9cision aura \u00e9t\u00e9 prise.</p>
              <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Cordialement,</p>
-             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Global Impact Institution</p>`
           : `<p style="margin:0 0 16px;">Dear ${escapeHtml(contactFirstName)},</p>
-             <p style="margin:0 0 16px;">Thank you for submitting a request for ${escapeHtml(orgName)} to join the Gwags Network. Our team will review your request and contact you by email once a decision has been made.</p>
+             <p style="margin:0 0 16px;">Thank you for submitting an affiliation request for ${escapeHtml(orgName)} to join the Gwags Network. We have received the request.</p>
+             <p style="margin:0 0 16px;">Our team will review it against our affiliation criteria and contact you once a decision has been made.</p>
              <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Sincerely,</p>
              <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`

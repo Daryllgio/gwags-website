@@ -48,6 +48,7 @@ function GetInvolvedContent() {
   // Opens the donation overlay straight on the "manage your monthly donation"
   // email-entry screen (used by the invalid-link page's "Request a New Link").
   const [donateManage, setDonateManage] = useState(false)
+  const [donateFrequency, setDonateFrequency] = useState<'once' | 'monthly' | undefined>(undefined)
   const searchParams = useSearchParams()
   const router = useRouter()
   const localize = useLocalizePath()
@@ -61,6 +62,7 @@ function GetInvolvedContent() {
 
   useEffect(() => {
     if (actionParam === 'donate') {
+      if (searchParams.get('frequency') === 'monthly') setDonateFrequency('monthly')
       setDonateOpen(true)
     } else if (actionParam === 'manage') {
       setDonateManage(true)
@@ -221,7 +223,7 @@ function GetInvolvedContent() {
 
       <Footer lang={lang} />
 
-      {donateOpen && <DonationOverlay lang={lang} onClose={closeDonate} initialManage={donateManage} />}
+      {donateOpen && <DonationOverlay lang={lang} onClose={closeDonate} initialManage={donateManage} initialFrequency={donateFrequency} />}
     </main>
   )
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
-import { getResendClient, getFromEmail } from '@/lib/mail'
+import { getResendClient, getFromEmail, renderBrandedEmail } from '@/lib/mail'
 import { buildNotification } from '@/lib/notificationEmail'
 import { claimEventOnce } from '@/lib/idempotency'
 import { getDonationsEmail } from '@/lib/emailRouting'
@@ -39,8 +39,8 @@ function escapeHtml(str: string): string {
 
 
 /* Currency-aware money formatter (invoice amounts carry their own currency). */
-const formatMoney = (cents: number, currency: string) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
+const formatMoney = (cents: number, currency: string, lang: 'en' | 'fr' = 'en') =>
+  new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100)
 
 /* ONE Gwags-branded thank-you email per successful monthly payment — used for
    both the initial payment and every renewal. The donated amount is woven into
@@ -51,103 +51,92 @@ function monthlyPaymentEmail(
   lang: 'en' | 'fr',
   o: { amount: string; isInitial: boolean; portalUrl: string | null; name: string },
 ): { subject: string; html: string } {
+  const fr = lang === 'fr'
   const manage = o.portalUrl
-  if (lang === 'fr') {
-    return {
-      subject: 'Merci pour votre don mensuel à Gwags',
-      html: `
-        <p>Cher/Chère ${escapeHtml(o.name)},</p>
-        <p>${o.isInitial
-          ? `Merci de devenir donateur mensuel de Gwags Institution d’Impact Global avec un don de <strong>${o.amount} par mois</strong>. Votre premier don mensuel a bien été reçu.`
-          : `Merci pour votre soutien mensuel continu à Gwags Institution d’Impact Global. Nous venons de recevoir votre don mensuel de <strong>${o.amount}</strong>.`}</p>
-        <p>Votre générosité nous permet de planifier sur le long terme et de soutenir durablement nos programmes.</p>
-        ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Gérer votre don mensuel</a></p>` : ''}
-        <p>Pour toute question, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-        <p>Avec gratitude,<br>L'équipe Gwags</p>
-      `,
-    }
-  }
-  return {
-    subject: 'Thank you for your monthly donation to Gwags',
-    html: `
-      <p>Dear ${escapeHtml(o.name)},</p>
-      <p>${o.isInitial
-        ? `Thank you for becoming a monthly donor to Gwags Global Impact Institution with a gift of <strong>${o.amount} per month</strong>. Your first monthly donation has been received.`
-        : `Thank you for your continued monthly support of Gwags Global Impact Institution. We've just received your monthly donation of <strong>${o.amount}</strong>.`}</p>
-      <p>Your generosity gives us the stability to plan ahead and sustain the programs that matter most.</p>
-      ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Manage your monthly donation</a></p>` : ''}
-      <p>If you have any questions, please reach out to us at <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-      <p>With gratitude,<br>The Gwags Team</p>
-    `,
-  }
+  const subject = fr
+    ? (o.isInitial ? 'Don mensuel re\u00e7u\u00a0: Merci pour votre soutien' : 'Don mensuel re\u00e7u\u00a0: Merci pour votre soutien continu')
+    : (o.isInitial ? 'Monthly donation received: Thank you for your support' : 'Monthly donation received: Thank you for your continued support')
+  const body = fr
+    ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">${o.isInitial
+         ? `Nous vous remercions d\u2019\u00eatre devenu donateur mensuel de Gwags Global Impact Institution. Votre premier don de <strong>${o.amount}</strong> a bien \u00e9t\u00e9 re\u00e7u.`
+         : `Nous vous remercions pour votre soutien continu. Votre don mensuel de <strong>${o.amount}</strong> a bien \u00e9t\u00e9 re\u00e7u.`}</p>
+       <p style="margin:0 0 16px;">Votre g\u00e9n\u00e9rosit\u00e9 nous permet de planifier sur le long terme et de p\u00e9renniser nos programmes ainsi que notre r\u00e9seau.</p>
+       ${manage ? `<p style="margin:0 0 16px;">Vous pouvez mettre \u00e0 jour votre moyen de paiement ou g\u00e9rer votre don \u00e0 tout moment via le lien ci-dessous.</p>
+       <p style="margin:0 0 16px;"><a href="${manage}" style="color:#1a6dba; font-weight:600;">G\u00e9rer mon don mensuel</a></p>` : ''}
+       <p style="margin:0 0 16px;">Pour toute question concernant votre don, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Cordialement,</p>
+       <p style="margin:0;"><strong>D\u00e9partement du d\u00e9veloppement</strong><br>Gwags Global Impact Institution</p>`
+    : `<p style="margin:0 0 16px;">Dear ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">${o.isInitial
+         ? `Thank you for becoming a monthly donor with Gwags Global Impact Institution. Your first donation of <strong>${o.amount}</strong> has been received.`
+         : `Thank you for your continued support. Your monthly donation of <strong>${o.amount}</strong> has been received.`}</p>
+       <p style="margin:0 0 16px;">Your generosity gives us the stability to plan ahead and sustain our programs and network.</p>
+       ${manage ? `<p style="margin:0 0 16px;">You can update your payment method or manage your donation at any time using the link below.</p>
+       <p style="margin:0 0 16px;"><a href="${manage}" style="color:#1a6dba; font-weight:600;">Manage monthly donation</a></p>` : ''}
+       <p style="margin:0 0 16px;">If you have any questions about your donation, please contact us at <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Sincerely,</p>
+       <p style="margin:0;"><strong>Development Department</strong><br>Gwags Global Impact Institution</p>`
+  return { subject, html: renderBrandedEmail(body, lang) }
 }
 
-/* Bilingual one-time-donation thank-you, mirroring monthlyPaymentEmail's
-   pattern — the donor's `lang` is read from their Customer (now stamped at
-   create-payment-intent time). */
+/* Bilingual one-time-donation receipt, matching the institutional confirmation
+   email format used across all other Gwags forms. */
 function oneTimeThankYouEmail(lang: 'en' | 'fr', o: { name: string; amount: string }): { subject: string; html: string } {
-  if (lang === 'fr') {
-    return {
-      subject: 'Merci pour votre don à Gwags',
-      html: `
-        <p>Cher/Chère ${escapeHtml(o.name)},</p>
-        <p>Merci pour votre généreux don de <strong>${o.amount}</strong> à Gwags Institution d’Impact Global.</p>
-        <p>Votre don ponctuel soutient directement les programmes et partenariats qui constituent notre mission — en construisant l'infrastructure qui aide les organisations à créer un impact durable.</p>
-        <p>Pour toute question concernant votre don, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-        <p>Avec gratitude,<br>L'équipe Gwags</p>
-      `,
-    }
-  }
-  return {
-    subject: 'Thank you for your donation to Gwags',
-    html: `
-      <p>Dear ${escapeHtml(o.name)},</p>
-      <p>Thank you for your generous gift of <strong>${o.amount}</strong> to Gwags Global Impact Institution.</p>
-      <p>Your one-time donation directly supports the programs and partnerships that make up our mission — building the infrastructure that helps organizations create lasting impact.</p>
-      <p>If you have any questions about your donation, please reach out to us at <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-      <p>With gratitude,<br>The Gwags Team</p>
-    `,
-  }
+  const fr = lang === 'fr'
+  const subject = fr
+    ? 'Don re\u00e7u\u00a0: Merci pour votre soutien'
+    : 'Donation received: Thank you for your support'
+  const body = fr
+    ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">Nous vous remercions pour votre g\u00e9n\u00e9reux don de <strong>${o.amount}</strong> \u00e0 Gwags Global Impact Institution. Votre contribution nous est bien parvenue.</p>
+       <p style="margin:0 0 16px;">Votre soutien finance directement nos programmes ainsi que les organisations de notre r\u00e9seau.</p>
+       <p style="margin:0 0 16px;">Pour toute question concernant votre don, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Cordialement,</p>
+       <p style="margin:0;"><strong>D\u00e9partement du d\u00e9veloppement</strong><br>Gwags Global Impact Institution</p>`
+    : `<p style="margin:0 0 16px;">Dear ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">Thank you for your generous donation of <strong>${o.amount}</strong> to Gwags Global Impact Institution. We have received your contribution.</p>
+       <p style="margin:0 0 16px;">Your support directly funds our programs and the organizations in our network.</p>
+       <p style="margin:0 0 16px;">If you have any questions about your donation, please contact us at <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Sincerely,</p>
+       <p style="margin:0;"><strong>Development Department</strong><br>Gwags Global Impact Institution</p>`
+  return { subject, html: renderBrandedEmail(body, lang) }
 }
 
 /* Bilingual failed-monthly-payment notice. Donor language comes from the
    Customer via retrieveCustomerSafe, same as handleInvoicePaymentSucceeded. */
 function paymentFailedEmail(lang: 'en' | 'fr', o: { name: string; portalUrl: string | null }): { subject: string; html: string } {
+  const fr = lang === 'fr'
   const manage = o.portalUrl
-  if (lang === 'fr') {
-    return {
-      subject: "Action requise : votre don mensuel à Gwags n'a pas pu être traité",
-      html: `
-        <p>Cher/Chère ${escapeHtml(o.name)},</p>
-        <p>Nous souhaitions vous informer que votre dernier don mensuel à Gwags Institution d’Impact Global n'a pas pu être traité.</p>
-        <p>Cela arrive parfois pour des raisons simples, comme une carte expirée ou des coordonnées de facturation à mettre à jour. Votre don récurrent est toujours actif, et nous apprécierions votre aide pour le remettre en ordre.</p>
-        ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Mettre à jour vos informations de paiement</a></p>` : ''}
-        <p>Pour toute question, écrivez-nous à <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-        <p>Merci pour votre soutien continu,<br>L'équipe Gwags</p>
-      `,
-    }
-  }
-  return {
-    subject: 'Action needed: your monthly donation to Gwags could not be processed',
-    html: `
-      <p>Dear ${escapeHtml(o.name)},</p>
-      <p>We wanted to let you know that your most recent monthly donation to Gwags Global Impact Institution could not be processed.</p>
-      <p>This sometimes happens for simple reasons, like an expired card or updated billing details. Your recurring gift is still active, and we'd appreciate your help getting it back on track.</p>
-      ${manage ? `<p><a href="${manage}" style="color:${NAVY}; font-weight:600;">Update your payment details</a></p>` : ''}
-      <p>If you have any questions, please reach out to us at <a href="mailto:donate@gwags.org" style="color:${NAVY};">donate@gwags.org</a>.</p>
-      <p>Thank you for your continued support,<br>The Gwags Team</p>
-    `,
-  }
+  const subject = fr
+    ? 'Action requise\u00a0: votre don mensuel n\u2019a pas pu \u00eatre trait\u00e9'
+    : 'Action needed: your monthly donation could not be processed'
+  const body = fr
+    ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">Votre don mensuel \u00e0 Gwags Global Impact Institution n\u2019a pas pu \u00eatre trait\u00e9.</p>
+       <p style="margin:0 0 16px;">Cela survient g\u00e9n\u00e9ralement apr\u00e8s l\u2019expiration d\u2019une carte bancaire ou un changement de coordonn\u00e9es de facturation. Veuillez mettre \u00e0 jour votre moyen de paiement via le lien ci-dessous pour maintenir votre don mensuel actif.</p>
+       ${manage ? `<p style="margin:0 0 16px;"><a href="${manage}" style="color:#1a6dba; font-weight:600;">Mettre \u00e0 jour vos informations de paiement</a></p>` : ''}
+       <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Cordialement,</p>
+       <p style="margin:0;"><strong>D\u00e9partement du d\u00e9veloppement</strong><br>Gwags Global Impact Institution</p>`
+    : `<p style="margin:0 0 16px;">Dear ${escapeHtml(o.name)},</p>
+       <p style="margin:0 0 16px;">Your monthly donation to Gwags Global Impact Institution could not be processed.</p>
+       <p style="margin:0 0 16px;">This typically happens after a card expires or billing details change. Please update your payment details using the link below to keep your monthly donation active.</p>
+       ${manage ? `<p style="margin:0 0 16px;"><a href="${manage}" style="color:#1a6dba; font-weight:600;">Update your payment details</a></p>` : ''}
+       <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+       <p style="margin:0 0 4px;">Sincerely,</p>
+       <p style="margin:0;"><strong>Development Department</strong><br>Gwags Global Impact Institution</p>`
+  return { subject, html: renderBrandedEmail(body, lang) }
 }
 
 /* Simple, readable HTML shell matching the site's navy/gold palette —
    not a marketing template, just a clean wrapper around the message body. */
 function emailShell(bodyHtml: string, lang: 'en' | 'fr'): string {
   return `
-<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: ${NAVY};">
+<div lang="${lang}" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 24px; color: ${NAVY};">
   <div style="margin-bottom: 24px;">
     <span style="font-family: Georgia, 'Times New Roman', serif; font-size: 22px; color: ${GOLD}; letter-spacing: 0.05em;">Gwags</span>
-    <div style="font-size: 11px; letter-spacing: 0.15em; color: ${GOLD}; text-transform: uppercase; margin-top: 2px;">${lang === 'fr' ? 'Institution d’Impact Global' : 'Global Impact Institution'}</div>
+    <div style="font-size: 11px; letter-spacing: 0.15em; color: ${GOLD}; text-transform: uppercase; margin-top: 2px;">Global Impact Institution</div>
   </div>
   <div style="font-size: 15px; line-height: 1.7;">
     ${bodyHtml}
@@ -156,13 +145,12 @@ function emailShell(bodyHtml: string, lang: 'en' | 'fr'): string {
   `.trim()
 }
 
-/* DISABLED — donor-facing emails (one-time thank-you, monthly payment
-   confirmation, payment-failed notice) are switched off until they are
-   polished, same as the form confirmation emails. Notifications to the Gwags
-   donations inbox still go out. Set to true to turn donor emails back on. */
-const DONOR_EMAILS_ENABLED = false
+/* Donor-facing emails (one-time confirmation, monthly payment confirmation,
+   payment-failed notice, end of monthly donation). Set to false to switch them
+   off; notifications to the Gwags donations inbox go out either way. */
+const DONOR_EMAILS_ENABLED = true
 
-const donorFromName = (lang: 'en' | 'fr') => (lang === 'fr' ? 'Gwags Institution d’Impact Global' : 'Gwags Global Impact Institution')
+const donorFromName = (lang: 'en' | 'fr') => (lang === 'fr' ? 'Gwags Global Impact Institution' : 'Gwags Global Impact Institution')
 
 async function sendMail(to: string, subject: string, bodyHtml: string, fromName: string, lang?: 'en' | 'fr') {
   const resend = getResendClient()
@@ -224,11 +212,11 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
   const cust = customerId ? await retrieveCustomerSafe(customerId) : { email: null as string | null, name: 'Anonymous donor', lang: 'en' as const }
   const email = cust.email
   const name = paymentIntent.metadata?.donor_name || cust.name || 'Anonymous donor'
-  const amount = formatMoney(paymentIntent.amount, paymentIntent.currency)
+  const amount = formatMoney(paymentIntent.amount, paymentIntent.currency, cust.lang)
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = oneTimeThankYouEmail(cust.lang, { name, amount })
-    await sendMail(email, subject, html, donorFromName(cust.lang), cust.lang)
+    await sendMail(email, subject, html, donorFromName(cust.lang))
       .catch(err => console.error('webhook: failed to send donor thank-you email:', err))
   }
 
@@ -263,12 +251,12 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
   const lang = cust.lang
   const email = invoice.customer_email || cust.email
   const name = invoice.customer_name || cust.name
-  const amount = formatMoney(invoice.amount_paid, invoice.currency)
+  const amount = formatMoney(invoice.amount_paid, invoice.currency, lang)
   const portalUrl = DONOR_EMAILS_ENABLED && customerId ? await getPortalUrl(customerId) : null
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = monthlyPaymentEmail(lang, { amount, isInitial, portalUrl, name })
-    await sendMail(email, subject, html, donorFromName(lang), lang)
+    await sendMail(email, subject, html, donorFromName(lang))
       .catch(err => console.error('webhook: failed to send monthly payment confirmation email:', err))
   }
 
@@ -290,11 +278,41 @@ async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   const customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer.id
-  const { email, name } = await retrieveCustomerSafe(customerId)
+  const { email, name, lang } = await retrieveCustomerSafe(customerId)
+  const fr = lang === 'fr'
   const price = subscription.items.data[0]?.price
-  const amount = formatMoney(price?.unit_amount ?? 0, price?.currency ?? subscription.currency)
+  const amount = formatMoney(price?.unit_amount ?? 0, price?.currency ?? subscription.currency, lang)
+  const siteUrl = process.env.SITE_URL || 'https://gwags.org'
+  const donateLink = `${siteUrl}${fr ? '/fr' : ''}/get-involved?action=donate&frequency=monthly`
 
-  // No donor-facing email here — they initiated the cancellation themselves.
+  if (DONOR_EMAILS_ENABLED && email) {
+    try {
+      const cfBody = fr
+        ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(name)},</p>
+           <p style="margin:0 0 16px;">Nous confirmons l\u2019arr\u00eat de votre don mensuel \u00e0 Gwags Global Impact Institution. Aucun autre pr\u00e9l\u00e8vement ne sera effectu\u00e9 sur votre moyen de paiement.</p>
+           <p style="margin:0 0 16px;">Si cet arr\u00eat est une erreur ou si vous souhaitez reprendre votre don mensuel, vous pouvez le faire via le lien ci-dessous.</p>
+           <p style="margin:0 0 16px;"><a href="${donateLink}" style="color:#1a6dba; font-weight:600;">Faire un don mensuel</a></p>
+           <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+           <p style="margin:0 0 4px;">Cordialement,</p>
+           <p style="margin:0;"><strong>D\u00e9partement du d\u00e9veloppement</strong><br>Gwags Global Impact Institution</p>`
+        : `<p style="margin:0 0 16px;">Dear ${escapeHtml(name)},</p>
+           <p style="margin:0 0 16px;">Your monthly donation to Gwags Global Impact Institution has ended. No further charges will be made to your payment method.</p>
+           <p style="margin:0 0 16px;">If this was a mistake or you wish to resume your support, you can start a new monthly donation using the link below.</p>
+           <p style="margin:0 0 16px;"><a href="${donateLink}" style="color:#1a6dba; font-weight:600;">Start a monthly donation</a></p>
+           <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:donate@gwags.org" style="color:#0A1128;">donate@gwags.org</a>.</p>
+           <p style="margin:0 0 4px;">Sincerely,</p>
+           <p style="margin:0;"><strong>Development Department</strong><br>Gwags Global Impact Institution</p>`
+      await getResendClient().emails.send({
+        from: `"${donorFromName(lang)}" <${getFromEmail()}>`,
+        to: email,
+        subject: fr ? 'Fin de votre don mensuel' : 'Your monthly donation has ended',
+        html: renderBrandedEmail(cfBody, lang),
+      })
+    } catch (err) {
+      console.error('webhook: failed to send cancellation email:', err instanceof Error ? err.message : 'unknown')
+    }
+  }
+
   const internalEmail = getDonationsEmail()
   if (internalEmail) {
     await sendMail(
@@ -326,7 +344,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
 
   if (DONOR_EMAILS_ENABLED && email) {
     const { subject, html } = paymentFailedEmail(cust.lang, { name, portalUrl })
-    await sendMail(email, subject, html, donorFromName(cust.lang), cust.lang)
+    await sendMail(email, subject, html, donorFromName(cust.lang))
       .catch(err => console.error('webhook: failed to send payment-failed email:', err))
   }
 

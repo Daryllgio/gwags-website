@@ -5514,3 +5514,14 @@ main h2.bio-heading { color: #0A1128; font-family: -apple-system, BlinkMacSystem
      would otherwise make them serif. */
 .arc-submitted.fc { min-height: 0 !important; justify-content: flex-start; }
 .arc-submitted.fc h1, .arc-submitted.fc h2 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+/* Donation FAQ: Report a problem form sizes.
+   Desktop/Tablet 14 (counter and errors 12); phones (<=767) 13 (counter and errors 11). Checkbox label 13 on desktop/tablet, 12 on phones. */
+.rpt-sub, .rpt-input, .rpt-btn, .rpt-sent { font-size: 14px; }
+.rpt-count, .rpt-err { font-size: 12px; }
+.rpt-check { font-size: 13px; }
+@media (max-width: 767px) {
+  .rpt-sub, .rpt-input, .rpt-btn, .rpt-sent { font-size: 13px; }
+  .rpt-count, .rpt-err { font-size: 11px; }
+  .rpt-check { font-size: 12px; }
+}

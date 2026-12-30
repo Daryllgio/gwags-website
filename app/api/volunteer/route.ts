@@ -227,13 +227,13 @@ export async function POST(req: NextRequest) {
         const cfBody = fr
           ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(firstName)},</p>
              <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis votre candidature pour devenir b\u00e9n\u00e9vole chez Gwags. Votre dossier nous est bien parvenu.</p>
-             <p style="margin:0 0 16px;">Notre \u00e9quipe l\u2019examinera et vous contactera par e-mail concernant d\u2019\u00e9ventuelles opportunit\u00e9s correspondant \u00e0 votre profil et \u00e0 vos disponibilit\u00e9s.</p>
+             <p style="margin:0 0 16px;">Notre \u00e9quipe examinera votre dossier et vous contactera si une opportunit\u00e9 correspond \u00e0 votre profil et \u00e0 vos disponibilit\u00e9s.</p>
              <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Cordialement,</p>
-             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Global Impact Institution</p>`
           : `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>
-             <p style="margin:0 0 16px;">Thank you for submitting your application to volunteer at Gwags. We have received your application.</p>
-             <p style="margin:0 0 16px;">Our team will review it and contact you by email regarding potential opportunities that align with your profile and availability.</p>
+             <p style="margin:0 0 16px;">Thank you for applying to become a volunteer at Gwags. We have received your application.</p>
+             <p style="margin:0 0 16px;">Our team will review it and contact you if an opportunity aligns with your profile and availability.</p>
              <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Sincerely,</p>
              <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`

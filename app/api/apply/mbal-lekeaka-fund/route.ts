@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail } from '@/lib/mail'
+import { getResendClient, getFromAddress, escapeHtml, renderBrandedEmail, frDe } from '@/lib/mail'
 import { t } from '@/lib/translations'
 import { regionLabel } from '@/lib/regionLabels'
 import { buildNotification, optLabel, optList, fileLine, dateLabel, notifyWords, asLang, type Row } from '@/lib/notificationEmail'
@@ -288,14 +288,14 @@ export async function POST(req: NextRequest) {
           : 'Proposal received: Mbal Lekeaka Fund'
         const cfBody = fr
           ? `<p style="margin:0 0 16px;">Cher / Ch\u00e8re ${escapeHtml(contactFirstName)},</p>
-             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une proposition au Fonds Mbal Lekeaka au nom de ${escapeHtml(orgName)}. Votre dossier nous est bien parvenu.</p>
-             <p style="margin:0 0 16px;">Notre \u00e9quipe examinera votre proposition au regard des crit\u00e8res de s\u00e9lection du fonds et vous contactera par e-mail pour les prochaines \u00e9tapes.</p>
+             <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une proposition au Fonds Mbal Lekeaka au nom ${frDe(escapeHtml(orgName))}. Votre dossier nous est bien parvenu.</p>
+             <p style="margin:0 0 16px;">Notre \u00e9quipe examinera votre proposition au regard des crit\u00e8res de s\u00e9lection du fonds et vous contactera lorsqu\u2019une d\u00e9cision aura \u00e9t\u00e9 prise.</p>
              <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Cordialement,</p>
-             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+             <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Global Impact Institution</p>`
           : `<p style="margin:0 0 16px;">Dear ${escapeHtml(contactFirstName)},</p>
              <p style="margin:0 0 16px;">Thank you for submitting a proposal to the Mbal Lekeaka Fund on behalf of ${escapeHtml(orgName)}. We have received your submission.</p>
-             <p style="margin:0 0 16px;">Our team will review your proposal against the fund\u2019s selection criteria and contact you by email regarding the next steps.</p>
+             <p style="margin:0 0 16px;">Our team will review your proposal against the fund\u2019s selection criteria and contact you once a decision has been made.</p>
              <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
              <p style="margin:0 0 4px;">Sincerely,</p>
              <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`

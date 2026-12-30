@@ -40,7 +40,7 @@ function AnswerText({ answerKey, text }: { answerKey: FaqKey; text: string }) {
 }
 
 /* The "Report a problem" form — reused inside the desktop/tablet popup and the phone accordion. */
-function ReportForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+function ReportForm({ lang, onClose, phone = false }: { lang: Lang; onClose: () => void; phone?: boolean }) {
   const r = t[lang].donationFaq.report
   const [text, setText] = useState('')
   const [confirm, setConfirm] = useState(false)
@@ -64,37 +64,38 @@ function ReportForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
       })
     } catch { /* best-effort */ }
     setSent(true)
-    setTimeout(onClose, 1200)
+    setTimeout(onClose, 3000)
   }
 
   if (sent) {
-    return <p style={{ color: '#2d7a2d', fontSize: '13px', margin: 0 }}>{r.sent}</p>
+    return <p className="rpt-sent" style={{ color: '#2d7a2d', margin: 0 }}>{r.sent}</p>
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <div>
-        <p style={{ fontSize: '15px', fontWeight: 700, color: NAVY, margin: '0 0 4px' }}>{r.title}</p>
-        <p style={{ fontSize: '13px', color: NAVY, lineHeight: 1.5, margin: 0 }}>{r.subtext}</p>
+        <p style={{ fontSize: phone ? '14px' : '15px', fontWeight: 700, color: NAVY, margin: '0 0 4px' }}>{r.title}</p>
+        <p className="rpt-sub" style={{ color: NAVY, lineHeight: 1.5, margin: 0 }}>{r.subtext}</p>
       </div>
       <div>
         <textarea
           value={text}
           onChange={e => { if (e.target.value.length <= MAX_REPORT) { setText(e.target.value); setTextErr(false) } }}
           rows={4}
+          className="rpt-input"
           style={{
             width: '100%', padding: '10px 12px',
             border: `1.5px solid ${textErr ? ERR_RED : ORIGINAL_BORDER}`,
-            borderRadius: '6px', fontSize: '13px', fontFamily: 'inherit',
+            borderRadius: '6px', fontFamily: 'inherit',
             color: NAVY, outline: 'none', resize: 'vertical', boxSizing: 'border-box',
           }}
         />
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#8A8A8A', marginTop: '2px' }}>
-          <span style={{ color: ERR_RED }}>{textErr ? r.textRequired : ''}</span>
-          <span>{text.length}/{MAX_REPORT}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', color: '#8A8A8A', marginTop: '2px' }}>
+          <span className="rpt-err" style={{ color: ERR_RED }}>{textErr ? r.textRequired : ''}</span>
+          <span className="rpt-count">{text.length}/{MAX_REPORT}</span>
         </div>
       </div>
-      <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: NAVY, cursor: 'pointer', lineHeight: 1.4 }}>
+      <label className="rpt-check" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: NAVY, cursor: 'pointer', lineHeight: 1.4 }}>
         <input
           type="checkbox"
           checked={confirm}
@@ -103,14 +104,14 @@ function ReportForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         />
         <span>{r.confirm}</span>
       </label>
-      {confirmErr && <p style={{ color: ERR_RED, fontSize: '11px', margin: 0 }}>{r.confirmRequired}</p>}
+      {confirmErr && <p className="rpt-err" style={{ color: ERR_RED, margin: 0 }}>{r.confirmRequired}</p>}
       <div style={{ display: 'flex', gap: '8px' }}>
-        <button type="button" onClick={submit} disabled={submitting}
-          style={{ flex: 1, padding: '10px', background: SOLID_BLUE, color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '13px', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: submitting ? 0.7 : 1 }}>
+        <button type="button" onClick={submit} disabled={submitting} className="rpt-btn"
+          style={{ flex: 1, padding: '10px', background: SOLID_BLUE, color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: submitting ? 0.7 : 1 }}>
           {submitting ? '...' : r.submit}
         </button>
-        <button type="button" onClick={onClose}
-          style={{ flex: 1, padding: '10px', background: '#ffffff', color: NAVY, border: `1.5px solid ${ORIGINAL_BORDER}`, borderRadius: '6px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+        <button type="button" onClick={onClose} className="rpt-btn"
+          style={{ flex: 1, padding: '10px', background: '#ffffff', color: NAVY, border: `1.5px solid ${ORIGINAL_BORDER}`, borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
           {r.cancel}
         </button>
       </div>
@@ -178,7 +179,7 @@ export default function DonationFAQ({ lang, mode }: { lang: Lang; mode: 'desktop
                 style={{
                   width: '100%', display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '10px',
                   background: 'none', border: 'none', padding: itemPad, cursor: 'pointer',
-                  fontFamily: 'inherit', color: NAVY, fontSize: '13px', fontWeight: 500, textAlign: 'left',
+                  fontFamily: 'inherit', color: NAVY, fontSize: '14px', fontWeight: 500, textAlign: 'left',
                 }}
               >
                 <span style={{ color: NAVY, display: 'flex' }}><ChevronIcon open={isOpen} /></span>
@@ -187,7 +188,7 @@ export default function DonationFAQ({ lang, mode }: { lang: Lang; mode: 'desktop
               {isOpen && (
                 <div style={{ padding: `0 0 18px ${answerIndent}px` }}>
                   {key === 'report'
-                    ? <ReportForm lang={lang} onClose={() => setOpenItem(null)} />
+                    ? <ReportForm lang={lang} onClose={() => setOpenItem(null)} phone />
                     : <p style={{ fontSize: '14px', color: '#4A4A4A', lineHeight: 1.65, margin: 0 }}><AnswerText answerKey={key} text={f[key].a} /></p>}
                 </div>
               )}

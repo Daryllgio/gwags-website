@@ -803,12 +803,12 @@ export const t = {
         a: "Yes, we use industry-standard SSL technology to keep your information secure. We partner with Stripe, the industry's established payment processor trusted by some of the world's largest companies. Your sensitive financial information never touches our servers. We send all data directly to Stripe's PCI-compliant servers through SSL.",
       },
       receipt: {
-        q: 'Will I receive a receipt?',
-        a: 'Yes. To request a receipt for your records, email us at donate@gwags.org.',
+        q: 'Will I receive a confirmation of my donation?',
+        a: 'Yes. A confirmation email is sent to the address provided at the time of your donation. Gwags is not currently registered as a tax-exempt organization. Donations are therefore not tax-deductible.',
       },
       cancel: {
         q: 'Can I cancel my recurring donation?',
-        a: 'Yes, at any time. In the donation form, select “Manage your monthly donation.” and enter the email address you used to donate. We will send you a secure link to manage or cancel it. You can also contact us at ',
+        a: 'Yes, at any time. Use the link in your monthly donation confirmation email, or select “Manage your monthly donation.” in the donation form and enter the email address used for your donation. A secure link to manage or cancel it will be sent to you. You may also contact us at ',
       },
       report: {
         q: 'Report a problem',
@@ -1614,7 +1614,7 @@ export const t = {
           { term: '(g) Data Retention', desc: "Gwags retains Submissions and associated data for as long as reasonably necessary to fulfill the purposes described in these Terms, to comply with legal obligations, to resolve disputes, and to enforce agreements, or as otherwise required by applicable law." },
         ] },
         { heading: '10. Electronic Communications', body: [
-          "By using the Site, providing your email address through any form or Account registration, or making a donation, you consent to receiving electronic communications from Gwags, including but not limited to donation receipts, transaction confirmations, account notifications, partnership correspondence, program updates, and other institutional communications. You agree that all agreements, notices, disclosures, receipts, and other communications that Gwags provides to you electronically satisfy any legal requirement that such communications be in writing.",
+          "By using the Site, providing your email address through any form or Account registration, or making a donation, you consent to receiving electronic communications from Gwags, including but not limited to donation and transaction confirmations, account notifications, partnership correspondence, program updates, and other institutional communications. You agree that all agreements, notices, disclosures, confirmations, and other communications that Gwags provides to you electronically satisfy any legal requirement that such communications be in writing.",
           "You may opt out of non-transactional communications (such as newsletters or general updates) at any time by following the unsubscribe instructions included in such communications or by contacting contact@gwags.org. Transactional communications related to donations, account activity, or legal notices cannot be opted out of while you maintain an Account or have an active recurring donation.",
         ] },
         { heading: '11. Donations', body: [
@@ -1624,7 +1624,7 @@ export const t = {
           { term: '(d) Designated Donations', desc: "If you designate a donation for a specific initiative or fund and that initiative is no longer active, has reached its funding capacity, or has been discontinued, Gwags reserves the right to redirect the donation to a similar initiative aligned with the original designation, or to its general fund, at its sole discretion. Gwags will make reasonable efforts to notify you of any such reallocation." },
           { term: '(e) Refund Policy', desc: "Donations are generally non-refundable. If you believe a donation was made in error or without your authorization, you may contact Gwags at donate@gwags.org within thirty (30) days of the transaction. Gwags will review your request and, at its sole discretion, determine whether a refund is warranted." },
           { term: '(f) Recurring Donations', desc: "If you elect to make a recurring donation, you authorize Gwags and Stripe to charge the designated amount to your selected payment method at the frequency you specify until you cancel. You may cancel a recurring donation at any time through your donor account or by contacting donate@gwags.org. Cancellation will take effect for the next scheduled payment cycle." },
-          { term: '(g) Tax Receipts', desc: "Gwags will issue tax-deductible receipts in accordance with the tax laws of the jurisdictions in which it is incorporated. It is your sole responsibility to determine the tax implications of your donation under the laws applicable to you." },
+          { term: '(g) Tax Status', desc: "Gwags is not currently registered as a tax-exempt organization. Donations to Gwags are therefore not tax-deductible, and Gwags does not issue tax receipts. A confirmation of each donation is sent by email to the address provided at the time of the donation." },
           { term: '(h) No Commissions', desc: "Gwags does not pay commissions, finder's fees, or similar compensation to any individual or entity in connection with the solicitation or processing of donations, unless expressly agreed to in a written contract executed prior to such arrangement." },
           { term: '(i) Severability of this Section', desc: "Each subsection of this Section is independent and severable; the invalidity or unenforceability of any subsection shall not affect the validity or enforceability of any other subsection." },
         ] },
@@ -1735,7 +1735,7 @@ export const t = {
           "We may use your personal data to:",
           { list: [
             "respond to your inquiries, messages, and communications submitted through the Site;",
-            "process, acknowledge, and issue receipts for donations;",
+            "process and acknowledge donations;",
             "review and respond to partnership inquiries, proposals, and other submissions;",
             "administer Gwags programs, including the Gwags Scholars Program, and evaluate applications;",
             "manage the Network Directory and process network affiliation requests;",
@@ -1827,7 +1827,7 @@ export const t = {
           "We will not intentionally collect sensitive personal data (such as data revealing racial or ethnic origin, political opinions, religious or philosophical beliefs, trade union membership, genetic data, biometric data, health data, or data concerning sex life or sexual orientation) without your explicit consent for one or more specified purposes, unless otherwise permitted or required by applicable law.",
         ] },
         { heading: '15. Email Communications and Opt-Out', body: [
-          { term: '(a) Transactional Communications', desc: "When you make a donation, submit a form, or interact with certain features of the Site, we may send you transactional communications, including donation receipts, confirmations, and correspondence directly related to your interaction. These communications are necessary for the administration of your request and cannot be opted out of." },
+          { term: '(a) Transactional Communications', desc: "When you make a donation, submit a form, or interact with certain features of the Site, we may send you transactional communications, including donation confirmations and correspondence directly related to your interaction. These communications are necessary for the administration of your request and cannot be opted out of." },
           { term: '(b) Institutional Communications', desc: "With your consent, we may send you newsletters, program updates, and other institutional communications. You may opt out of these communications at any time by following the unsubscribe instructions included in such communications or by contacting us at contact@gwags.org." },
           { term: '(c) Administrative Communications', desc: "We reserve the right to send you administrative communications relating to the Site, your Account, or changes to our policies, as permitted by applicable law. These communications are not promotional in nature and cannot be opted out of." },
         ] },
@@ -1900,7 +1900,7 @@ export const t = {
       },
     },
     nav: {
-      subtitle: 'INSTITUTION D’IMPACT GLOBAL',
+      subtitle: 'GLOBAL IMPACT INSTITUTION',
       about: 'À propos de nous',
       initiatives: 'Nos actions',
       network: 'Réseau',
@@ -1909,7 +1909,7 @@ export const t = {
       dropdowns: {
         about: {
           heading: 'À propos de nous',
-          subHeading: "À propos de Gwags Institution d’Impact Global",
+          subHeading: "À propos de Gwags Global Impact Institution",
           description: 'En savoir plus sur nos origines, notre mission, notre fonctionnement et les personnes qui font Gwags.',
           links: [
             { label: 'Notre histoire', href: '/about/our-story' },
@@ -1934,7 +1934,7 @@ export const t = {
       },
     },
     hero: {
-      eyebrow: 'INSTITUTION D’IMPACT GLOBAL',
+      eyebrow: 'GLOBAL IMPACT INSTITUTION',
       h1Line1: 'Construire l’infrastructure',
       h1Line2: 'qui',
       h1Highlight: 'transforme les sociétés',
@@ -1989,7 +1989,7 @@ export const t = {
       text: 'Les défis auxquels nos sociétés font face sont trop interdépendants pour qu’une seule organisation puisse les résoudre. Gwags existe pour bâtir l’infrastructure qui rend l’action collective possible, afin que les organisations engagées dans le changement puissent agir avec les ressources, le soutien et le réseau qu’elles méritent.',
       name: 'Giovanny Bikak Mbal',
       role: 'Président du Conseil d’administration',
-      roleOrg: "Gwags Institution d’Impact Global",
+      roleOrg: "Gwags Global Impact Institution",
     },
     ourStory: {
       eyebrow: 'NOTRE HISTOIRE',
@@ -2648,12 +2648,12 @@ export const t = {
         a: "Oui. Nous utilisons le chiffrement SSL, standard du secteur, pour protéger vos informations. Nous travaillons avec Stripe, le prestataire de paiement de référence auquel font confiance certaines des plus grandes entreprises du monde. Vos informations financières sensibles ne transitent jamais par nos serveurs. Nous envoyons toutes les données directement aux serveurs conformes PCI de Stripe via SSL.",
       },
       receipt: {
-        q: 'Vais-je recevoir un reçu ?',
-        a: 'Oui. Pour obtenir un reçu pour vos archives, écrivez-nous à donate@gwags.org.',
+        q: 'Vais-je recevoir une confirmation de mon don ?',
+        a: 'Oui. Un e-mail de confirmation est envoyé à l’adresse indiquée lors de votre don. Gwags n’est pas, à ce jour, enregistrée en tant qu’organisme exonéré d’impôt. Les dons n’ouvrent donc droit à aucune déduction fiscale.',
       },
       cancel: {
         q: 'Puis-je annuler mon don récurrent ?',
-        a: "Oui, à tout moment. Dans le formulaire de don, sélectionnez « Gérer votre don mensuel. » et saisissez l’adresse e-mail utilisée pour votre don. Nous vous enverrons un lien sécurisé pour le gérer ou l’annuler. Vous pouvez aussi nous contacter à ",
+        a: "Oui, à tout moment. Utilisez le lien figurant dans votre e-mail de confirmation de don mensuel, ou sélectionnez « Gérer votre don mensuel. » dans le formulaire de don et saisissez l’adresse e-mail utilisée pour votre don. Un lien sécurisé vous sera envoyé pour le gérer ou y mettre fin. Vous pouvez également nous contacter à ",
       },
       report: {
         q: 'Signaler un problème',
@@ -2685,7 +2685,7 @@ export const t = {
         { label: 'Nous contacter', href: '/contact' },
         { label: 'Devenir partenaire', href: '/partner' },
       ]},
-      copy: "2026 Gwags Institution d’Impact Global",
+      copy: "2026 Gwags Global Impact Institution",
       privacy: 'Confidentialité',
       terms: 'Conditions',
     },
@@ -3394,7 +3394,7 @@ export const t = {
       title: "Conditions d’utilisation",
       updated: 'Dernière mise à jour : septembre 2026',
       intro: [
-        "Les présentes conditions d’utilisation (les « Conditions ») constituent un accord juridiquement contraignant entre vous (l'« utilisateur », « vous ») et Gwags Institution d’Impact Global, institution à but non lucratif constituée aux États-Unis et en République du Cameroun, ainsi que ses filiales, programmes et entités opérationnelles (collectivement, « Gwags », « l’Institution », « nous », « notre », « nos »). Les présentes Conditions régissent votre accès à ce site web et son utilisation, y compris l’ensemble des pages, fonctionnalités, applications, formulaires, portails et services numériques associés, exploités ou maintenus par Gwags (collectivement, le « Site »).",
+        "Les présentes conditions d’utilisation (les « Conditions ») constituent un accord juridiquement contraignant entre vous (l'« utilisateur », « vous ») et Gwags Global Impact Institution, institution à but non lucratif constituée aux États-Unis et en République du Cameroun, ainsi que ses filiales, programmes et entités opérationnelles (collectivement, « Gwags », « l’Institution », « nous », « notre », « nos »). Les présentes Conditions régissent votre accès à ce site web et son utilisation, y compris l’ensemble des pages, fonctionnalités, applications, formulaires, portails et services numériques associés, exploités ou maintenus par Gwags (collectivement, le « Site »).",
         "En accédant au Site ou en l’utilisant, vous reconnaissez avoir lu et compris les présentes Conditions et acceptez d’y être lié, telles qu’elles pourront être modifiées de temps à autre. Si vous n’acceptez pas les présentes Conditions, ou si le droit de votre juridiction ne les reconnaît pas, vous devez cesser immédiatement toute utilisation du Site.",
       ],
       sections: [
@@ -3459,7 +3459,7 @@ export const t = {
           { term: '(g) Conservation des Données', desc: "Gwags conserve les Contributions et les données qui leur sont associées aussi longtemps que raisonnablement nécessaire pour atteindre les objectifs décrits dans les présentes Conditions, se conformer à ses obligations légales, résoudre des différends et faire valoir ses droits, ou conformément à toute autre exigence légale applicable." },
         ] },
         { heading: '10. Communications Électroniques', body: [
-          "En utilisant le Site, en communiquant votre adresse électronique dans le cadre d’un formulaire ou de la création d’un Compte, ou en effectuant un don, vous consentez à recevoir des communications électroniques de la part de Gwags, y compris, sans s’y limiter, des reçus de dons, des confirmations de transaction, des notifications relatives à votre Compte, des correspondances de partenariat, des mises à jour de programmes et d’autres communications institutionnelles. Vous acceptez que l’ensemble des accords, avis, informations, reçus et autres communications que Gwags vous transmet par voie électronique satisfassent à toute exigence légale de forme écrite.",
+          "En utilisant le Site, en communiquant votre adresse électronique dans le cadre d’un formulaire ou de la création d’un Compte, ou en effectuant un don, vous consentez à recevoir des communications électroniques de la part de Gwags, y compris, sans s’y limiter, des confirmations de dons et de transactions, des notifications relatives à votre Compte, des correspondances de partenariat, des mises à jour de programmes et d’autres communications institutionnelles. Vous acceptez que l’ensemble des accords, avis, informations, confirmations et autres communications que Gwags vous transmet par voie électronique satisfassent à toute exigence légale de forme écrite.",
           "Vous pouvez vous désabonner des communications non transactionnelles (telles que les infolettres ou les mises à jour générales) à tout moment, en suivant les instructions de désabonnement figurant dans ces communications ou en nous contactant à contact@gwags.org. Il n’est pas possible de se désabonner des communications transactionnelles relatives aux dons, à l’activité de votre Compte ou aux avis juridiques tant que vous conservez un Compte ou un don récurrent actif.",
         ] },
         { heading: '11. Dons', body: [
@@ -3469,7 +3469,7 @@ export const t = {
           { term: '(d) Dons Affectés', desc: "Si vous affectez un don à une initiative ou à un fonds spécifique et que cette initiative n’est plus active, a atteint sa capacité de financement ou a été interrompue, Gwags se réserve le droit de réorienter le don vers une initiative similaire correspondant à l’affectation d’origine, ou vers son fonds général, à sa seule discrétion. Gwags mettra en œuvre des efforts raisonnables pour vous informer de toute réaffectation de cette nature." },
           { term: '(e) Politique de Remboursement', desc: "Les dons ne sont, en règle générale, pas remboursables. Si vous estimez qu’un don a été effectué par erreur ou sans votre autorisation, vous pouvez contacter Gwags à donate@gwags.org dans un délai de trente (30) jours suivant la transaction. Gwags examinera votre demande et déterminera, à sa seule discrétion, si un remboursement est justifié." },
           { term: '(f) Dons Récurrents', desc: "Si vous optez pour un don récurrent, vous autorisez Gwags et Stripe à débiter le montant convenu de votre moyen de paiement sélectionné, selon la fréquence que vous précisez, jusqu’à annulation. Vous pouvez annuler un don récurrent à tout moment depuis votre compte donateur ou en contactant donate@gwags.org. L’annulation prend effet à compter du prochain cycle de paiement prévu." },
-          { term: '(g) Reçus Fiscaux', desc: "Gwags délivre des reçus ouvrant droit à une déduction fiscale conformément aux lois fiscales des juridictions dans lesquelles elle est constituée. Il vous incombe seul de déterminer les conséquences fiscales de votre don au regard des lois qui vous sont applicables." },
+          { term: '(g) Statut Fiscal', desc: "Gwags n’est pas, à ce jour, enregistrée en tant qu’organisme exonéré d’impôt. Les dons versés à Gwags n’ouvrent donc droit à aucune déduction fiscale, et Gwags ne délivre pas de reçus fiscaux. Une confirmation de chaque don est envoyée par e-mail à l’adresse indiquée lors du don." },
           { term: '(h) Absence de Commissions', desc: "Gwags ne verse aucune commission, aucun honoraire d’intermédiaire ni aucune rémunération similaire à quelque personne ou entité que ce soit en lien avec la sollicitation ou le traitement des dons, sauf convention écrite contraire expressément conclue préalablement à un tel arrangement." },
           { term: '(i) Divisibilité de la Présente Section', desc: "Chaque sous-section de la présente Section est indépendante et divisible ; la nullité ou l’inopposabilité de l’une quelconque de ses sous-sections n’affecte pas la validité ou le caractère exécutoire des autres sous-sections." },
         ] },
@@ -3513,7 +3513,7 @@ export const t = {
           "Si l’une des parties ne répond pas à l’avis initial dans un délai de trente (30) jours, ou si le différend demeure non résolu à l’expiration d’un délai de soixante (60) jours à compter de la réception de l’avis initial, chaque partie peut alors porter sa réclamation devant les instances compétentes décrites à la Section 21.",
         ] },
         { heading: '21. Droit Applicable et Juridiction Compétente', body: [
-          { term: '(a) Droit Applicable', desc: "Les présentes Conditions et votre utilisation du Site sont régies et interprétées conformément aux lois des juridictions dans lesquelles Gwags Institution d’Impact Global est constituée, à savoir : (i) les lois de l’État de Washington (États-Unis d’Amérique) ; et (ii) les lois de la République du Cameroun, dans chaque cas sans égard aux principes de conflit de lois." },
+          { term: '(a) Droit Applicable', desc: "Les présentes Conditions et votre utilisation du Site sont régies et interprétées conformément aux lois des juridictions dans lesquelles Gwags Global Impact Institution est constituée, à savoir : (i) les lois de l’État de Washington (États-Unis d’Amérique) ; et (ii) les lois de la République du Cameroun, dans chaque cas sans égard aux principes de conflit de lois." },
           { term: '(b) Juridiction Exclusive', desc: "Pour tout différend lié aux activités ou à la constitution de Gwags aux États-Unis, vous consentez à la compétence exclusive des juridictions étatiques et fédérales situées dans l’État de Washington. Pour tout différend lié aux activités ou à la constitution de Gwags au Cameroun, la juridiction compétente est déterminée conformément au droit camerounais applicable." },
           { term: '(c) Divisibilité Juridictionnelle', desc: "Si une juridiction d’un pays juge une disposition des présentes Conditions nulle, illicite ou inopposable au regard de son droit, cette décision est sans effet sur la validité, la licéité ou le caractère exécutoire de cette disposition au regard du droit de l’autre juridiction dans laquelle Gwags est constituée. L’interprétation des présentes Conditions par chaque juridiction s’effectue de manière indépendante." },
         ] },
@@ -3534,7 +3534,7 @@ export const t = {
         ] },
         { heading: '25. Contact', body: [
           "Pour toute question relative aux présentes Conditions, veuillez contacter :",
-          "Gwags Institution d’Impact Global",
+          "Gwags Global Impact Institution",
           { term: 'E-mail', desc: 'contact@gwags.org' },
           { term: 'Pour toute question relative aux dons', desc: 'donate@gwags.org' },
           { term: 'Pour toute question d’accessibilité', desc: 'contact@gwags.org' },
@@ -3545,7 +3545,7 @@ export const t = {
       title: 'Politique de confidentialité',
       updated: 'Dernière mise à jour : septembre 2026',
       intro: [
-        "Gwags Institution d’Impact Global, institution à but non lucratif constituée aux États-Unis et en République du Cameroun, ainsi que ses filiales, programmes et entités opérationnelles (« Gwags », « l’Institution », « nous », « notre », « nos »), s’engage à assurer un traitement licite, loyal et transparent des données à caractère personnel.",
+        "Gwags Global Impact Institution, institution à but non lucratif constituée aux États-Unis et en République du Cameroun, ainsi que ses filiales, programmes et entités opérationnelles (« Gwags », « l’Institution », « nous », « notre », « nos »), s’engage à assurer un traitement licite, loyal et transparent des données à caractère personnel.",
         "La présente politique de confidentialité (la « Politique ») a pour objet de vous informer sur les données à caractère personnel que nous collectons, les raisons pour lesquelles nous les collectons, les cas dans lesquels nous les partageons, la manière dont nous les conservons et les protégeons, ainsi que sur la façon de gérer les communications que nous vous adressons et d’exercer les droits dont vous pouvez disposer à l’égard de vos données à caractère personnel. La présente Politique s’applique aux données à caractère personnel collectées par l’intermédiaire de ce site web et de tout autre site web, portail, formulaire, enquête ou service numérique exploité ou maintenu par Gwags (collectivement, « le Site »).",
         "En accédant au Site ou en l’utilisant, vous reconnaissez avoir lu et compris la présente Politique. Si vous n’approuvez pas les pratiques de traitement des données décrites aux présentes, veuillez cesser d’utiliser le Site.",
         "Des traductions de la présente Politique sont disponibles en français. En cas d’incohérence entre la version anglaise et la version française, la version anglaise prévaut.",
@@ -3580,7 +3580,7 @@ export const t = {
           "Nous pouvons utiliser vos données à caractère personnel pour :",
           { list: [
             "répondre à vos demandes, messages et communications soumis par l’intermédiaire du Site ;",
-            "traiter et accuser réception des dons, et en délivrer les reçus ;",
+            "traiter les dons et en accuser réception ;",
             "examiner et répondre aux demandes de partenariat, propositions et autres soumissions ;",
             "administrer les programmes de Gwags, y compris le Programme Gwags Scholars, et évaluer les candidatures ;",
             "gérer l’annuaire du réseau et traiter les demandes d’affiliation au réseau ;",
@@ -3672,7 +3672,7 @@ export const t = {
           "Nous ne collectons pas intentionnellement de données à caractère personnel sensibles (telles que les données révélant l’origine raciale ou ethnique, les opinions politiques, les convictions religieuses ou philosophiques, l’appartenance syndicale, les données génétiques, les données biométriques, les données de santé ou les données concernant la vie sexuelle ou l’orientation sexuelle) sans votre consentement explicite pour une ou plusieurs finalités déterminées, sauf lorsque le droit applicable l’autorise ou l’exige autrement.",
         ] },
         { heading: '15. Communications par Courriel et Désinscription', body: [
-          { term: '(a) Communications Transactionnelles', desc: "Lorsque vous effectuez un don, soumettez un formulaire ou interagissez avec certaines fonctionnalités du Site, nous pouvons vous adresser des communications transactionnelles, y compris des reçus de don, des confirmations et des correspondances directement liées à votre interaction. Ces communications sont nécessaires au traitement de votre demande et ne peuvent faire l’objet d’une désinscription." },
+          { term: '(a) Communications Transactionnelles', desc: "Lorsque vous effectuez un don, soumettez un formulaire ou interagissez avec certaines fonctionnalités du Site, nous pouvons vous adresser des communications transactionnelles, y compris des confirmations de don et des correspondances directement liées à votre interaction. Ces communications sont nécessaires au traitement de votre demande et ne peuvent faire l’objet d’une désinscription." },
           { term: '(b) Communications Institutionnelles', desc: "Avec votre consentement, nous pouvons vous adresser des infolettres, des mises à jour de programmes et d’autres communications institutionnelles. Vous pouvez vous désabonner de ces communications à tout moment en suivant les instructions de désabonnement qui y figurent ou en nous contactant à contact@gwags.org." },
           { term: '(c) Communications Administratives', desc: "Nous nous réservons le droit de vous adresser des communications administratives relatives au Site, à votre Compte ou à des modifications de nos politiques, dans la mesure permise par le droit applicable. Ces communications ne revêtent pas un caractère promotionnel et ne peuvent faire l’objet d’une désinscription." },
         ] },
@@ -3687,7 +3687,7 @@ export const t = {
         ] },
         { heading: '19. Contact', body: [
           "Pour toute question, préoccupation ou demande relative à la présente Politique ou à vos données à caractère personnel, veuillez contacter notre Correspondant Confidentialité des Données :",
-          "Gwags Institution d’Impact Global",
+          "Gwags Global Impact Institution",
           { term: 'E-mail', desc: 'contact@gwags.org' },
           { term: 'Pour toute question de confidentialité relative aux dons', desc: 'donate@gwags.org' },
         ] },

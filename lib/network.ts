@@ -32,11 +32,11 @@ export const NETWORK_ORGS: NetworkOrg[] = [
     },
     bio: {
       en: [
-        'The Junior Espoir Foundation was founded in memory of Junior, a child left with a disability after a coma. His family\'s experience revealed the barriers that children with disabilities or serious illnesses, and their families, face in Cameroon.',
+        'The Junior Espoir Foundation was founded in memory of Junior, a child born with a disability. His family\'s experience revealed the barriers that children with disabilities or serious illnesses, and their families, face in Cameroon.',
         "The Foundation's mission is to help build a more inclusive society, one where every child takes their full place and is seen beyond their difference. Through social and community-based initiatives, it supports vulnerable children and their families with awareness campaigns, social support, and family assistance, while bringing communities and institutional partners together around lasting projects.",
       ],
       fr: [
-        "La Fondation Junior Espoir est née en mémoire de Junior, un enfant dont la vie a basculé lorsqu’un coma l’a laissé en situation de handicap. Le parcours de sa famille a mis en lumière les obstacles que rencontrent au Cameroun les enfants en situation de handicap ou atteints de maladies graves, ainsi que leurs proches.",
+        "La Fondation Junior Espoir est née en mémoire de Junior, un enfant né en situation de handicap. Le parcours de sa famille a mis en lumière les obstacles que rencontrent au Cameroun les enfants en situation de handicap ou atteints de maladies graves, ainsi que leurs proches.",
         "La Fondation a pour mission de contribuer à la construction d’une société plus inclusive, où chaque enfant trouve pleinement sa place et est regardé au-delà de sa différence. À travers des actions sociales et communautaires, elle accompagne les enfants vulnérables et leurs familles par des campagnes de sensibilisation, le soutien social et l’aide aux familles, tout en fédérant les communautés et les partenaires institutionnels autour de projets durables.",
       ],
     },

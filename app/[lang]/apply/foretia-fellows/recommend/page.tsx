@@ -40,7 +40,7 @@ function RecommendInner() {
   async function upload() {
     if (!file) return
     setBusy(true); setError('')
-    const fd = new FormData(); fd.append('token', token); fd.append('letter', file)
+    const fd = new FormData(); fd.append('token', token); fd.append('letter', file); fd.append('lang', lang)
     try {
       const res = await fetch('/api/apply/research/recommend', { method: 'POST', body: fd })
       if (res.ok) setState('done')

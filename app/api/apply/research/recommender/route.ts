@@ -63,16 +63,20 @@ export async function POST(req: NextRequest) {
   const link = `${base}${localizePath(`/apply/foretia-fellows/recommend?token=${encodeURIComponent(token)}`, lang)}`
 
   const subject = lang === 'fr'
-    ? `Demande de lettre de recommandation — ${applicantName}`
-    : `Letter of recommendation request — ${applicantName}`
+    ? `Demande de lettre de recommandation : ${applicantName}`
+    : `Letter of recommendation request: ${applicantName}`
   const bodyHtml = lang === 'fr'
     ? `<p style="margin:0 0 16px;">Bonjour ${escapeHtml(firstName)},</p>
        <p style="margin:0 0 16px;">${escapeHtml(applicantName)} vous a désigné(e) comme référent(e) pour sa candidature au programme Foretia Fellows. Merci d’utiliser le bouton ci-dessous pour accéder à la page dédiée où vous pourrez déposer votre lettre de recommandation.</p>
        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;"><tr><td bgcolor="#0A1128" style="background:#0A1128; border-radius:6px;"><a href="${link}" style="display:inline-block; background:#0A1128; color:#ffffff !important; text-decoration:none; font-weight:600; font-size:15px; padding:12px 22px; border-radius:6px; border:1px solid #0A1128;"><font color="#ffffff">Déposer votre lettre</font></a></td></tr></table>
+       <p style="margin:0 0 4px;">Cordialement,</p>
+       <p style="margin:0 0 20px;"><strong>Département des programmes</strong><br>Gwags Global Impact Institution</p>
        <p style="margin:0; font-size:13px; color:#6B6B6B;">Cet accès vous est réservé et ne doit pas être partagé. Les lettres envoyées par courriel ne sont pas acceptées.</p>`
     : `<p style="margin:0 0 16px;">Hello ${escapeHtml(firstName)},</p>
        <p style="margin:0 0 16px;">${escapeHtml(applicantName)} has named you as a recommender for their Foretia Fellows Program application. Please use the button below to access the dedicated page where you can submit your letter of recommendation.</p>
        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;"><tr><td bgcolor="#0A1128" style="background:#0A1128; border-radius:6px;"><a href="${link}" style="display:inline-block; background:#0A1128; color:#ffffff !important; text-decoration:none; font-weight:600; font-size:15px; padding:12px 22px; border-radius:6px; border:1px solid #0A1128;"><font color="#ffffff">Upload your letter</font></a></td></tr></table>
+       <p style="margin:0 0 4px;">Sincerely,</p>
+       <p style="margin:0 0 20px;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>
        <p style="margin:0; font-size:13px; color:#6B6B6B;">This access is reserved for you and should not be shared. Letters sent by email are not accepted.</p>`
 
   try {

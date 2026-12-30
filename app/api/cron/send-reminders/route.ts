@@ -21,7 +21,7 @@ function reminderEmail(lang: 'en' | 'fr', donateUrl: string): { subject: string;
       subject: 'Un petit rappel de Gwags',
       html: renderBrandedEmail(`
         <p>Bonjour,</p>
-        <p>Vous nous aviez demandé de vous envoyer un petit rappel concernant un don à Gwags Institution d’Impact Global — le voici.</p>
+        <p>Vous nous aviez demandé de vous envoyer un petit rappel concernant un don à Gwags Global Impact Institution — le voici.</p>
         <p>Si le moment vous convient, vous pouvez contribuer ici :</p>
         <p><a href="${donateUrl}" style="color:#0A1128;font-weight:600;">Faire un don</a></p>
         <p>Il n'y a aucune obligation, et nous vous remercions sincèrement de l'intérêt que vous portez à notre mission.</p>

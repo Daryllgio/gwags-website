@@ -144,14 +144,14 @@ export async function confirmFellows(lang: Lang, email: string, firstName: strin
     ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(firstName)},</p>
        <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis votre candidature au programme Foretia Fellows 2027. Votre dossier nous est bien parvenu.</p>
        ${!letterReceived ? letterPendingFr : ''}
-       <p style="margin:0 0 16px;">Apr\u00e8s la date limite du 31 mars 2027, notre comit\u00e9 de s\u00e9lection examinera l\u2019ensemble des candidatures. Les candidat(e)s retenu(e)s seront inform\u00e9(e)s par e-mail d\u2019ici le 30 avril 2027.</p>
+       <p style="margin:0 0 16px;">Apr\u00e8s la date limite du 31 mars 2027, notre comit\u00e9 de s\u00e9lection examinera l\u2019ensemble des candidatures. Nous vous communiquerons notre d\u00e9cision en mai 2027.</p>
        <p style="margin:0 0 16px;">Pour toute question, n\u2019h\u00e9sitez pas \u00e0 nous \u00e9crire \u00e0 <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
        <p style="margin:0 0 4px;">Cordialement,</p>
-       <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Institution d\u2019Impact Global</p>`
+       <p style="margin:0;"><strong>D\u00e9partement des programmes</strong><br>Gwags Global Impact Institution</p>`
     : `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>
        <p style="margin:0 0 16px;">Thank you for applying to the 2027 Foretia Fellows Program. We have received your application.</p>
        ${!letterReceived ? letterPendingEn : ''}
-       <p style="margin:0 0 16px;">Following the March 31, 2027 deadline, our selection committee will carefully review all submissions. Selected applicants will be notified by email by April 30, 2027.</p>
+       <p style="margin:0 0 16px;">Following the March 31, 2027 deadline, our selection committee will review all applications. You can expect to hear from us with a decision in May 2027.</p>
        <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
        <p style="margin:0 0 4px;">Sincerely,</p>
        <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`

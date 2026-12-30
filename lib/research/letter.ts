@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import { researchApplicationDrafts, researchApplications, submissionDocuments } from '@/lib/db/schema'
 import { getRecommenderByDraft } from '@/lib/db/researchRecommenders'
-import { getResendClient, getFromAddress, renderBrandedEmail, escapeHtml } from '@/lib/mail'
+import { getResendClient, getFromAddress, renderBrandedEmail, escapeHtml, frDe } from '@/lib/mail'
 import { notifyResearchTeam } from '@/lib/research/notify'
 import type { ResearchAnswers } from '@/lib/research/steps'
 
@@ -56,9 +56,9 @@ export async function syncLetterToSubmission(draftId: string): Promise<void> {
           ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(info.firstName ?? '')},</p>
              <p style="margin:0 0 16px;">${escapeHtml(recName)} a soumis sa lettre de recommandation pour votre candidature au programme Foretia Fellows. Votre dossier est désormais complet.</p>
              <p style="margin:0 0 4px;">Cordialement,</p>
-             <p style="margin:0;"><strong>Département des programmes</strong><br>Gwags Institution d’Impact Global</p>`
+             <p style="margin:0;"><strong>Département des programmes</strong><br>Gwags Global Impact Institution</p>`
           : `<p style="margin:0 0 16px;">Dear ${escapeHtml(info.firstName ?? '')},</p>
-             <p style="margin:0 0 16px;">${escapeHtml(recName)} has uploaded their recommendation letter for your Foretia Fellows Program application. Your application is now complete.</p>
+             <p style="margin:0 0 16px;">${escapeHtml(recName)} has submitted their recommendation letter for your Foretia Fellows Program application. Your application is now complete.</p>
              <p style="margin:0 0 4px;">Sincerely,</p>
              <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`, fr ? 'fr' : 'en'),
       })
@@ -80,5 +80,36 @@ export async function syncRecommenderToApplication(submissionId: string, next: {
       .where(eq(researchApplications.submissionId, submissionId))
   } catch (err) {
     console.error('research recommender sync failed:', err instanceof Error ? err.message : 'unknown')
+  }
+}
+
+/* Receipt for the recommender, in the language of the upload page. Never
+   throws: the letter is already stored by the time this runs. */
+export async function confirmRecommender(draftId: string, lang: 'en' | 'fr', email: string, firstName: string): Promise<void> {
+  try {
+    const [draft] = await db.select({ answers: researchApplicationDrafts.answers }).from(researchApplicationDrafts).where(eq(researchApplicationDrafts.id, draftId)).limit(1)
+    const info = ((draft?.answers ?? {}) as ResearchAnswers).applicantInfo ?? {}
+    const applicant = escapeHtml([info.firstName, info.lastName].filter(Boolean).join(' '))
+    const fr = lang === 'fr'
+    const body = fr
+      ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(firstName)},</p>
+         <p style="margin:0 0 16px;">Nous vous remercions d\u2019avoir soumis une lettre de recommandation à l\u2019appui de la candidature ${frDe(applicant)} au programme Foretia Fellows 2027. Votre lettre nous est bien parvenue.</p>
+         <p style="margin:0 0 16px;">Aucune autre démarche n\u2019est requise de votre part.</p>
+         <p style="margin:0 0 16px;">Pour toute question, n\u2019hésitez pas à nous écrire à <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+         <p style="margin:0 0 4px;">Cordialement,</p>
+         <p style="margin:0;"><strong>Département des programmes</strong><br>Gwags Global Impact Institution</p>`
+      : `<p style="margin:0 0 16px;">Dear ${escapeHtml(firstName)},</p>
+         <p style="margin:0 0 16px;">Thank you for submitting a letter of recommendation for ${applicant}\u2019s application to the 2027 Foretia Fellows Program. We have received your letter.</p>
+         <p style="margin:0 0 16px;">No further action is required on your part.</p>
+         <p style="margin:0 0 16px;">If you have any questions, please contact us at <a href="mailto:programs@gwags.org" style="color:#0A1128;">programs@gwags.org</a>.</p>
+         <p style="margin:0 0 4px;">Sincerely,</p>
+         <p style="margin:0;"><strong>Programs Department</strong><br>Gwags Global Impact Institution</p>`
+    await getResendClient().emails.send({
+      from: getFromAddress(), to: email,
+      subject: fr ? 'Lettre de recommandation reçue\u00a0: Programme Foretia Fellows 2027' : 'Recommendation letter received: 2027 Foretia Fellows Program',
+      html: renderBrandedEmail(body, lang),
+    })
+  } catch (err) {
+    console.error('recommender confirmation email failed:', err instanceof Error ? err.message : 'unknown')
   }
 }
