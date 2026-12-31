@@ -10,7 +10,7 @@ import type { ResearchAnswers } from '@/lib/research/steps'
 
 export const runtime = 'nodejs'
 
-/* Applicant document upload (currently the unofficial transcript). Uploaded
+/* Applicant document upload (currently the academic transcript). Uploaded
    mid-draft so it survives leaving and returning; the Blob pathname is stored
    in the draft's answers JSON, and the actual submission_documents row is only
    created at final submit. Replacing a file deletes the previous one. */

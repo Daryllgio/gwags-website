@@ -17,6 +17,7 @@ const FR: Record<string, string> = {
   'Please choose a file to upload.': 'Veuillez choisir un fichier à téléverser.',
   'Please choose a file.': 'Veuillez choisir un fichier.',
   'Some steps are incomplete.': 'Certaines étapes sont incomplètes.',
+  'The application deadline has passed.': 'La date limite de candidature est dépassée.',
   'That code is not correct.': 'Ce code est incorrect.',
   'This application has already been submitted.': 'Cette candidature a déjà été soumise.',
   'This code has expired. Request a new one.': 'Ce code a expiré. Demandez-en un nouveau.',

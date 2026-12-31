@@ -442,9 +442,8 @@ export const t = {
       eligibility: {
         intro: 'The following conditions are requirements for participation in the Gwags Scholars Program. Please confirm each one.',
         conditions: {
-          enrolled: 'I am currently enrolled as an undergraduate student at a university in Cameroon.',
+          enrolled: 'I am currently enrolled at a university in Cameroon and pursuing my first degree.',
           goodStanding: 'I am currently in good academic standing at my university (not on academic probation or similar status).',
-          continuing: 'I expect to remain enrolled as an undergraduate student throughout the 2027 academic year.',
         },
         ineligible: 'Based on your answers, you do not currently meet the eligibility requirements for this program. You are welcome to reach out to programs@gwags.org with any questions.',
         referralHeading: 'Additional Information',
@@ -454,7 +453,7 @@ export const t = {
       education: {
         intro: 'Indicate the undergraduate institution you are currently enrolled in.',
         current: 'Current Institution',
-        transcriptHelp: 'Upload an unofficial transcript from your current institution. If you have attended multiple institutions, combine all transcripts into a single document before uploading.',
+        transcriptHelp: 'Upload an academic transcript from your current institution. If you have attended multiple institutions, combine all transcripts into a single document before uploading.',
       },
       written: {
         title: 'Your Academic Journey and Goals',
@@ -533,7 +532,7 @@ export const t = {
         priorIntro: 'Include any institutions you attended prior to your current institution, starting with the most recent.',
         institution: 'Institution', degree: 'Degree', fieldOfStudy: 'Field of Study',
         startDate: 'Start Date', endDate: 'End Date', current: 'This is my current institution',
-        transcript: 'Academic Transcript', transcriptHelp: 'Upload an unofficial transcript from your current institution. If you have attended multiple institutions, combine all transcripts into a single document before uploading.',
+        transcript: 'Academic Transcript', transcriptHelp: 'Upload an academic transcript from your current institution. If you have attended multiple institutions, combine all transcripts into a single document before uploading.',
       },
       experience: {
         intro: 'List all research and work experience, including non-science jobs (e.g., retail, food service, manual labor/trades, childcare, hospitality, customer service, tutoring, etc.). Include both paid and unpaid positions.',
@@ -1020,9 +1019,9 @@ export const t = {
       ],
       detailsHeading: 'Program Details',
       accordions: [
-        { title: 'Eligibility', items: ['Open to undergraduate students currently enrolled at a university in Cameroon', 'Applicants must be in good academic standing at their university', 'Applicants must expect to remain enrolled as undergraduates throughout the 2027 academic year'] },
+        { title: 'Eligibility', items: ['Open to students currently enrolled at a university in Cameroon who are pursuing their first degree', 'Applicants must be in good academic standing at their university'] },
         { title: 'Application Requirements', items: ['A current academic transcript from the applicant\'s university', 'A written response to the application prompt'] },
-        { title: 'What the Program Provides', text: 'Each scholar selected for the program receives:', items: ['A scholarship of 150,000 FCFA to support tuition and educational expenses', 'An eight-week, full-time internship placement with a partner organization', 'A stipend to support each scholar during the internship, determined according to their internship location and individual circumstances'] },
+        { title: 'What the Program Provides', text: 'Each scholar selected for the program receives:', items: ['A scholarship of 150,000 FCFA to support tuition and educational expenses', 'An eight-week, full-time internship placement with a partner organization', 'A stipend to support each scholar during the internship'] },
         { title: 'Gwags Ambassadors', text: 'Every scholar is required to serve as a Gwags Ambassador for one year from selection. Ambassadors represent Gwags within their campus and community and are expected to:', items: [
           'Promote Gwags and its initiatives',
           'Share their experience as Gwags Scholars and how the program has supported their academic and professional development',
@@ -1039,7 +1038,7 @@ export const t = {
         snapshot: [
           { label: 'Cohort Size:', value: '10' },
           { label: 'Award:', value: '150,000 FCFA scholarship' },
-          { label: 'Eligibility:', value: 'Undergraduates enrolled at a university in Cameroon' },
+          { label: 'Eligibility:', value: 'Students pursuing their first degree at a university in Cameroon' },
           { label: 'Includes:', value: 'An eight-week, full-time internship placement and a stipend to support scholars during the internship' },
           { label: 'Commitment:', value: 'Selected scholars are required to serve as Gwags Ambassadors within their campus and community for one year from selection' },
         ],
@@ -1074,9 +1073,9 @@ export const t = {
         {
           heading: 'What to know before applying',
           richBody: [
-            { label: 'Eligibility', text: 'Open to undergraduate students currently enrolled at a university in Cameroon who are in good academic standing and expect to remain enrolled throughout the 2027 academic year.' },
+            { label: 'Eligibility', text: 'Open to students currently enrolled at a university in Cameroon who are pursuing their first degree and are in good academic standing.' },
             { label: 'Application Requirements', text: 'An academic transcript and a written response to the application prompt.' },
-            { label: 'What the Program Provides', text: 'A scholarship of 150,000 FCFA, an internship placement, and a stipend determined according to each scholar\'s placement location and individual circumstances.' },
+            { label: 'What the Program Provides', text: 'A scholarship of 150,000 FCFA, an internship placement, and a stipend.' },
             { label: 'Beyond the scholarship', text: 'Every Gwags Scholar is required to serve as a Gwags Ambassador for one year from selection. Ambassadors represent Gwags within their campus and community and are expected to:', items: [
               'Promote Gwags and its initiatives, helping Gwags reach and engage more young people.',
               'Share their experience as Gwags Scholars and how the program has supported their academic and professional development.',
@@ -1262,7 +1261,7 @@ export const t = {
           title: 'Funding & Logistics',
           items: [
             'A scholarship of 150,000 FCFA to support tuition and educational expenses',
-            'A stipend to support each fellow during the placement, determined according to their placement location and individual circumstances',
+            'A stipend to support each fellow during the placement',
             'Placements take place in vetted partner laboratories across Cameroon',
             'The institution coordinates placement logistics, supervisor matching, and support for fellows',
           ],
@@ -1379,7 +1378,7 @@ export const t = {
           title: 'Logistics',
           items: [
             { q: 'Do fellows receive a scholarship?', a: 'Yes. Each fellow receives a scholarship of 150,000 FCFA to support tuition and educational expenses, in addition to the stipend.' },
-            { q: 'What is the stipend?', a: 'Fellows receive a stipend to support them during the placement. The amount is determined according to each fellow\'s placement location and individual circumstances, and is communicated at selection.' },
+            { q: 'What is the stipend?', a: 'Fellows receive a stipend to support them during the placement. The amount is the same for every fellow and is communicated at selection.' },
             { q: 'Where do placements take place?', a: 'Placements take place in vetted partner laboratories across Cameroon. The specific location depends on available projects and supervisor capacity.' },
             { q: 'Is housing or travel arranged for me?', a: 'The program does not arrange housing or travel directly, except travel to and from the research symposium, which is covered. Fellows make their own arrangements and receive a stipend to support them during the placement. The application asks where in Cameroon you have accommodation available, and this is taken into account during placement.' },
             { q: 'What language is the program conducted in?', a: 'The program operates in both English and French. Fellows should be proficient in at least one of the two languages.' },
@@ -1389,7 +1388,7 @@ export const t = {
         {
           title: 'Application',
           items: [
-            { q: 'What does the application include?', a: 'The application includes eligibility confirmations, personal and contact details, your education history with an unofficial transcript, four written statements, acceptance of the Gwags Ambassador role, and one letter of recommendation.' },
+            { q: 'What does the application include?', a: 'The application includes eligibility confirmations, personal and contact details, your education history with an academic transcript, four written statements, acceptance of the Gwags Ambassador role, and one letter of recommendation.' },
             { q: 'What is the application deadline?', a: 'Applications open on February 1, 2027 and close on March 31, 2027.' },
             { q: 'Do I need a recommendation letter?', a: 'Yes. One letter from a faculty member or academic supervisor who can speak to your preparation and suitability for research. You invite your recommender through the application, and they upload the letter through a private link. Letters sent by email are not accepted.' },
           ],
@@ -1427,28 +1426,35 @@ export const t = {
         {
           title: "Eligibility",
           items: [
-            { q: "Who is eligible to apply?", a: "The program is open to undergraduate students currently enrolled at a university in Cameroon. Applicants must be in good academic standing and expect to remain enrolled as undergraduates throughout the 2027 academic year." },
-            { q: "Are students at private universities eligible?", a: "Yes. Undergraduate students enrolled at any public or private university in Cameroon are eligible, provided they meet the other eligibility requirements." },
-            { q: "Are students in longer degree programs, such as engineering, medicine, or pharmacy, eligible?", a: "Yes. Students in programs that extend beyond a three-year bachelor's degree, such as engineering, medicine, or pharmacy, are eligible regardless of the length of the program, provided they are pursuing their first degree and meet the other eligibility requirements." },
-            { q: "Are master's or doctoral students eligible?", a: "No. The program is open to undergraduate students only. Students who already hold a bachelor's degree and are enrolled in a master's or doctoral program are not eligible." },
-            { q: "Which fields of study are eligible?", a: "All fields of study are eligible, and no discipline is given priority." },
-            { q: "What does good academic standing mean?", a: "Good academic standing means you are not on academic probation, suspension, or any similar restriction at your institution. There is no minimum grade required. Your academic record is reviewed as part of the overall selection process." },
+            { q: "Who is eligible to apply?", a: "The program is open to students enrolled at a university or other higher education institution in Cameroon who are studying at or below the bachelor's degree level. Applicants must be in good academic standing." },
+            { q: "What does “at or below the bachelor's degree level” mean?", a: "You are eligible if you are enrolled in one of the following programs:\n- **Anglophone system:** bachelor's degree or HND\n- **Francophone system:** licence, BTS or DUT\nStudents in longer programs that do not award a bachelor's degree are also eligible during their first three years of study (see below)." },
+            { q: "Is my program eligible if it lasts longer than three years?", a: "It depends on the diploma your program leads to:\n- **If it leads to a bachelor's degree:** yes, in every year of study, including the final year. This applies, for example, to four- or five-year bachelor's programs in engineering or nursing.\n- **If it leads to a higher diploma without awarding a bachelor's degree first:** yes, but only during your first three years of study. This applies, for example, to the Doctor of Medicine, the Doctor of Pharmacy, the Doctor of Dental Surgery and five-year engineering diplomas." },
+            { q: "Are students in grandes écoles eligible?", a: "Yes. Students in a three-year grande école program, such as the ingénieur des travaux or the DIPES I, are eligible in any year of study. Students in a five-year grande école program, such as the ingénieur de conception, are eligible during their first three years of study." },
+            { q: "Are holders of an HND, BTS or DUT eligible?", a: "Yes, if they are currently enrolled in a bachelor's degree program." },
+            { q: "Are master's or doctoral students eligible?", a: "No. Students enrolled in a master's or doctoral program, and students who already hold a bachelor's degree, are not eligible." },
+            { q: "Can I apply if I am in my final year?", a: "Yes, if you are in the final year of a bachelor's degree, HND, BTS or DUT program." },
+            { q: "Are students at private institutions eligible?", a: "Yes. Students at public and private universities and higher education institutes in Cameroon are eligible, provided they meet the other eligibility requirements." },
+            { q: "Can international students apply?", a: "No. The program is open to Cameroonian citizens only." },
+            { q: "Which fields of study are eligible?", a: "All fields of study are eligible." },
+            { q: "What does good academic standing mean?", a: "Good academic standing means you are not on academic probation, suspension, or any similar restriction at your institution." },
           ],
         },
         {
           title: "Application",
           items: [
-            { q: "Which transcript should I provide?", a: "Please provide an unofficial transcript from your current institution. If you have attended more than one institution, all transcripts should be combined into a single document. Your application can be saved without a transcript but cannot be submitted until one has been uploaded." },
-            { q: "Do I need a letter of recommendation?", a: "No. The Gwags Scholars Program does not require a letter of recommendation." },
+            { q: "Which transcript should I provide?", a: "Please provide an academic transcript from your current institution. If you have attended more than one institution, all transcripts should be combined into a single document." },
+            { q: "What transcript should I provide if I am in my first year?", a: "Please provide your first-semester transcript." },
+            { q: "Do I need a letter of recommendation?", a: "No. A letter of recommendation is not required." },
             { q: "Is there an application fee?", a: "No. The application is free of charge." },
-            { q: "What are the application dates?", a: "Applications open on **January 4, 2027** and close on **March 31, 2027**." },
+            { q: "What are the application dates?", a: "Applications open on **January 4, 2027** and close on **March 31, 2027, at 11:59 p.m.** (Cameroon time)." },
             { q: "Can I edit my application after submitting it?", a: "No. You may save a draft of your application and return to edit it at any time before submission. Once submitted, it can no longer be modified." },
           ],
         },
         {
           title: "Selection",
           items: [
-            { q: "How are Scholars selected?", a: "Applications are evaluated based on academic merit, as reflected in your transcript, and on the quality and substance of your written response." },
+            { q: "How are Scholars selected?", a: "Applications are evaluated based on academic merit, as reflected in your transcript, and on the quality and substance of your written responses." },
+            { q: "Is there an interview?", a: "No. Selection is based solely on your application." },
             { q: "How many Scholars will be selected?", a: "**10 Scholars** will be selected for the 2027 cohort." },
             { q: "When will I know the outcome?", a: "You will be notified of the outcome in **May 2027** at the email address you provided in your application." },
           ],
@@ -1456,25 +1462,27 @@ export const t = {
         {
           title: "Program Benefits",
           items: [
-            { q: "What do Scholars receive?", a: "Each Scholar receives a scholarship of **150,000 FCFA** to support tuition and educational expenses, an eight-week, full-time internship placement with a partner organization, and a stipend for the duration of the internship placement." },
-            { q: "How is the stipend determined?", a: "The stipend supports Scholars during their internship placement. The amount is determined according to each Scholar's internship location and individual circumstances, and is communicated upon selection." },
+            { q: "What do Scholars receive?", a: "Each Scholar receives a scholarship of **150,000 FCFA** to help cover tuition and education-related expenses, an eight-week internship placement with a partner organization, and a stipend." },
+            { q: "What is the purpose of the stipend?", a: "The stipend is intended to help Scholars cover their expenses during the internship placement, such as transportation. The amount is the same for every Scholar and is communicated upon selection." },
+            { q: "How are the scholarship and stipend paid?", a: "The scholarship and stipend are each paid in two equal installments, in **July** and **August 2027**, through Orange Money or MTN Mobile Money, to the account you provide. Payments are spread across the internship period because they are conditional on completing it." },
           ],
         },
         {
           title: "Internship",
           items: [
             { q: "Is the internship required?", a: "Yes. The internship is an integral part of the program, and every Scholar is required to complete it." },
-            { q: "When does the internship take place?", a: "The internship is a full-time, eight-week placement taking place from **July to August 2027**." },
+            { q: "When does the internship take place?", a: "The internship is an eight-week placement taking place from **July to August 2027**." },
             { q: "Where do internships take place?", a: "Internships take place with partner organizations across Cameroon. The application asks where in Cameroon you would have accommodation during the internship, whether in your own home or with family, relatives, or friends. This information is taken into account when matching you with a host organization." },
-            { q: "Can I choose my host organization or the field of my internship?", a: "Internship placements are decided by the program team. We consider your field of study, the locations where you have accommodation, and available spots at host organizations, with the aim of offering a placement relevant to your studies. A placement with a specific organization or in a specific sector cannot be guaranteed." },
-            { q: "Is housing or travel arranged for me?", a: "No. Housing and travel are not arranged by the program and remain the responsibility of each Scholar. Each Scholar receives a stipend to help cover expenses during the internship placement." },
-            { q: "Can I take classes or hold a job during the internship?", a: "No. The internship is a full-time commitment for the entire eight-week period, and Scholars may not hold other academic or professional obligations during that time." },
+            { q: "Can I choose my host organization or the field of my internship?", a: "Internship placements are decided by our Programs Department. We consider your field of study, the locations where you have accommodation, and available spots at host organizations, with the aim of offering a placement relevant to your studies. A placement with a specific organization or in a specific sector cannot be guaranteed." },
+            { q: "Does the program provide housing?", a: "No. Housing is not provided by the program and remains the responsibility of each Scholar." },
+            { q: "Can I take classes or hold a job during the internship?", a: "No. The internship is a full-time commitment for the entire eight-week period, and Scholars may not take on any other academic or professional commitments during that time." },
+            { q: "What happens if I do not complete the internship?", a: "Payment of the scholarship and stipend is conditional on completing the internship. A Scholar who does not complete it does not receive the remaining payments." },
           ],
         },
         {
           title: "Gwags Ambassadors",
           items: [
-            { q: "Are Scholars required to serve as Gwags Ambassadors?", a: "Yes. Every Scholar is required to serve as a Gwags Ambassador, and applicants accept this role as part of the application." },
+            { q: "Are Scholars required to serve as Gwags Ambassadors?", a: "Yes. Every Scholar is required to serve as a Gwags Ambassador." },
             { q: "How long do Scholars serve as Ambassadors?", a: "Scholars serve as Gwags Ambassadors for a one-year term from the date of selection." },
             { q: "What do Gwags Ambassadors do?", a: "Ambassadors represent Gwags within their campus and community. They promote Gwags and its initiatives, share their experience in the program, and help Gwags understand the needs and challenges facing students in their community." },
           ],
@@ -2287,9 +2295,8 @@ export const t = {
       eligibility: {
         intro: 'Les conditions suivantes sont requises pour participer au programme Gwags Scholars. Veuillez confirmer chacune d\u2019elles.',
         conditions: {
-          enrolled: 'Je suis actuellement inscrit(e) en premier cycle universitaire dans une universit\u00e9 au Cameroun.',
+          enrolled: 'Je suis actuellement inscrit(e) dans une université au Cameroun et je prépare mon premier diplôme universitaire.',
           goodStanding: 'Je suis en r\u00e8gle sur le plan acad\u00e9mique dans mon universit\u00e9 et ne fais l\u2019objet d\u2019aucune sanction acad\u00e9mique.',
-          continuing: 'Je pr\u00e9vois de rester inscrit(e) en premier cycle tout au long de l\u2019ann\u00e9e acad\u00e9mique 2027.',
         },
         ineligible: 'D\u2019apr\u00e8s vos r\u00e9ponses, vous ne remplissez pas actuellement les conditions d\u2019admissibilit\u00e9 de ce programme. N\u2019h\u00e9sitez pas \u00e0 \u00e9crire \u00e0 programs@gwags.org pour toute question.',
         referralHeading: 'Informations compl\u00e9mentaires',
@@ -2299,7 +2306,7 @@ export const t = {
       education: {
         intro: 'Indiquez l\u2019\u00e9tablissement de premier cycle dans lequel vous \u00eates actuellement inscrit(e).',
         current: '\u00c9tablissement actuel',
-        transcriptHelp: 'T\u00e9l\u00e9versez un relev\u00e9 de notes non officiel de votre \u00e9tablissement actuel. Si vous avez fr\u00e9quent\u00e9 plusieurs \u00e9tablissements, combinez tous les relev\u00e9s en un seul document avant de le t\u00e9l\u00e9verser.',
+        transcriptHelp: 'T\u00e9l\u00e9versez un relev\u00e9 de notes de votre \u00e9tablissement actuel. Si vous avez fr\u00e9quent\u00e9 plusieurs \u00e9tablissements, combinez tous les relev\u00e9s en un seul document avant de le t\u00e9l\u00e9verser.',
       },
       written: {
         title: 'Votre parcours acad\u00e9mique et vos objectifs',
@@ -2378,7 +2385,7 @@ export const t = {
         priorIntro: 'Indiquez tout établissement fréquenté avant votre établissement actuel, en commençant par le plus récent.',
         institution: 'Établissement', degree: 'Diplôme', fieldOfStudy: 'Domaine d’études',
         startDate: 'Date de début', endDate: 'Date de fin', current: 'Il s’agit de mon établissement actuel',
-        transcript: 'Relevé de notes', transcriptHelp: 'Téléversez un relevé de notes non officiel de votre établissement actuel. Si vous avez fréquenté plusieurs établissements, combinez tous les relevés en un seul document avant de le téléverser.',
+        transcript: 'Relevé de notes', transcriptHelp: 'Téléversez un relevé de notes de votre établissement actuel. Si vous avez fréquenté plusieurs établissements, combinez tous les relevés en un seul document avant de le téléverser.',
       },
       experience: {
         intro: 'Indiquez votre expérience de recherche et votre expérience professionnelle, y compris hors du domaine scientifique, rémunérées ou non. Cette section est facultative.',
@@ -2865,9 +2872,9 @@ export const t = {
       ],
       detailsHeading: 'Détails du programme',
       accordions: [
-        { title: 'Admissibilité', items: ['Ouvert aux étudiants de licence actuellement inscrits dans une université du Cameroun', 'Les candidat(e)s doivent être en règle sur le plan académique dans leur université', 'Les candidat(e)s doivent prévoir de rester inscrit(e)s en premier cycle tout au long de l’année universitaire 2027'] },
+        { title: 'Admissibilité', items: ['Ouvert aux étudiant(e)s inscrit(e)s dans une université au Cameroun qui préparent leur premier diplôme universitaire', 'Les candidat(e)s doivent être en règle sur le plan académique dans leur université'] },
         { title: 'Conditions de candidature', items: ['Un relevé de notes récent délivré par l’université de l’étudiant(e)', 'Une réponse écrite à la question de candidature'] },
-        { title: 'Ce que le programme offre', text: 'Chaque boursier(ère) sélectionné(e) reçoit :', items: ['Une bourse de 150 000 FCFA pour soutenir les frais de scolarité et les dépenses éducatives', 'Un stage de huit semaines à temps plein au sein d’une organisation partenaire', 'Une allocation destinée à soutenir chaque boursier(ère) pendant le stage, déterminée en fonction de son lieu de stage et de sa situation personnelle'] },
+        { title: 'Ce que le programme offre', text: 'Chaque boursier(ère) sélectionné(e) reçoit :', items: ['Une bourse de 150 000 FCFA pour soutenir les frais de scolarité et les dépenses éducatives', 'Un stage de huit semaines à temps plein au sein d’une organisation partenaire', 'Une allocation destinée à soutenir chaque boursier(ère) pendant le stage'] },
         { title: 'Ambassadeurs Gwags', text: 'Chaque boursier(ère) est tenu(e) d’exercer le rôle d’ambassadeur(rice) Gwags pendant un an à compter de sa sélection. Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté et sont appelés à :', items: [
           'Promouvoir Gwags et ses initiatives',
           'Partager leur expérience en tant que boursiers(ères) Gwags et la manière dont le programme a contribué à leur développement académique et professionnel',
@@ -2884,7 +2891,7 @@ export const t = {
         snapshot: [
           { label: 'Taille de la cohorte :', value: '10' },
           { label: 'Bourse :', value: 'Bourse de 150 000 FCFA' },
-          { label: 'Admissibilité :', value: 'Étudiants de licence inscrits dans une université au Cameroun' },
+          { label: 'Admissibilité :', value: 'Étudiant(e)s préparant leur premier diplôme dans une université au Cameroun' },
           { label: 'Comprend :', value: 'Un stage de huit semaines à temps plein et une allocation destinée à soutenir les boursiers(ères) pendant le stage' },
           { label: 'Engagement :', value: 'Les boursiers(ères) sélectionné(e)s sont tenu(e)s d’exercer le rôle d’ambassadeur(rice) Gwags au sein de leur établissement et de leur communauté pendant un an à compter de leur sélection' },
         ],
@@ -2919,9 +2926,9 @@ export const t = {
         {
           heading: 'Ce qu’il faut savoir avant de postuler',
           richBody: [
-            { label: 'Admissibilité', text: 'Ouvert aux étudiants de licence actuellement inscrits dans une université du Cameroun, en règle sur le plan académique et qui prévoient de rester inscrits tout au long de l’année universitaire 2027.' },
+            { label: 'Admissibilité', text: 'Ouvert aux étudiant(e)s inscrit(e)s dans une université au Cameroun qui préparent leur premier diplôme universitaire et sont en règle sur le plan académique.' },
             { label: 'Conditions de candidature', text: 'Un relevé de notes académique et une réponse écrite à la question de candidature.' },
-            { label: 'Ce que le programme offre', text: 'Une bourse de 150 000 FCFA, un stage et une allocation déterminée en fonction du lieu d’affectation et de la situation personnelle de chaque boursier(ère).' },
+            { label: 'Ce que le programme offre', text: 'Une bourse de 150 000 FCFA, un stage et une allocation.' },
             { label: 'Ambassadeurs Gwags', text: "Chaque boursier(ère) est tenu(e) d’exercer le rôle d’ambassadeur(rice) Gwags pendant un an à compter de sa sélection. Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté et sont appelés à :", items: [
               'Faire connaître Gwags et ses initiatives, afin de toucher et de mobiliser davantage de jeunes.',
               'Partager leur expérience en tant que boursiers(ères) Gwags et la manière dont le programme a contribué à leur développement académique et professionnel.',
@@ -3107,7 +3114,7 @@ export const t = {
           title: 'Financement et logistique',
           items: [
             'Une bourse de 150 000 FCFA pour soutenir les frais de scolarité et les dépenses éducatives',
-            'Une allocation destinée à soutenir chaque fellow pendant le stage, déterminée en fonction de son lieu d’affectation et de sa situation personnelle',
+            'Une allocation destinée à soutenir chaque fellow pendant le stage',
             'Les stages se déroulent dans des laboratoires partenaires sélectionnés dans tout le Cameroun',
             'L’institution coordonne la logistique des affectations, le jumelage avec les superviseurs et le soutien aux fellows',
           ],
@@ -3224,7 +3231,7 @@ export const t = {
           title: 'Logistique',
           items: [
             { q: 'Les fellows reçoivent-ils une bourse ?', a: 'Oui. Chaque fellow reçoit une bourse de 150 000 FCFA pour soutenir les frais de scolarité et les dépenses éducatives, en plus de l’allocation.' },
-            { q: 'En quoi consiste l’allocation ?', a: 'Les fellows reçoivent une allocation destinée à les soutenir pendant le stage. Son montant est déterminé en fonction du lieu d’affectation et de la situation personnelle de chaque fellow, et est communiqué lors de la sélection.' },
+            { q: 'En quoi consiste l’allocation ?', a: 'Les fellows reçoivent une allocation destinée à les soutenir pendant le stage. Son montant est identique pour tous les fellows et communiqué lors de la sélection.' },
             { q: 'Où se déroulent les stages ?', a: 'Les stages se déroulent dans des laboratoires partenaires sélectionnés dans tout le Cameroun. L’emplacement spécifique dépend des projets disponibles et de la capacité des superviseurs.' },
             { q: 'Le logement et le transport sont-ils organisés pour moi ?', a: 'Le programme n’organise pas directement le logement ni le transport, à l’exception du transport aller-retour vers le symposium de recherche, qui est pris en charge. Les fellows s’organisent par eux-mêmes et reçoivent une allocation destinée à les soutenir pendant le stage. Le formulaire de candidature vous demande où vous disposez d’un hébergement au Cameroun, et cette information est prise en compte lors de l’affectation.' },
             { q: 'Dans quelle langue le programme se déroule-t-il ?', a: 'Le programme se déroule en anglais et en français. Les fellows doivent maîtriser au moins l’une des deux langues.' },
@@ -3234,7 +3241,7 @@ export const t = {
         {
           title: 'Candidature',
           items: [
-            { q: 'Que comprend la candidature ?', a: 'La candidature comprend la confirmation des conditions d’admissibilité, vos informations personnelles et vos coordonnées, votre parcours académique accompagné d’un relevé de notes non officiel, quatre déclarations écrites, l’acceptation du rôle d’ambassadeur(rice) Gwags et une lettre de recommandation.' },
+            { q: 'Que comprend la candidature ?', a: 'La candidature comprend la confirmation des conditions d’admissibilité, vos informations personnelles et vos coordonnées, votre parcours académique accompagné d’un relevé de notes, quatre déclarations écrites, l’acceptation du rôle d’ambassadeur(rice) Gwags et une lettre de recommandation.' },
             { q: 'Quelle est la date limite de candidature ?', a: 'Les candidatures ouvrent le 1er février 2027 et ferment le 31 mars 2027.' },
             { q: 'Ai-je besoin d’une lettre de recommandation ?', a: 'Oui. Une lettre d’un membre du corps professoral ou d’un superviseur académique pouvant attester de votre préparation et de votre aptitude à la recherche. Vous invitez votre référent(e) depuis le formulaire de candidature, et il ou elle dépose la lettre au moyen d’un lien privé. Les lettres envoyées par e-mail ne sont pas acceptées.' },
           ],
@@ -3272,56 +3279,65 @@ export const t = {
         {
           title: "Admissibilité",
           items: [
-            { q: "Qui peut postuler ?", a: "Le programme est ouvert aux étudiant(e)s de premier cycle actuellement inscrit(e)s dans une université au Cameroun. Les candidat(e)s doivent être en règle sur le plan académique et prévoir de rester inscrit(e)s en premier cycle tout au long de l’année universitaire 2027." },
-            { q: "Les étudiant(e)s des universités privées sont-ils(elles) éligibles ?", a: "Oui. Les étudiant(e)s de premier cycle inscrit(e)s dans toute université publique ou privée au Cameroun sont éligibles, sous réserve de remplir les autres critères d’éligibilité." },
-            { q: "Les étudiant(e)s inscrit(e)s dans des formations longues, comme l’ingénierie, la médecine ou la pharmacie, peuvent-ils postuler ?", a: "Oui. Les étudiant(e)s inscrit(e)s dans une formation qui dépasse les trois années de licence, comme l’ingénierie, la médecine ou la pharmacie, peuvent postuler, quelle que soit la durée de la formation, dès lors qu’il s’agit de leur premier diplôme et qu’ils remplissent les autres critères d’admissibilité." },
-            { q: "Les étudiant(e)s en master ou en doctorat peuvent-ils postuler ?", a: "Non. Le programme est réservé aux étudiant(e)s de premier cycle. Les titulaires d’une licence inscrit(e)s en master ou en doctorat ne sont pas admissibles." },
-            { q: "Quelles filières sont admissibles ?", a: "Toutes les filières sont admissibles, sans priorité accordée à une discipline en particulier." },
-            { q: "Que signifie être en règle sur le plan académique ?", a: "Être en règle sur le plan académique signifie ne faire l’objet d’aucune sanction académique, suspension ou restriction similaire dans son établissement. Aucune moyenne minimale n’est exigée. Votre parcours académique est examiné dans le cadre du processus global de sélection." },
+            { q: "Qui peut postuler ?", a: "Le programme est ouvert aux étudiant(e)s inscrit(e)s dans une université ou un autre établissement d’enseignement supérieur au Cameroun, qui suivent une formation de niveau licence ou inférieur. Les candidat(e)s doivent être en règle sur le plan académique." },
+            { q: "Que signifie « niveau licence ou inférieur » ?", a: "Vous êtes éligible si vous êtes inscrit(e) dans l’une des formations suivantes :\n- **Sous-système francophone :** licence, BTS ou DUT\n- **Sous-système anglophone :** bachelor’s degree ou HND\nLes étudiant(e)s inscrit(e)s dans une formation plus longue qui ne délivre pas de licence sont également éligibles pendant leurs trois premières années d’études (voir ci-dessous)." },
+            { q: "Ma formation est-elle éligible si elle dure plus de trois ans ?", a: "Cela dépend du diplôme auquel elle conduit :\n- **Si elle conduit à une licence :** oui, pour chaque année d’études, y compris la dernière. C’est le cas, par exemple, de certaines formations de quatre ou cinq ans en ingénierie ou en sciences infirmières.\n- **Si elle conduit à un diplôme supérieur sans délivrer de licence au préalable :** oui, mais uniquement pendant vos trois premières années d’études. C’est le cas, par exemple, du doctorat en médecine, du doctorat en pharmacie, du doctorat en chirurgie dentaire et des diplômes d’ingénieur en cinq ans." },
+            { q: "Les étudiant(e)s des grandes écoles sont-ils(elles) éligibles ?", a: "Oui. Les étudiant(e)s inscrit(e)s dans une formation de trois ans en grande école, comme le cycle des ingénieurs des travaux ou le DIPES I, sont éligibles quelle que soit leur année d’études. Les étudiant(e)s inscrit(e)s dans une formation de cinq ans en grande école, comme le cycle des ingénieurs de conception, sont éligibles pendant leurs trois premières années d’études." },
+            { q: "Les titulaires d’un HND, d’un BTS ou d’un DUT sont-ils(elles) éligibles ?", a: "Oui, à condition d’être actuellement inscrit(e)s en licence." },
+            { q: "Les étudiant(e)s en master ou en doctorat sont-ils(elles) éligibles ?", a: "Non. Les étudiant(e)s inscrit(e)s en master ou en doctorat, ainsi que les titulaires d’une licence, ne sont pas éligibles." },
+            { q: "Puis-je postuler si je suis en dernière année ?", a: "Oui, si vous êtes en dernière année de licence, de HND, de BTS ou de DUT." },
+            { q: "Les étudiant(e)s des établissements privés sont-ils(elles) éligibles ?", a: "Oui. Les étudiant(e)s des universités et instituts d’enseignement supérieur publics et privés au Cameroun sont éligibles, sous réserve de remplir les autres critères d’éligibilité." },
+            { q: "Les étudiant(e)s étranger(ère)s peuvent-ils(elles) postuler ?", a: "Non. Le programme est réservé aux étudiant(e)s de nationalité camerounaise." },
+            { q: "Quelles filières sont admissibles ?", a: "Toutes les filières sont admissibles." },
+            { q: "Que signifie être en règle sur le plan académique ?", a: "Être en règle sur le plan académique signifie ne faire l’objet d’aucune sanction académique, suspension ou restriction similaire dans son établissement." },
           ],
         },
         {
           title: "Candidature",
           items: [
-            { q: "Quel relevé de notes dois-je fournir ?", a: "Veuillez fournir un relevé de notes non officiel de votre établissement actuel. Si vous avez fréquenté plusieurs établissements, l’ensemble de vos relevés doit être regroupé dans un seul document. Votre candidature peut être enregistrée sans relevé de notes, mais elle ne peut être soumise qu’une fois celui-ci ajouté." },
-            { q: "Une lettre de recommandation est-elle nécessaire ?", a: "Non. Le programme Gwags Scholars n’exige pas de lettre de recommandation." },
-            { q: "Des frais de candidature sont-ils demandés ?", a: "Non. La candidature est entièrement gratuite." },
-            { q: "Quelles sont les dates de candidature ?", a: "Les candidatures ouvrent le **4 janvier 2027** et ferment le **31 mars 2027**." },
+            { q: "Quel relevé de notes dois-je fournir ?", a: "Veuillez fournir un relevé de notes de votre établissement actuel. Si vous avez fréquenté plusieurs établissements, l’ensemble de vos relevés doit être regroupé dans un seul document." },
+            { q: "Quel relevé de notes dois-je fournir si je suis en première année ?", a: "Veuillez fournir le relevé de notes de votre premier semestre." },
+            { q: "Une lettre de recommandation est-elle nécessaire ?", a: "Non. Aucune lettre de recommandation n’est requise." },
+            { q: "Y a-t-il des frais de candidature ?", a: "Non. La candidature est entièrement gratuite." },
+            { q: "Quelles sont les dates de candidature ?", a: "Les candidatures ouvrent le **4 janvier 2027** et ferment le **31 mars 2027 à 23 h 59** (heure du Cameroun)." },
             { q: "Puis-je modifier ma candidature après l’avoir soumise ?", a: "Non. Vous pouvez enregistrer un brouillon de votre candidature et revenir le modifier à tout moment avant la soumission. Une fois soumise, elle ne peut plus être modifiée." },
           ],
         },
         {
           title: "Sélection",
           items: [
-            { q: "Comment les boursiers(ères) sont-ils sélectionnés ?", a: "Les candidatures sont évaluées sur la base du mérite académique, apprécié à partir de votre relevé de notes, ainsi que de la qualité et de la substance de votre réponse écrite." },
+            { q: "Comment les boursiers(ères) sont-ils sélectionnés ?", a: "Les candidatures sont évaluées sur la base du mérite académique, apprécié à partir de votre relevé de notes, ainsi que de la qualité et de la substance de vos réponses écrites." },
+            { q: "Y a-t-il un entretien ?", a: "Non. La sélection repose uniquement sur votre dossier de candidature." },
             { q: "Combien de boursiers(ères) seront sélectionné(e)s ?", a: "**10 boursiers(ères)** seront sélectionné(e)s pour la cohorte 2027." },
-            { q: "Quand connaîtrai-je le résultat ?", a: "Vous serez informé(e) du résultat en **mai 2027** à l’adresse e-mail que vous avez indiquée dans votre candidature." },
+            { q: "Quand connaîtrai-je le résultat ?", a: "Vous serez informé(e) du résultat en **mai 2027** à l’adresse e-mail fournie dans votre candidature." },
           ],
         },
         {
           title: "Avantages du programme",
           items: [
-            { q: "Que reçoivent les boursiers(ères) ?", a: "Chaque boursier(ère) reçoit une bourse de **150 000 FCFA** destinée à soutenir les frais de scolarité et les dépenses éducatives, un stage de huit semaines à temps plein au sein d’une organisation partenaire et une allocation pour toute la durée du stage." },
-            { q: "Comment l’allocation est-elle déterminée ?", a: "L’allocation soutient les boursiers(ères) pendant leur stage. Son montant est fixé en fonction du lieu de stage et de la situation personnelle de chacun(e), et communiqué au moment de la sélection." },
+            { q: "Que reçoivent les boursiers(ères) ?", a: "Chaque boursier(ère) reçoit une bourse de **150 000 FCFA** destinée à couvrir ses frais de scolarité et les dépenses liées à ses études, un stage de huit semaines au sein d’une organisation partenaire et une allocation." },
+            { q: "À quoi sert l’allocation ?", a: "L’allocation est destinée à aider les boursiers(ères) à couvrir leurs frais liés au stage, notamment le transport. Son montant est identique pour tous les boursiers(ères) et communiqué au moment de la sélection." },
+            { q: "Comment la bourse et l’allocation sont-elles versées ?", a: "La bourse et l’allocation sont chacune versées en deux tranches égales, en **juillet** et en **août 2027**, par Orange Money ou MTN Mobile Money, sur le compte que vous aurez communiqué. Les versements sont répartis sur la durée du stage, car ils sont conditionnés à son accomplissement." },
           ],
         },
         {
           title: "Stage",
           items: [
             { q: "Le stage est-il obligatoire ?", a: "Oui. Le stage fait partie intégrante du programme et chaque boursier(ère) est tenu(e) de l’effectuer." },
-            { q: "Quand le stage a-t-il lieu ?", a: "Le stage, d’une durée de huit semaines à temps plein, se déroule de **juillet à août 2027**." },
-            { q: "Où les stages ont-ils lieu ?", a: "Les stages se déroulent au sein d’organisations partenaires à travers le Cameroun. La candidature vous demande où vous disposeriez d’un logement pendant le stage, que ce soit chez vous ou chez de la famille, des proches ou des amis. Cette information est prise en compte lors de votre affectation à une organisation d’accueil." },
-            { q: "Puis-je choisir mon organisation d’accueil ou le domaine de mon stage ?", a: "Les affectations de stage sont décidées par l’équipe du programme. Nous tenons compte de votre filière, des lieux où vous disposez d’un logement et des places disponibles au sein des organisations d’accueil, afin de vous proposer un stage en lien avec vos études. Une affectation dans une organisation ou un secteur précis ne peut pas être garantie." },
-            { q: "Le logement ou le transport sont-ils pris en charge ?", a: "Non. Le logement et le transport ne sont pas organisés par le programme et relèvent de la responsabilité de chaque boursier(ère). Chaque boursier(ère) perçoit une allocation destinée à couvrir une partie de ses frais pendant le stage." },
-            { q: "Puis-je suivre des cours ou occuper un emploi pendant le stage ?", a: "Non. Le stage exige un engagement à temps plein pendant toute la durée des huit semaines, et les boursiers(ères) ne peuvent assumer aucune autre obligation académique ou professionnelle pendant cette période." },
+            { q: "Quand se déroule le stage ?", a: "Le stage, d’une durée de huit semaines, se déroule de **juillet à août 2027**." },
+            { q: "Où se déroulent les stages ?", a: "Les stages se déroulent au sein d’organisations partenaires à travers le Cameroun. Le formulaire de candidature vous demande où vous disposeriez d’un logement pendant le stage, que ce soit chez vous, chez des proches ou des amis. Cette information est prise en compte lors de votre affectation à une organisation d’accueil." },
+            { q: "Puis-je choisir mon organisation d’accueil ou le domaine de mon stage ?", a: "Les affectations de stage sont décidées par notre Département des programmes. Nous tenons compte de votre filière, des lieux où vous disposez d’un logement et des places disponibles au sein des organisations d’accueil, afin de vous attribuer un stage en lien avec vos études. Une affectation dans une organisation ou un secteur précis ne peut pas être garantie." },
+            { q: "Le programme fournit-il un logement ?", a: "Non. Le logement n’est pas fourni par le programme et relève de la responsabilité de chaque boursier(ère)." },
+            { q: "Puis-je suivre des cours ou exercer un emploi en parallèle du stage ?", a: "Non. Le stage exige un engagement à temps plein pendant toute la durée des huit semaines, et les boursiers(ères) ne peuvent assumer aucune autre obligation académique ou professionnelle pendant cette période." },
+            { q: "Que se passe-t-il si je n’effectue pas l’intégralité du stage ?", a: "Le versement de la bourse et de l’allocation est conditionné à l’accomplissement du stage. Un(e) boursier(ère) qui ne l’effectue pas en entier ne perçoit pas les versements restants." },
           ],
         },
         {
           title: "Ambassadeurs Gwags",
           items: [
-            { q: "Les boursiers(ères) doivent-ils exercer le rôle d’ambassadeur(rice) Gwags ?", a: "Oui. Chaque boursier(ère) est tenu(e) d’exercer le rôle d’ambassadeur(rice) Gwags, et les candidat(e)s acceptent ce rôle au moment de leur candidature." },
+            { q: "Les boursiers(ères) doivent-ils exercer le rôle d’ambassadeur(rice) Gwags ?", a: "Oui. Chaque boursier(ère) est tenu(e) d’exercer le rôle d’ambassadeur(rice) Gwags." },
             { q: "Pendant combien de temps les boursiers(ères) exercent-ils ce rôle ?", a: "Les boursiers(ères) exercent le rôle d’ambassadeur(rice) Gwags pour un mandat d’un an à compter de la date de leur sélection." },
-            { q: "Quel est le rôle d’un(e) ambassadeur(rice) Gwags ?", a: "Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté. Ils font connaître Gwags et ses initiatives, partagent leur expérience au sein du programme et aident Gwags à comprendre les besoins et les défis des étudiant(e)s de leur communauté." },
+            { q: "Quel est le rôle d’un(e) ambassadeur(rice) Gwags ?", a: "Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté. Ils font connaître Gwags et ses initiatives, partagent leur expérience au sein du programme et aident Gwags à comprendre les besoins et les défis auxquels les étudiant(e)s de leur communauté font face." },
           ],
         },
       ],

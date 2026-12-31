@@ -6,7 +6,7 @@ import { db } from '@/lib/db/client'
 import { submissions } from '@/lib/db/schema'
 import { findSubmissionByIdempotencyKey } from '@/lib/db/submissions'
 import { getPortalDraft } from '@/lib/portal/drafts'
-import { PROGRAM_STEPS, validatePortalStep, type PortalAnswers } from '@/lib/portal/programs'
+import { PROGRAM_STEPS, isPastDeadline, validatePortalStep, type PortalAnswers } from '@/lib/portal/programs'
 import { persistPortalSubmission } from '@/lib/portal/registry'
 import { json, openProgram, sessionOf } from '@/lib/portal/http'
 
@@ -33,6 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: { program: st
   }
   const dup = await findSubmissionByIdempotencyKey(idempotencyKey)
   if (dup) return json({ ok: true, referenceId: dup.referenceId })
+  if (isPastDeadline(program)) return json({ error: 'The application deadline has passed.' }, 403)
 
   const answers = (draft.answers ?? {}) as PortalAnswers
   const incomplete = PROGRAM_STEPS[program]

@@ -17,6 +17,23 @@ function ChevronIcon({ open }: { open: boolean }) {
   )
 }
 
+/* **text** is shown in bold. */
+const bold = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)
+
+/* An answer is split on line breaks: lines starting with "- " are grouped
+   into a bulleted list, every other line is its own paragraph. */
+function answerBlocks(a: string) {
+  const blocks: { type: 'p' | 'list'; lines: string[] }[] = []
+  for (const line of a.split('\n')) {
+    if (line.startsWith('- ')) {
+      const last = blocks[blocks.length - 1]
+      if (last && last.type === 'list') last.lines.push(line.slice(2))
+      else blocks.push({ type: 'list', lines: [line.slice(2)] })
+    } else blocks.push({ type: 'p', lines: [line] })
+  }
+  return blocks
+}
+
 /* Program FAQ page: hero, "Back to" link, a pinned table of contents and
    the Q&A accordions. Used by the Foretia Fellows and Gwags Scholars FAQs. */
 export default function ProgramFAQ({ faq, backHref }: { faq: 'researchFAQPage' | 'scholarsFAQPage'; backHref: string }) {
@@ -184,10 +201,15 @@ export default function ProgramFAQ({ faq, backHref }: { faq: 'researchFAQPage' |
                       </button>
                       {isOpen && (
                         <div style={{ paddingBottom: '20px' }}>
-                          <p className="ip-section-body faq-answer" style={{ margin: 0, color: '#333' }}>
-                            {/* **text** is shown in bold. */}
-                            {item.a.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}
-                          </p>
+                          {answerBlocks(item.a).map((block, b) => block.type === 'list' ? (
+                            <ul key={b} className="rp-detail-list ip-section-body faq-answer" style={{ margin: b ? '8px 0 0' : 0, color: '#333' }}>
+                              {block.lines.map((line, l) => <li key={l}>{bold(line)}</li>)}
+                            </ul>
+                          ) : (
+                            <p key={b} className="ip-section-body faq-answer" style={{ margin: b ? '8px 0 0' : 0, color: '#333' }}>
+                              {bold(block.lines[0])}
+                            </p>
+                          ))}
                         </div>
                       )}
                     </div>

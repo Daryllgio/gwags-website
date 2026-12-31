@@ -107,7 +107,7 @@ export interface ResearchAnswers {
   education?: EducationRecord[]
   experience?: ExperienceRecord[]
   statements?: StatementsData
-  /** Unofficial transcript, uploaded during the Education step and stored in
+  /** Academic transcript, uploaded during the Education step and stored in
    * Blob; only the metadata lives here in the draft JSON. */
   transcript?: UploadedDoc
   /** The applicant accepts serving as a Gwags Ambassador (required, saved with Statements). */
@@ -171,7 +171,7 @@ export function validateStep(step: ResearchStep, answers: ResearchAnswers, elig:
     })
     // The transcript stays required, but an applicant who does not have it yet
     // may pass this step and upload it before submitting; submit still blocks.
-    if (!opts.deferTranscript && (!answers.transcript || !answers.transcript.blobPathname)) errors.push('An unofficial transcript upload is required.')
+    if (!opts.deferTranscript && (!answers.transcript || !answers.transcript.blobPathname)) errors.push('An academic transcript upload is required.')
   }
 
 

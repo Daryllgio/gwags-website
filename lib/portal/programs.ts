@@ -7,12 +7,21 @@ import { accommodationErrors, type AccommodationAnswers } from './accommodation'
 export const PORTAL_PROGRAMS = ['scholars', 'network'] as const
 export type PortalProgram = (typeof PORTAL_PROGRAMS)[number]
 export const isPortalProgram = (x: unknown): x is PortalProgram => typeof x === 'string' && (PORTAL_PROGRAMS as readonly string[]).includes(x)
+/* Last moment a submission is accepted, per program. Cameroon time is UTC+1
+   all year (no daylight saving). Programs not listed have no deadline. */
+export const SUBMISSION_DEADLINES: Partial<Record<PortalProgram, string>> = {
+  scholars: '2027-03-31T23:59:59+01:00',
+}
+export const isPastDeadline = (program: PortalProgram, now = Date.now()) => {
+  const d = SUBMISSION_DEADLINES[program]
+  return d ? now > new Date(d).getTime() : false
+}
 
 export type UploadedDoc = { blobPathname: string; originalFilename: string; mimeType: string; fileSize: number }
 export type YesNo = 'yes' | 'no'
 
 /* ── Scholars ── */
-export const SCHOLARS_CONDITIONS = ['enrolled', 'goodStanding', 'continuing'] as const
+export const SCHOLARS_CONDITIONS = ['enrolled', 'goodStanding'] as const
 export type ScholarsCondition = (typeof SCHOLARS_CONDITIONS)[number]
 export const SCHOLARS_RESPONSE_LIMIT = 500
 
