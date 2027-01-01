@@ -88,9 +88,9 @@ export const VOLUNTEER_GENDER_LABELS_FR: Record<string, string> = {
 export const VOLUNTEER_STATUS = ['Student', 'Employed', 'Self-employed', 'Unemployed', 'Other']
 
 export const VOLUNTEER_STATUS_LABELS_FR: Record<string, string> = {
-  'Student': 'Étudiant(e)',
-  'Employed': 'Salarié(e)',
-  'Self-employed': 'Travailleur(se) indépendant(e)',
+  'Student': 'Étudiant',
+  'Employed': 'Salarié',
+  'Self-employed': 'Travailleur indépendant',
   'Unemployed': 'Sans emploi',
   'Other': 'Autre',
 }

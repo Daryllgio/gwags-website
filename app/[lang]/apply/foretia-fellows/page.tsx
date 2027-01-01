@@ -484,7 +484,7 @@ export default function ResearchApplicationPage() {
                   const Block = ({ step, title, children }: { step: number; title: string; children: React.ReactNode }) => (
                     <ReviewBlock title={title} editLabel={pc.edit} onEdit={() => { setFromReview(true); goTo(step) }}>{children}</ReviewBlock>
                   )
-                  const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invitation envoy\u00e9e, lettre en attente') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9(e)')
+                  const recStatus = data?.recommender?.status === 'submitted' ? (en ? 'Letter received' : 'Lettre re\u00e7ue') : data?.recommender?.status === 'pending' ? (en ? 'Invited, letter not yet received' : 'Invitation envoy\u00e9e, lettre en attente') : (en ? 'Not yet invited' : 'Pas encore invit\u00e9')
                   return (<>
                     <Block step={0} title={p.steps.eligibility}>
                       <dl className="arc-rv-list">

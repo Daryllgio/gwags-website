@@ -138,7 +138,7 @@ export async function confirmFellows(lang: Lang, email: string, firstName: strin
     : 'Application received: 2027 Foretia Fellows Program'
 
   const letterPendingEn = `<p style="margin:0 0 16px;">Your application remains incomplete until your recommender submits their letter of recommendation. You will receive an email once it is received.</p>`
-  const letterPendingFr = `<p style="margin:0 0 16px;">Votre candidature reste incompl\u00e8te tant que votre r\u00e9f\u00e9rent(e) n\u2019a pas soumis sa lettre de recommandation. Vous recevrez un e-mail d\u00e8s qu\u2019elle nous sera parvenue.</p>`
+  const letterPendingFr = `<p style="margin:0 0 16px;">Votre candidature reste incompl\u00e8te tant que votre r\u00e9f\u00e9rent n\u2019a pas soumis sa lettre de recommandation. Vous recevrez un e-mail d\u00e8s qu\u2019elle nous sera parvenue.</p>`
 
   const body = fr
     ? `<p style="margin:0 0 16px;">Cher / Chère ${escapeHtml(firstName)},</p>
