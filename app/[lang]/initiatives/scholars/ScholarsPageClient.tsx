@@ -52,14 +52,15 @@ function Accordion({ title, children }: { title: string; children: React.ReactNo
 
 type PanelAccordion = { title: string; text?: string; items?: string[] }
 
-/* **text** is bold. [[A4]] links to question A4 of the FAQ and opens it;
+/* **text** is bold. [[FAQ A4]] links to question A4 of the FAQ and opens it;
    [[any other text]] links to the FAQ page itself. */
 function rich(text: string) {
   return text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/g).map((part, k) => {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={k}>{part.slice(2, -2)}</strong>
     if (part.startsWith('[[') && part.endsWith(']]')) {
       const label = part.slice(2, -2)
-      const href = /^[A-H]\d+$/.test(label) ? `/initiatives/scholars/faq#faq-${label}` : '/initiatives/scholars/faq'
+      const key = label.match(/^(?:FAQ )?([A-H]\d+)$/)?.[1]
+      const href = key ? `/initiatives/scholars/faq#faq-${key}` : '/initiatives/scholars/faq'
       return <Link key={k} href={href} style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>{label}</Link>
     }
     return part
