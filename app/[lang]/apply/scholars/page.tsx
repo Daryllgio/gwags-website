@@ -11,7 +11,7 @@ import { usePortal } from '@/components/portal/usePortal'
 import AccommodationFields from '@/components/portal/AccommodationFields'
 import { accommodationLines } from '@/lib/portal/accommodation'
 import { YEAR_OF_STUDY, YEAR_OF_STUDY_LABELS_FR, SCHOLARS_REFERRAL, SCHOLARS_REFERRAL_LABELS_FR, CAMEROON_REGIONS, CAMEROON_REGIONS_LABELS_FR } from '@/lib/formOptions'
-import { SCHOLARS_CONDITIONS, SCHOLARS_RESPONSE_LIMIT, type FieldError } from '@/lib/portal/programs'
+import { SCHOLARS_PROGRAM_TYPES, LONG_CYCLE_YEARS, SCHOLARS_RESPONSE_LIMIT, scholarsIneligible, type ScholarsCondition, type FieldError } from '@/lib/portal/programs'
 
 const ACCEPT = '.pdf,.doc,.docx,.jpg,.jpeg,.png'
 const MAX_FILE = 5 * 1024 * 1024
@@ -37,6 +37,20 @@ export default function ScholarsApplicationPage() {
   const refLabel = (x: string) => x === 'Other' && el.referralOther?.trim() ? `${en ? 'Other' : 'Autre'}: ${el.referralOther}` : (en ? x : SCHOLARS_REFERRAL_LABELS_FR[x] ?? x)
   const mmyy = (x?: string) => x && /^\d{4}-\d{2}$/.test(x) ? `${x.slice(5)} / ${x.slice(0, 4)}` : dash
   const yearLabel = (x?: string) => v(x && !en ? YEAR_OF_STUDY_LABELS_FR[x] ?? x : x)
+  // Answers that rule the applicant out, shown under the question as soon as they are chosen.
+  const ruledOut = scholarsIneligible(el)
+  const condition = (key: ScholarsCondition) => (
+    <div className="arc-elig-item" key={key}>
+      <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{s.eligibility.conditions[key]} <Req /></p>
+      <SearchableDropdown error={!!errors[`cond_${key}`]} searchable={false} options={['yes', 'no']} labels={{ yes: c.yes, no: c.no }}
+        value={el.conditions?.[key] ?? ''} onChange={val => setPart('eligibility', { conditions: { ...el.conditions, [key]: val as 'yes' | 'no' } })}
+        placeholder={selectPh} noMatchesText={c.noMatches} />
+      {errors[`cond_${key}`] && <p className="arc-field-error">{errors[`cond_${key}`]}</p>}
+      {ruledOut.includes(key) && <p className="arc-field-error">{s.eligibility.notes[key]}</p>}
+    </div>
+  )
+  const programTypeText = el.programType ? (s.eligibility.programTypes as Record<string, string>)[el.programType] ?? el.programType : dash
+  const longCycleYearText = el.longCycleYear ? (s.eligibility.longCycleYears as Record<string, string>)[el.longCycleYear] ?? el.longCycleYear : dash
 
   return (
     <PortalFrame P={P} lang={lang} toggleLang={toggleLang} copy={pc} programName={s.program} stepLabels={stepLabels} gateStepLabel
@@ -48,15 +62,27 @@ export default function ScholarsApplicationPage() {
         <p className="arc-page-sub">{pc.saveNotice}</p>
         <SectionHeading>{en ? 'Conditions' : 'Conditions'}</SectionHeading>
         <p className="arc-body-text">{s.eligibility.intro}</p>
-        {SCHOLARS_CONDITIONS.map(key => (
-          <div className="arc-elig-item" key={key}>
-            <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{s.eligibility.conditions[key]} <Req /></p>
-            <SearchableDropdown error={!!errors[`cond_${key}`]} searchable={false} options={['yes', 'no']} labels={{ yes: c.yes, no: c.no }}
-              value={el.conditions?.[key] ?? ''} onChange={val => setPart('eligibility', { conditions: { ...el.conditions, [key]: val as 'yes' | 'no' } })}
+        {(['citizen', 'enrolled'] as ScholarsCondition[]).map(condition)}
+        <div className="arc-elig-item">
+          <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{s.eligibility.programTypeLabel} <Req /></p>
+          <SearchableDropdown error={!!errors.programType} searchable={false} options={[...SCHOLARS_PROGRAM_TYPES]} labels={s.eligibility.programTypes}
+            value={el.programType ?? ''} onChange={val => setPart('eligibility', { programType: val, longCycleYear: val === 'longCycle' ? el.longCycleYear : '' })}
+            placeholder={selectPh} noMatchesText={c.noMatches} />
+          {errors.programType && <p className="arc-field-error">{errors.programType}</p>}
+          {ruledOut.includes('programType') && <p className="arc-field-error">{s.eligibility.notes.programType}</p>}
+          {ruledOut.includes('other') && <p className="arc-field-error">{s.eligibility.notes.other}</p>}
+        </div>
+        {el.programType === 'longCycle' && (
+          <div className="arc-elig-item">
+            <p className="arc-body-text" style={{ margin: '0 0 8px' }}>{s.eligibility.longCycleYearLabel} <Req /></p>
+            <SearchableDropdown error={!!errors.longCycleYear} searchable={false} options={[...LONG_CYCLE_YEARS]} labels={s.eligibility.longCycleYears}
+              value={el.longCycleYear ?? ''} onChange={val => setPart('eligibility', { longCycleYear: val })}
               placeholder={selectPh} noMatchesText={c.noMatches} />
-            {errors[`cond_${key}`] && <p className="arc-field-error">{errors[`cond_${key}`]}</p>}
+            {errors.longCycleYear && <p className="arc-field-error">{errors.longCycleYear}</p>}
+            {ruledOut.includes('longCycleYear') && <p className="arc-field-error">{s.eligibility.notes.longCycleYear}</p>}
           </div>
-        ))}
+        )}
+        {(['goodStanding'] as ScholarsCondition[]).map(condition)}
         {P.ineligible && <p className="arc-error" style={{ marginTop: 20 }}>{s.eligibility.ineligible}</p>}
         <SectionHeading>{s.eligibility.referralHeading}</SectionHeading>
         <p className="arc-body-text">{s.eligibility.referralLabel} <Req /></p>
@@ -145,6 +171,8 @@ export default function ScholarsApplicationPage() {
         <ReviewBlock title={s.steps.eligibility} editLabel={pc.edit} onEdit={() => P.edit(0)}>
           <dl className="arc-rv-list">
             <ReviewRow k="Conditions" v={en ? 'All conditions confirmed' : 'Toutes les conditions confirmées'} />
+            <ReviewRow k={s.eligibility.programTypeLabel} v={programTypeText} />
+            {el.programType === 'longCycle' && <ReviewRow k={s.eligibility.longCycleYearLabel} v={longCycleYearText} />}
             <ReviewRow k={f.labels.referral} v={(el.referrals ?? []).length ? el.referrals!.map(refLabel).join(', ') : dash} />
           </dl>
         </ReviewBlock>

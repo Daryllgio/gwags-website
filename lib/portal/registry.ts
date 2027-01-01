@@ -58,6 +58,8 @@ async function notifyScholars(lang: Lang, email: string, a: ScholarsAnswers, tra
     const { text, html } = buildNotification(lang, fr ? 'Candidature au programme Gwags Scholars' : 'Gwags Scholars Program Application', [
       { heading: s.steps.eligibility, rows: [
         [fr ? 'Conditions' : 'Conditions', fr ? 'Toutes les conditions confirmées' : 'All conditions confirmed'],
+        [s.eligibility.programTypeLabel, (s.eligibility.programTypes as Record<string, string>)[el.programType ?? ''] ?? wd.notProvided],
+        ...(el.programType === 'longCycle' ? [[s.eligibility.longCycleYearLabel, (s.eligibility.longCycleYears as Record<string, string>)[el.longCycleYear ?? ''] ?? wd.notProvided] as [string, string]] : []),
         [f.labels.referral, optList(el.referrals ?? [], lang, SCHOLARS_REFERRAL_LABELS_FR, el.referralOther)],
       ] },
       { heading: s.steps.applicantInfo, rows: [

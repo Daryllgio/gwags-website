@@ -50,7 +50,21 @@ function Accordion({ title, children }: { title: string; children: React.ReactNo
   )
 }
 
-type PanelAccordion = { title: string; text?: string; items: string[] }
+type PanelAccordion = { title: string; text?: string; items?: string[] }
+
+/* **text** is bold. [[A4]] links to question A4 of the FAQ and opens it;
+   [[any other text]] links to the FAQ page itself. */
+function rich(text: string) {
+  return text.split(/(\*\*.+?\*\*|\[\[.+?\]\])/g).map((part, k) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={k}>{part.slice(2, -2)}</strong>
+    if (part.startsWith('[[') && part.endsWith(']]')) {
+      const label = part.slice(2, -2)
+      const href = /^[A-H]\d+$/.test(label) ? `/initiatives/scholars/faq#faq-${label}` : '/initiatives/scholars/faq'
+      return <Link key={k} href={href} style={{ color: NAVY, fontWeight: 500, textDecoration: 'underline' }}>{label}</Link>
+    }
+    return part
+  })
+}
 type SidebarItem = { label: string; value: string }
 
 export default function ScholarsPageClient({ applicationOpen }: { applicationOpen: boolean }) {
@@ -82,12 +96,12 @@ export default function ScholarsPageClient({ applicationOpen }: { applicationOpe
               {p.accordions.map((a: PanelAccordion, i: number) => (
                 <div className="rp-row" key={i}>
                   <Accordion title={a.title}>
-                    {a.text && <p style={{ margin: '0 0 12px' }}>{a.text}</p>}
-                    <ul className="rp-detail-list">
-                      {a.items.map((item: string, j: number) => (
-                        <li key={j}>{item.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)}</li>
-                      ))}
-                    </ul>
+                    {a.text && <p style={{ margin: a.items?.length ? '0 0 12px' : 0 }}>{rich(a.text)}</p>}
+                    {!!a.items?.length && (
+                      <ul className="rp-detail-list">
+                        {a.items.map((item: string, j: number) => <li key={j}>{rich(item)}</li>)}
+                      </ul>
+                    )}
                   </Accordion>
                 </div>
               ))}
@@ -125,7 +139,7 @@ export default function ScholarsPageClient({ applicationOpen }: { applicationOpe
               <h4 className="rp-sidebar-heading ip-section-body">{p.sidebar.snapshotHeading}</h4>
               <ul className="rp-sidebar-list ip-section-body" style={{ margin: 0 }}>
                 {p.sidebar.snapshot.map((item: SidebarItem, i: number) => (
-                  <li key={i}><strong>{item.label}</strong> {item.value}</li>
+                  <li key={i}><strong>{item.label}</strong> {rich(item.value)}</li>
                 ))}
               </ul>
             </div>

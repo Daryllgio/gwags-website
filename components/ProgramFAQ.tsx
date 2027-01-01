@@ -20,6 +20,11 @@ function ChevronIcon({ open }: { open: boolean }) {
 /* **text** is shown in bold. */
 const bold = (text: string) => text.split(/\*\*(.+?)\*\*/g).map((part, k) => k % 2 ? <strong key={k}>{part}</strong> : part)
 
+/* {{A4}} becomes a link to question A4: it opens that question and scrolls to it. */
+const rich = (text: string, goTo: (key: string) => void) => text.split(/\{\{([A-H]\d+)\}\}/g).map((part, k) => k % 2
+  ? <a key={k} href={`#faq-${part}`} onClick={e => { e.preventDefault(); goTo(part) }} style={{ color: NAVY, textDecoration: 'underline', fontWeight: 600 }}>{part}</a>
+  : <span key={k}>{bold(part)}</span>)
+
 /* An answer is split on line breaks: lines starting with "- " are grouped
    into a bulleted list, every other line is its own paragraph. */
 function answerBlocks(a: string) {
@@ -87,6 +92,17 @@ export default function ProgramFAQ({ faq, backHref }: { faq: 'researchFAQPage' |
   const toggle = (key: string) => {
     setOpenItems(prev => ({ ...prev, [key]: !prev[key] }))
   }
+
+  const goTo = (key: string) => {
+    setOpenItems(prev => ({ ...prev, [key]: true }))
+    requestAnimationFrame(() => document.getElementById(`faq-${key}`)?.scrollIntoView({ block: 'start' }))
+  }
+
+  // A link such as /initiatives/scholars/faq#faq-A4 opens that question on arrival.
+  useEffect(() => {
+    const m = window.location.hash.match(/^#faq-([A-H]\d+)$/)
+    if (m) goTo(m[1])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Track which section is in view
   useEffect(() => {
@@ -178,7 +194,7 @@ export default function ProgramFAQ({ faq, backHref }: { faq: 'researchFAQPage' |
                   const key = `${SECTION_LETTERS[i]}${j + 1}`
                   const isOpen = !!openItems[key]
                   return (
-                    <div key={j} style={{ borderBottom: '1px solid rgba(10,17,40,0.1)' }}>
+                    <div key={j} id={`faq-${key}`} style={{ borderBottom: '1px solid rgba(10,17,40,0.1)', scrollMarginTop: '96px' }}>
                       <button
                         onClick={() => toggle(key)}
                         style={{
@@ -203,11 +219,11 @@ export default function ProgramFAQ({ faq, backHref }: { faq: 'researchFAQPage' |
                         <div style={{ paddingBottom: '20px' }}>
                           {answerBlocks(item.a).map((block, b) => block.type === 'list' ? (
                             <ul key={b} className="rp-detail-list ip-section-body faq-answer" style={{ margin: b ? '8px 0 0' : 0, color: '#333' }}>
-                              {block.lines.map((line, l) => <li key={l}>{bold(line)}</li>)}
+                              {block.lines.map((line, l) => <li key={l}>{rich(line, goTo)}</li>)}
                             </ul>
                           ) : (
                             <p key={b} className="ip-section-body faq-answer" style={{ margin: b ? '8px 0 0' : 0, color: '#333' }}>
-                              {bold(block.lines[0])}
+                              {rich(block.lines[0], goTo)}
                             </p>
                           ))}
                         </div>

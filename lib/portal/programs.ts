@@ -21,12 +21,26 @@ export type UploadedDoc = { blobPathname: string; originalFilename: string; mime
 export type YesNo = 'yes' | 'no'
 
 /* ── Scholars ── */
-export const SCHOLARS_CONDITIONS = ['enrolled', 'goodStanding'] as const
+export const SCHOLARS_CONDITIONS = ['citizen', 'enrolled', 'goodStanding'] as const
 export type ScholarsCondition = (typeof SCHOLARS_CONDITIONS)[number]
+/* Type of program the applicant is enrolled in. Master's, doctoral and "other"
+   are not eligible; long-cycle programs are eligible in years 1 to 3 only. */
+export const SCHOLARS_PROGRAM_TYPES = ['bachelor', 'hnd', 'longCycle', 'masters', 'doctoral', 'other'] as const
+export type ScholarsProgramType = (typeof SCHOLARS_PROGRAM_TYPES)[number]
+export const LONG_CYCLE_YEARS = ['1', '2', '3', '4plus'] as const
+type ScholarsEligibility = { conditions?: Partial<Record<ScholarsCondition, YesNo>>; programType?: string; longCycleYear?: string }
+/** The answers that make an applicant ineligible (empty when none do). */
+export function scholarsIneligible(el: ScholarsEligibility = {}): string[] {
+  const out: string[] = SCHOLARS_CONDITIONS.filter(k => el.conditions?.[k] === 'no')
+  if (el.programType === 'masters' || el.programType === 'doctoral') out.push('programType')
+  if (el.programType === 'other') out.push('other')
+  if (el.programType === 'longCycle' && el.longCycleYear === '4plus') out.push('longCycleYear')
+  return out
+}
 export const SCHOLARS_RESPONSE_LIMIT = 500
 
 export interface ScholarsAnswers {
-  eligibility?: { conditions?: Partial<Record<ScholarsCondition, YesNo>>; referrals?: string[]; referralOther?: string }
+  eligibility?: { conditions?: Partial<Record<ScholarsCondition, YesNo>>; programType?: string; longCycleYear?: string; referrals?: string[]; referralOther?: string }
   applicantInfo?: { firstName?: string; lastName?: string; phone?: string } & AccommodationAnswers
   education?: { university?: string; fieldOfStudy?: string; yearOfStudy?: string; startDate?: string; endDate?: string; region?: string; city?: string }
   writtenResponse?: { text?: string; ambassadorInterest?: boolean }
@@ -76,9 +90,11 @@ export function validatePortalStep(program: PortalProgram, step: string, a: Port
 
   if (program === 'scholars') {
     if (step === 'eligibility') {
-      const c = a.eligibility?.conditions ?? {}
+      const el = a.eligibility ?? {}, c = el.conditions ?? {}
       for (const k of SCHOLARS_CONDITIONS) if (c[k] !== 'yes' && c[k] !== 'no') errs.push({ field: `cond_${k}`, kind: 'required' })
-      if (SCHOLARS_CONDITIONS.some(k => c[k] === 'no')) errs.push({ field: 'eligibility', kind: 'ineligible' })
+      if (!(SCHOLARS_PROGRAM_TYPES as readonly string[]).includes(el.programType ?? '')) errs.push({ field: 'programType', kind: 'required' })
+      else if (el.programType === 'longCycle' && !(LONG_CYCLE_YEARS as readonly string[]).includes(el.longCycleYear ?? '')) errs.push({ field: 'longCycleYear', kind: 'required' })
+      if (scholarsIneligible(el).length > 0) errs.push({ field: 'eligibility', kind: 'ineligible' })
       const refs = a.eligibility?.referrals ?? []
       if (refs.length === 0) errs.push({ field: 'referrals', kind: 'required' })
       else if (refs.includes('Other')) req('referralOther', a.eligibility?.referralOther)
