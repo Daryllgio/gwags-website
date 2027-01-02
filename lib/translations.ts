@@ -1457,7 +1457,7 @@ export const t = {
           items: [
             { q: "Who is eligible to apply?", a: "The program is open to students enrolled at a university or other higher education institution in Cameroon who are studying **at or below the bachelor's degree level** (see {{A2}}). Applicants must be in good academic standing (see {{A11}})." },
             { q: "What does “at or below the bachelor's degree level” mean?", a: "You are eligible if you are enrolled in one of the following programs:\n- **Anglophone system:** bachelor's degree or HND\n- **Francophone system:** licence, BTS or DUT\n- **Long-cycle programs that do not award a bachelor's degree along the way:** eligible for the first three years of the program only (see {{A4}})" },
-            { q: "Does the length of my bachelor's degree program affect my eligibility?", a: "No. If your program leads to a bachelor's degree, you are eligible in every year of study, including the final year, regardless of how long the program lasts. This includes four-year bachelor's programs in nursing and five-year bachelor's programs in engineering." },
+            { q: "Does the length of my bachelor's degree program affect my eligibility?", a: "No. If your program leads to a bachelor's degree, you are eligible in every year of study, including the final year, regardless of how long the program lasts. For example, this applies to four-year bachelor's programs in nursing and five-year bachelor's programs in engineering." },
             { q: "Are students in long-cycle programs that do not award a bachelor's degree along the way eligible?", a: "Yes, but only during the first three years of the program.\nSome programs last five years or more and lead directly to their final degree without awarding a bachelor's degree along the way. Such programs include medicine, pharmacy, and five-year engineering and management.\nIn these programs, the first three years are equivalent to the bachelor's degree level. From the fourth year onward, studies are equivalent to the master's or doctoral level, and students are no longer eligible. For example:\n- A student in the first, second or third year of medicine is eligible. A student in any later year is not.\n- A student in the fourth or fifth year of a five-year engineering or management program is not eligible." },
             { q: "Are holders of an HND, BTS or DUT eligible?", a: "Yes, if they are currently enrolled in a bachelor's degree program." },
             { q: "Are master's or doctoral students eligible?", a: "No. Students enrolled in a master's or doctoral program are not eligible." },
@@ -1475,7 +1475,7 @@ export const t = {
             { q: "Which transcript should I provide if I am in my first year?", a: "Please provide your first-semester transcript." },
             { q: "Do I need a letter of recommendation?", a: "No. A letter of recommendation is not required." },
             { q: "Is there an application fee?", a: "No. The application is free of charge." },
-            { q: "What are the application dates?", a: "Applications open on **January 4, 2027** and close on **March 31, 2027, at 11:59 p.m.** (Cameroon time)." },
+            { q: "What are the application dates?", a: "Applications open on **January 4, 2027** and close on **March 31, 2027, at 11:59 p.m.**" },
             { q: "Can I edit my application after submitting it?", a: "No. You may save a draft of your application and return to edit it at any time before submission. Once submitted, it can no longer be modified." },
           ],
         },
@@ -1493,8 +1493,8 @@ export const t = {
           items: [
             { q: "What do Scholars receive?", a: "Each Scholar receives a scholarship of **150,000 FCFA** to help cover tuition and education-related expenses, an internship placement with a partner organization, and a stipend." },
             { q: "What is the purpose of the stipend?", a: "The stipend is intended to help Scholars cover their expenses during the internship placement, such as transportation. The amount is the same for every Scholar and is communicated upon selection." },
-            { q: "When is the stipend disbursed?", a: "The stipend is disbursed in two equal parts, at the beginning of **July** and at the beginning of **August 2027**, so that Scholars can cover their expenses during the internship. It is sent via Orange Money or MTN Mobile Money to the account you provide." },
-            { q: "When is the scholarship disbursed?", a: "The scholarship is disbursed in two equal parts, at the end of **July** and at the end of **August 2027**. The second part is disbursed once you have submitted your internship report (see {{E7}}). It is sent via Orange Money or MTN Mobile Money to the account you provide." },
+            { q: "When is the stipend disbursed?", a: "The stipend is disbursed in two equal parts, at the beginning of **July** and at the beginning of **August 2027**, so that Scholars can cover their expenses during the internship. It is sent via Orange Money or MTN Mobile Money." },
+            { q: "When is the scholarship disbursed?", a: "The scholarship is disbursed in two equal parts, at the end of **July** and at the end of **August 2027**. The second part is disbursed once you have submitted your internship report (see {{E7}}). It is sent via Orange Money or MTN Mobile Money." },
           ],
         },
         {
@@ -3340,7 +3340,7 @@ export const t = {
           items: [
             { q: "Qui peut postuler ?", a: "Le programme est ouvert aux étudiants inscrits dans une université ou un autre établissement d’enseignement supérieur au Cameroun, qui suivent une formation **de niveau licence ou inférieur** (voir {{A2}}). Les candidats doivent être en règle sur le plan académique (voir {{A11}})." },
             { q: "Que signifie « niveau licence ou inférieur » ?", a: "Vous êtes éligible si vous êtes inscrit dans l’une des formations suivantes :\n- **Sous-système francophone :** licence, BTS ou DUT\n- **Sous-système anglophone :** bachelor’s degree ou HND\n- **Cursus longs ne délivrant pas de licence en cours de formation :** éligibles pour les trois premières années du cursus uniquement (voir {{A4}})" },
-            { q: "La durée de ma formation a-t-elle une incidence sur mon éligibilité ?", a: "Non. Si votre formation conduit à une licence, vous êtes éligible pour chaque année d’études, y compris la dernière, quelle que soit la durée de la formation. Cela inclut les formations de quatre ans en sciences infirmières et de cinq ans en ingénierie." },
+            { q: "La durée de ma formation a-t-elle une incidence sur mon éligibilité ?", a: "Non. Si votre formation conduit à une licence, vous êtes éligible pour chaque année d’études, y compris la dernière, quelle que soit la durée de la formation. Par exemple, cela s’applique aux formations de quatre ans en sciences infirmières et de cinq ans en ingénierie." },
             { q: "Les étudiants inscrits dans une formation longue ne délivrant pas de licence en cours de cursus sont-ils éligibles ?", a: "Oui, mais uniquement pendant les trois premières années du cursus.\nCertains cursus durent cinq ans ou plus et conduisent directement au diplôme final, sans délivrer de licence au préalable. Parmi ces cursus figurent la médecine, la pharmacie ainsi que les formations d’ingénieur et de management de cinq ans.\nDans ces cursus, les trois premières années sont équivalentes au niveau de la licence. À partir de la quatrième année, les études sont équivalentes au niveau du master ou du doctorat, et les étudiants ne sont plus éligibles. Par exemple :\n- Un étudiant en première, deuxième ou troisième année de médecine est éligible. Au-delà, il ne l’est plus.\n- Un étudiant en quatrième ou cinquième année d’une formation d’ingénieur ou de management de cinq ans n’est pas éligible." },
             { q: "Les titulaires d’un HND, d’un BTS ou d’un DUT sont-ils éligibles ?", a: "Oui, à condition d’être actuellement inscrits en licence." },
             { q: "Les étudiants en master ou en doctorat sont-ils éligibles ?", a: "Non. Les étudiants inscrits en master ou en doctorat ne sont pas éligibles." },
@@ -3358,7 +3358,7 @@ export const t = {
             { q: "Quel relevé de notes dois-je fournir si je suis en première année ?", a: "Veuillez fournir le relevé de notes de votre premier semestre." },
             { q: "Une lettre de recommandation est-elle nécessaire ?", a: "Non. Aucune lettre de recommandation n’est requise." },
             { q: "Y a-t-il des frais de candidature ?", a: "Non. La candidature est entièrement gratuite." },
-            { q: "Quelles sont les dates de candidature ?", a: "Les candidatures ouvrent le **4 janvier 2027** et ferment le **31 mars 2027 à 23 h 59** (heure du Cameroun)." },
+            { q: "Quelles sont les dates de candidature ?", a: "Les candidatures ouvrent le **4 janvier 2027** et ferment le **31 mars 2027 à 23 h 59**." },
             { q: "Puis-je modifier ma candidature après l’avoir soumise ?", a: "Non. Vous pouvez enregistrer un brouillon de votre candidature et revenir le modifier à tout moment avant la soumission. Une fois soumise, elle ne peut plus être modifiée." },
           ],
         },
@@ -3374,10 +3374,10 @@ export const t = {
         {
           title: "Avantages du programme",
           items: [
-            { q: "Que reçoivent les boursiers ?", a: "Chaque boursier reçoit une bourse de **150 000 FCFA** destinée à couvrir ses frais de scolarité et les dépenses liées à ses études, un stage au sein d’une organisation partenaire et une allocation." },
-            { q: "À quoi sert l’allocation ?", a: "L’allocation est destinée à aider les boursiers à couvrir leurs frais liés au stage, notamment le transport. Son montant est identique pour tous les boursiers et communiqué au moment de la sélection." },
-            { q: "Quand l’allocation est-elle octroyée ?", a: "L’allocation est octroyée en deux parts égales, au début des mois de **juillet** et d’**août 2027**, afin de permettre aux boursiers de couvrir leurs frais durant le stage. Elle est envoyée par Orange Money ou MTN Mobile Money sur le compte que vous aurez communiqué." },
-            { q: "Quand la bourse est-elle octroyée ?", a: "La bourse est octroyée en deux parts égales, à la fin des mois de **juillet** et d’**août 2027**. La seconde part est octroyée après la remise du rapport de stage (voir {{E7}}). Elle est envoyée par Orange Money ou MTN Mobile Money sur le compte que vous aurez communiqué." },
+            { q: "Que reçoivent les boursiers ?", a: "Chaque boursier reçoit une bourse de **150 000 FCFA** destinée à couvrir les frais de scolarité et les dépenses liées aux études, un stage au sein d’une organisation partenaire et une allocation." },
+            { q: "À quoi sert l’allocation ?", a: "L’allocation est destinée à aider les boursiers à couvrir les dépenses liées au stage, notamment le transport. Son montant est identique pour tous les boursiers et communiqué au moment de la sélection." },
+            { q: "Quand l’allocation est-elle octroyée ?", a: "L’allocation est octroyée en deux parts égales, au début des mois de **juillet** et d’**août 2027**, afin de permettre aux boursiers de couvrir leurs dépenses durant le stage. Elle est envoyée par Orange Money ou MTN Mobile Money." },
+            { q: "Quand la bourse est-elle octroyée ?", a: "La bourse est octroyée en deux parts égales, à la fin des mois de **juillet** et d’**août 2027**. La seconde part est octroyée après la remise du rapport de stage (voir {{E7}}). Elle est envoyée par Orange Money ou MTN Mobile Money." },
           ],
         },
         {
