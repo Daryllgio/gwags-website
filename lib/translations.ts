@@ -2931,14 +2931,14 @@ export const t = {
       accordions: [
         { title: "Éligibilité", text: "Les candidats doivent remplir l’ensemble des conditions suivantes :", items: ["Être de nationalité camerounaise", "Être inscrit dans une université ou un autre établissement d’enseignement supérieur au Cameroun", "Suivre une formation **de niveau licence ou inférieur** (voir [[FAQ A2]])", "Être en règle sur le plan académique dans son établissement (voir [[FAQ A11]])"] },
         { title: "Conditions de candidature", items: ["Un relevé de notes (voir [[FAQ B2]])", "Des réponses écrites aux questions de candidature"] },
-        { title: "Ce que le programme offre", text: "Chaque boursier sélectionné reçoit :", items: ["Une bourse de **150 000 FCFA** destinée à couvrir ses frais de scolarité et les dépenses liées à ses études", "Un stage à temps plein au sein d’une organisation partenaire", "Une allocation destinée à couvrir les frais liés au stage, notamment le transport"] },
+        { title: "Ce que le programme offre", text: "Chaque boursier sélectionné reçoit :", items: ["Une bourse de **150 000 FCFA** destinée à couvrir les frais de scolarité et les dépenses liées aux études", "Un stage à temps plein au sein d’une organisation partenaire", "Une allocation destinée à couvrir les dépenses liées au stage, notamment le transport"] },
         { title: "Stage", items: ["Le stage est obligatoire et se déroule à temps plein durant les mois de **juillet** et d’**août 2027**", "Les affectations sont décidées par notre Département des programmes, et une affectation dans une organisation ou un secteur précis ne peut être garantie (voir [[FAQ E4]])", "Les boursiers ne peuvent assumer aucune autre obligation académique ou professionnelle pendant le stage", "Chaque boursier doit remettre un rapport de stage à la fin de son stage (voir [[FAQ E7]])"] },
         { title: 'Ambassadeurs Gwags', text: 'Chaque boursier est tenu d’exercer le rôle d’ambassadeur Gwags pour un mandat d’un an à compter de la date de sa sélection. Les ambassadeurs représentent Gwags au sein de leur établissement et de leur communauté et sont appelés à :', items: [
           'Promouvoir Gwags et ses initiatives',
           'Partager leur expérience en tant que boursiers Gwags et la manière dont le programme a contribué à leur développement académique et professionnel',
           'Aider Gwags à comprendre les besoins et les défis auxquels font face les étudiants de leur communauté',
         ] },
-        { title: "Sélection", text: "Les candidatures sont évaluées sur la base de :", items: ["Le mérite académique, apprécié à partir du relevé de notes", "La qualité et la substance des réponses écrites"] },
+        { title: "Sélection", text: "Les candidatures sont évaluées selon les critères suivants :", items: ["Le mérite académique, apprécié à partir du relevé de notes", "La qualité et la substance des réponses écrites"] },
         { title: "Langue", items: ["Les candidatures sont acceptées en **anglais** et en **français**"] },
         { title: "Plus d’informations et questions fréquentes", text: "Pour des réponses détaillées aux questions courantes sur l’éligibilité, la candidature, la sélection, l’octroi de la bourse et de l’allocation, le stage et plus encore, consultez la page des [[questions fréquentes]]." },
       ],
