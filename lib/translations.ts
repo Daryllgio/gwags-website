@@ -1066,7 +1066,7 @@ export const t = {
         snapshotHeading: 'Program Snapshot',
         snapshot: [
           { label: "Cohort Size:", value: "10" },
-          { label: "Award:", value: "150,000 FCFA scholarship and a stipend" },
+          { label: "Funding:", value: "A 150,000 FCFA scholarship and a stipend" },
           { label: "Eligibility:", value: "Cameroonian students studying at or below the bachelor's degree level in Cameroon (see [[FAQ A2]])" },
           { label: "Includes:", value: "A full-time internship placement that runs throughout July and August 2027" },
           { label: "Commitment:", value: "An end-of-internship report and a one-year term as a Gwags Ambassador within their campus and community" },
@@ -2924,8 +2924,8 @@ export const t = {
     },
     scholarsPanel: {
       intro: [
-        'Au Cameroun, l’accès à l’enseignement supérieur reste fortement influencé par les circonstances financières. Des étudiants avec de solides résultats académiques sont souvent incapables de poursuivre leurs études en raison d’un manque de soutien financier. Et pour ceux qui obtiennent leur diplôme, la transition vers le monde du travail présente ses propres défis. Faute d’expérience et de contact avec le monde professionnel, de nombreux diplômés manquent des outils nécessaires pour bâtir leur carrière.',
-        'Le Programme Gwags Scholars répond à ces deux défis. Il fournit un soutien financier aux étudiants de premier cycle exceptionnels à travers le Cameroun, atténuant l’un des principaux obstacles à la poursuite de leurs études. Au-delà de la bourse, chaque boursier effectue un stage à temps plein au sein d’une organisation partenaire, acquérant l’expérience professionnelle nécessaire pour débuter une carrière.',
+        'Au Cameroun, l’accès à l’enseignement supérieur reste fortement influencé par les circonstances financières. Des étudiants ayant un parcours académique excellent sont souvent incapables de poursuivre leurs études en raison d’un manque de soutien financier. Et pour ceux qui obtiennent leur diplôme, la transition vers le monde du travail présente ses propres défis. Faute d’immersion dans le monde professionnel, de nombreux diplômés manquent de l’expérience nécessaire pour bâtir leur carrière.',
+        'Le Programme Gwags Scholars répond à ces deux défis. Il fournit un soutien financier aux étudiants exceptionnels de premier cycle à travers le Cameroun, atténuant l’un des principaux obstacles à la poursuite de leurs études. Au-delà de la bourse, chaque boursier effectue un stage à temps plein au sein d’une organisation partenaire, acquérant l’expérience professionnelle nécessaire pour débuter une carrière.',
       ],
       detailsHeading: 'Détails du programme',
       accordions: [
@@ -2949,7 +2949,7 @@ export const t = {
         snapshotHeading: 'Aperçu du programme',
         snapshot: [
           { label: "Taille de la cohorte :", value: "10" },
-          { label: "Bourse :", value: "Bourse de 150 000 FCFA et allocation" },
+          { label: "Financement :", value: "Une bourse de 150 000 FCFA et une allocation" },
           { label: "Éligibilité :", value: "Étudiants camerounais de niveau licence ou inférieur, inscrits au Cameroun (voir [[FAQ A2]])" },
           { label: "Comprend :", value: "Un stage à temps plein qui se déroule durant les mois de juillet et d’août 2027" },
           { label: "Engagement :", value: "Un rapport de fin de stage et un mandat d’un an en tant qu’ambassadeur Gwags au sein de leur établissement et de leur communauté" },
@@ -2970,17 +2970,17 @@ export const t = {
     scholarsPage: {
       hero: {
         name: 'Programme Gwags Scholars',
-        goal: 'Repérer les étudiants camerounais exceptionnels et investir dans leur réussite, en finançant leurs études et en leur offrant des possibilités de développement professionnel qui les préparent au monde du travail.',
+        goal: 'Identifier des étudiants camerounais exceptionnels et investir dans leur réussite, en finançant leurs études et en leur offrant des opportunités de développement professionnel qui les préparent au monde du travail.',
         image: '/images/scholars/program-cover.jpg',
       },
       sections: [
         {
           heading: 'L’accès à l’enseignement supérieur au Cameroun',
-          body: 'Au Cameroun, l’accès à l’enseignement supérieur reste fortement influencé par les circonstances financières. Des étudiants avec de solides résultats académiques sont souvent incapables de poursuivre leurs études en raison d’un manque de soutien financier. Et pour ceux qui obtiennent leur diplôme, la transition vers le monde du travail présente ses propres défis. Faute d’expérience et de contact avec le monde professionnel, de nombreux diplômés manquent des outils nécessaires pour bâtir leur carrière.',
+          body: 'Au Cameroun, l’accès à l’enseignement supérieur reste fortement influencé par les circonstances financières. Des étudiants ayant un parcours académique excellent sont souvent incapables de poursuivre leurs études en raison d’un manque de soutien financier. Et pour ceux qui obtiennent leur diplôme, la transition vers le monde du travail présente ses propres défis. Faute d’immersion dans le monde professionnel, de nombreux diplômés manquent de l’expérience nécessaire pour bâtir leur carrière.',
         },
         {
           heading: 'À propos du programme',
-          body: 'Le Programme Gwags Scholars répond à ces deux défis. Il fournit un soutien financier aux étudiants de premier cycle exceptionnels à travers le Cameroun, atténuant l’un des principaux obstacles à la poursuite de leurs études. Au-delà de la bourse, chaque boursier effectue un stage à temps plein au sein d’une organisation partenaire, acquérant l’expérience professionnelle nécessaire pour débuter une carrière.',
+          body: 'Le Programme Gwags Scholars répond à ces deux défis. Il fournit un soutien financier aux étudiants exceptionnels de premier cycle à travers le Cameroun, atténuant l’un des principaux obstacles à la poursuite de leurs études. Au-delà de la bourse, chaque boursier effectue un stage à temps plein au sein d’une organisation partenaire, acquérant l’expérience professionnelle nécessaire pour débuter une carrière.',
         },
         {
           heading: 'Ce qu’il faut savoir avant de postuler',
